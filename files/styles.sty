@@ -1,0 +1,86 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{styles}[Causal Graphs book styles]
+
+% ---------- Page ----------
+\RequirePackage[a4paper, margin=1in]{geometry}
+
+% ---------- Fonts & typography ----------
+\RequirePackage[T1]{fontenc}
+\RequirePackage[utf8]{inputenc}
+\RequirePackage{lmodern}
+\RequirePackage{microtype}
+
+% ---------- Math ----------
+\RequirePackage{amsmath, amssymb, mathtools}
+\RequirePackage{amsthm, thmtools}
+\RequirePackage{bm}
+
+% ---------- Figures, tables, lists ----------
+\RequirePackage{graphicx}
+\RequirePackage{booktabs}
+\RequirePackage[shortlabels]{enumitem}
+\RequirePackage{xcolor}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, calc}
+
+% ---------- Links & references (hyperref, then cleveref, last) ----------
+\definecolor{linkblue}{RGB}{30, 70, 150}
+\RequirePackage[colorlinks=true, linkcolor=linkblue, citecolor=linkblue, urlcolor=linkblue]{hyperref}
+\RequirePackage[capitalize, nameinlink]{cleveref}
+
+% ---------- Table of contents: chapters -> sections -> subsections ----------
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{2}
+
+% ---------- Theorem-like environments ----------
+% Shared counter per chapter: Theorem 1.1, Lemma 1.2, Definition 1.3, ...
+\declaretheoremstyle[
+  spaceabove=8pt, spacebelow=8pt,
+  headfont=\bfseries, bodyfont=\itshape, postheadspace=0.5em,
+]{plainthm}
+\declaretheoremstyle[
+  spaceabove=8pt, spacebelow=8pt,
+  headfont=\bfseries, bodyfont=\normalfont, postheadspace=0.5em,
+]{defnthm}
+\declaretheoremstyle[
+  spaceabove=6pt, spacebelow=6pt,
+  headfont=\itshape, bodyfont=\normalfont, postheadspace=0.5em,
+]{remarkthm}
+
+\declaretheorem[style=plainthm, name=Theorem, numberwithin=chapter]{theorem}
+\declaretheorem[style=plainthm, name=Lemma, sibling=theorem]{lemma}
+\declaretheorem[style=plainthm, name=Proposition, sibling=theorem]{proposition}
+\declaretheorem[style=plainthm, name=Corollary, sibling=theorem]{corollary}
+\declaretheorem[style=defnthm, name=Definition, sibling=theorem]{definition}
+\declaretheorem[style=defnthm, name=Example, sibling=theorem]{example}
+\declaretheorem[style=defnthm, name=Assumption, sibling=theorem]{assumption}
+\declaretheorem[style=remarkthm, name=Remark, sibling=theorem]{remark}
+\declaretheorem[style=remarkthm, name=Intuition, numbered=no]{intuition}
+
+\numberwithin{equation}{chapter}
+\renewcommand{\qedsymbol}{$\blacksquare$}
+
+% ---------- Notation ----------
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\DeclareMathOperator{\E}{\mathbb{E}}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\renewcommand{\Pr}{\mathbb{P}}
+\DeclareMathOperator{\pa}{pa}   % parents
+\DeclareMathOperator{\ch}{ch}   % children
+\DeclareMathOperator{\an}{an}   % ancestors
+\DeclareMathOperator{\de}{de}   % descendants
+\newcommand{\indep}{\perp\!\!\!\perp}
+\newcommand{\nindep}{\not\!\perp\!\!\!\perp}
+\newcommand{\dsep}[3]{#1 \perp_{G} #2 \mid #3}
+\newcommand{\doop}[1]{\mathrm{do}(#1)}
+\newcommand{\given}{\,\middle|\,}
+
+% ---------- TikZ: causal graph styles ----------
+\tikzset{
+  var/.style={circle, draw, minimum size=8mm, inner sep=0pt},
+  latent/.style={var, dashed},
+  edge/.style={-{Stealth[length=2.5mm]}, thick},
+  biedge/.style={{Stealth[length=2.5mm]}-{Stealth[length=2.5mm]}, dashed, bend left=30},
+}

@@ -1,0 +1,84 @@
+\chapter{Binary Causal Graphs}
+\label{ch:title}
+
+\section{Graphs and Paths}
+\label{sec:graphs}
+
+We begin with the object everything else is built on. Informally, a causal
+graph draws an arrow $X \to Y$ whenever $X$ is a direct cause of $Y$.
+Before talking about causation, we need the purely graph-theoretic vocabulary.
+
+\begin{definition}[Directed acyclic graph]
+\label{def:dag}
+A \emph{directed graph} $G = (V, E)$ consists of a finite set of vertices $V$
+and a set of edges $E \subseteq V \times V$. We write $X \to Y$ when
+$(X, Y) \in E$. A \emph{directed path} from $X$ to $Y$ is a sequence
+$X = V_0 \to V_1 \to \dots \to V_k = Y$ with $k \geq 1$. The graph is
+\emph{acyclic} (a DAG) if no vertex has a directed path to itself.
+\end{definition}
+
+\begin{example}
+\label{ex:chain}
+The chain below has $\pa(Y) = \{X\}$ and $\pa(Z) = \{Y\}$.
+\begin{center}
+\begin{tikzpicture}
+  \node[var] (X) {$X$};
+  \node[var, right=15mm of X] (Y) {$Y$};
+  \node[var, right=15mm of Y] (Z) {$Z$};
+  \draw[edge] (X) -- (Y);
+  \draw[edge] (Y) -- (Z);
+\end{tikzpicture}
+\end{center}
+\end{example}
+
+\subsection{Orderings}
+
+A natural question is whether we can always list the variables so that
+causes come before their effects. The next result says yes, and
+it is what lets us factorize a joint distribution along a DAG later on.
+
+\begin{intuition}
+If there were no vertex without parents, we could keep walking backwards
+along edges forever; with finitely many vertices we would revisit one,
+giving a cycle.
+\end{intuition}
+
+\begin{lemma}[Sources exist]
+\label{lem:source}
+Every non-empty DAG has at least one vertex with no parents.
+\end{lemma}
+
+\begin{proof}
+Suppose every vertex has a parent. Start at any $V_0$ and pick
+$V_1 \in \pa(V_0)$, then $V_2 \in \pa(V_1)$, and so on. Since $V$ is finite,
+some vertex repeats: $V_i = V_j$ with $i < j$. Then
+$V_j \to V_{j-1} \to \dots \to V_i = V_j$ is a directed cycle,
+contradicting acyclicity.
+\end{proof}
+
+\begin{theorem}[Topological ordering]
+\label{thm:topo}
+A directed graph $G = (V, E)$ is acyclic if and only if its vertices admit an
+ordering $V_1, \dots, V_n$ such that every edge $V_i \to V_j$ satisfies $i < j$.
+\end{theorem}
+
+\begin{proof}
+($\Leftarrow$) Along any directed path the indices strictly increase, so no
+path can return to its starting vertex.
+
+($\Rightarrow$) Induction on $n = |V|$. For $n = 1$ there is nothing to show.
+For $n > 1$, \cref{lem:source} gives a vertex $S$ with no parents. Put
+$V_1 = S$. Removing $S$ and its edges leaves a DAG on $n - 1$ vertices,
+which by induction has an ordering $V_2, \dots, V_n$. Every edge either
+leaves $S$ (and $1 < j$) or lies within the remaining graph (ordered by
+induction), so the combined ordering works.
+\end{proof}
+
+\begin{remark}
+\Cref{thm:topo} is why we can write the joint distribution of a DAG model as
+\begin{equation}
+  \Pr(V_1, \dots, V_n) = \prod_{i=1}^{n} \Pr\bigl(V_i \mid \pa(V_i)\bigr),
+  \label{eq:factorization}
+\end{equation}
+which we study in the next chapter.
+\end{remark}
