@@ -1,16 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { FileNode } from "../shared/types.ts";
+import type { FileNode, PdfLocation } from "../shared/types.ts";
 import Editor, { type EditorHandle } from "./components/Editor.tsx";
 import FileTree from "./components/FileTree.tsx";
 import MenuBar from "./components/MenuBar.tsx";
 import Outline from "./components/Outline.tsx";
-import PdfViewer from "./components/PdfViewer.tsx";
+import PdfViewer, { type PdfHighlight } from "./components/PdfViewer.tsx";
 import StatusBar from "./components/StatusBar.tsx";
 import Toast, { type ToastMessage } from "./components/Toast.tsx";
 import * as api from "./lib/api.ts";
 import { outline } from "./lib/outline.ts";
 
-type OpenFile = { readonly path: string; readonly initial: string; readonly loadedAt: number };
+type OpenFile = { readonly path: string; readonly initial: string; readonly loadedAt: number; readonly line?: number };
 
 const DEFAULT_FILE = "main.tex";
 const TOAST_MS = 2500;
@@ -36,9 +36,9 @@ const App = () => {
 
   const refreshTree = useCallback(() => api.fetchTree().then(setTree), []);
 
-  const openFile = useCallback(async (path: string) => {
+  const openFile = useCallback(async (path: string, line?: number) => {
     const content = await api.fetchFile(path);
-    setFile({ path, initial: content, loadedAt: Date.now() });
+    setFile({ path, initial: content, loadedAt: Date.now(), line });
     setText(content);
   }, []);
 
@@ -88,6 +88,20 @@ const App = () => {
     await runCompile();
   }, [openFile, refreshTree, runCompile, showToast]);
 
+  const [highlight, setHighlight] = useState<PdfHighlight | null>(null);
+
+  const pdfToSource = useCallback(async (loc: PdfLocation) => {
+    const r = await api.syncToSource(loc);
+    if (!r.ok) { showToast("error", r.error); return; }
+    r.value.path === file?.path ? editor.current?.jumpToLine(r.value.line) : await openFile(r.value.path, r.value.line);
+  }, [file, openFile, showToast]);
+
+  const sourceToPdf = useCallback(async (line: number, column: number) => {
+    if (!file) return;
+    const r = await api.syncToPdf({ path: file.path, line }, column);
+    r.ok ? setHighlight({ ...r.value, nonce: Date.now() }) : showToast("error", r.error);
+  }, [file, showToast]);
+
   const entries = useMemo(() => outline(text), [text]);
 
   return (
@@ -100,11 +114,12 @@ const App = () => {
           <Outline entries={entries} onJump={(l) => editor.current?.jumpToLine(l)} />
         </aside>
         <section className="pane pane-middle">
-          {file && <Editor ref={editor} docKey={`${file.path}@${file.loadedAt}`} initial={file.initial} onChange={setText} onSave={(c) => void save(c)} />}
+          {file && <Editor ref={editor} docKey={`${file.path}@${file.loadedAt}`} initial={file.initial} onChange={setText} onSave={(c) => void save(c)}
+              initialLine={file.line} onDoubleClick={(l, c) => void sourceToPdf(l, c)} />}
           <Toast toast={toast} />
         </section>
         <section className="pane pane-right">
-          <PdfViewer url={api.pdfUrl(pdfVersion)} />
+          <PdfViewer url={api.pdfUrl(pdfVersion)} highlight={highlight} onDoubleClick={(l) => void pdfToSource(l)} />
         </section>
       </main>
       <StatusBar />

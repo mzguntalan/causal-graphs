@@ -15,13 +15,22 @@ type Props = {
   readonly initial: string;
   readonly onChange: (text: string) => void;
   readonly onSave: (text: string) => void;
+  readonly initialLine?: number;
+  /** Double-click at (1-based line, 0-based column). Default word selection is kept. */
+  readonly onDoubleClick: (line: number, column: number) => void;
 };
 
-const Editor = forwardRef<EditorHandle, Props>(({ docKey, initial, onChange, onSave }, ref) => {
+const jumpTo = (v: EditorView, line: number): void => {
+  const l = v.state.doc.line(Math.max(1, Math.min(line, v.state.doc.lines)));
+  v.dispatch({ selection: { anchor: l.from, head: l.to }, effects: EditorView.scrollIntoView(l.from, { y: "center" }) });
+  v.focus();
+};
+
+const Editor = forwardRef<EditorHandle, Props>(({ docKey, initial, onChange, onSave, initialLine, onDoubleClick }, ref) => {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
-  const callbacks = useRef({ onChange, onSave });
-  callbacks.current = { onChange, onSave };
+  const callbacks = useRef({ onChange, onSave, onDoubleClick });
+  callbacks.current = { onChange, onSave, onDoubleClick };
 
   useEffect(() => {
     if (!host.current) return;
@@ -38,23 +47,27 @@ const Editor = forwardRef<EditorHandle, Props>(({ docKey, initial, onChange, onS
           StreamLanguage.define(stex),
           autocompletion({ override: [texCompletions] }),
           EditorView.lineWrapping,
+          EditorView.domEventHandlers({
+            dblclick: (e, ed) => {
+              const pos = ed.posAtCoords({ x: e.clientX, y: e.clientY });
+              if (pos == null) return false;
+              const line = ed.state.doc.lineAt(pos);
+              callbacks.current.onDoubleClick(line.number, pos - line.from);
+              return false;
+            },
+          }),
           EditorView.updateListener.of((u) => u.docChanged && callbacks.current.onChange(u.state.doc.toString())),
         ],
       }),
     });
     view.current = v;
+    if (initialLine) jumpTo(v, initialLine);
     return () => v.destroy();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [docKey]);
 
   useImperativeHandle(ref, () => ({
-    jumpToLine: (line) => {
-      const v = view.current;
-      if (!v) return;
-      const pos = v.state.doc.line(Math.min(line, v.state.doc.lines)).from;
-      v.dispatch({ selection: { anchor: pos }, effects: EditorView.scrollIntoView(pos, { y: "start" }) });
-      v.focus();
-    },
+    jumpToLine: (line) => view.current && jumpTo(view.current, line),
   }));
 
   return <div className="editor" ref={host} />;

@@ -7,6 +7,7 @@ import makeCompiler, { pdfPath } from "./compile.ts";
 import { buildTree, safeResolve } from "./fsTree.ts";
 import type { NewChapterRequest, RenameRequest, SaveRequest } from "../shared/types.ts";
 import { newChapter, renameFile } from "./fileOps.ts";
+import { pdfToSource, sourceToPdf } from "./synctex.ts";
 
 const APP_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const FILES_DIR = path.resolve(APP_DIR, "../../files");
@@ -56,6 +57,22 @@ app.post("/api/rename", async (req, res) => {
 app.post("/api/chapter", async (req, res) => {
   const body: unknown = req.body;
   isNewChapterRequest(body) ? res.json(await newChapter(FILES_DIR, body.name)) : res.status(400).send("bad request");
+});
+const numParam = (v: unknown): number | null => (typeof v === "string" && Number.isFinite(Number(v)) ? Number(v) : null);
+
+app.get("/api/synctex/edit", async (req, res) => {
+  const [page, x, y] = [req.query.page, req.query.x, req.query.y].map(numParam);
+  page != null && x != null && y != null
+    ? res.json(await pdfToSource(FILES_DIR, { page, x, y }))
+    : res.status(400).send("bad request");
+});
+app.get("/api/synctex/view", async (req, res) => {
+  const line = numParam(req.query.line);
+  const column = numParam(req.query.column) ?? 0;
+  const p = typeof req.query.path === "string" ? req.query.path : null;
+  p && safeResolve(FILES_DIR, p) && line != null
+    ? res.json(await sourceToPdf(FILES_DIR, { path: p, line }, column))
+    : res.status(400).send("bad request");
 });
 app.post("/api/compile", async (_req, res) => { res.json(await compile()); });
 app.get("/", (_req, res) => res.redirect("/edit"));

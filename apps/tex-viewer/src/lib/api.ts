@@ -1,4 +1,4 @@
-import type { CompileResult, FileNode, FileOpResult } from "../../shared/types.ts";
+import type { CompileResult, FileNode, FileOpResult, PdfBox, PdfLocation, SourceLocation, SyncResult } from "../../shared/types.ts";
 
 const expectOk = (r: Response): Response => {
   if (!r.ok) throw new Error(`${r.status} ${r.statusText}`);
@@ -30,3 +30,14 @@ const postJson = <T>(url: string, body: unknown): Promise<T> =>
 
 export const renameFile = (from: string, to: string): Promise<FileOpResult> => postJson("/api/rename", { from, to });
 export const newChapter = (name: string): Promise<FileOpResult> => postJson("/api/chapter", { name });
+
+const getJson = <T>(url: string, params: Readonly<Record<string, string | number>>): Promise<T> =>
+  fetch(`${url}?${new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)]))}`)
+    .then(expectOk)
+    .then((r) => r.json() as Promise<T>);
+
+export const syncToSource = (loc: PdfLocation): Promise<SyncResult<SourceLocation>> =>
+  getJson("/api/synctex/edit", loc);
+
+export const syncToPdf = (src: SourceLocation, column: number): Promise<SyncResult<PdfBox>> =>
+  getJson("/api/synctex/view", { path: src.path, line: src.line, column });

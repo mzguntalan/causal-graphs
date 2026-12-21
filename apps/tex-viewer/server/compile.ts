@@ -5,7 +5,7 @@ import type { CompileResult } from "../shared/types.ts";
 
 type RunResult = { readonly code: number; readonly output: string };
 
-const run = (cmd: string, args: readonly string[], cwd: string): Promise<RunResult> =>
+export const run = (cmd: string, args: readonly string[], cwd: string): Promise<RunResult> =>
   new Promise((resolve) => {
     const child = spawn(cmd, args, { cwd });
     const chunks: string[] = [];
@@ -23,7 +23,7 @@ const makeCompiler = (filesDir: string) => {
   const once = async (): Promise<CompileResult> => {
     const start = Date.now();
     await mkdir(buildDir(filesDir), { recursive: true });
-    const args = ["-interaction=nonstopmode", "-halt-on-error", "-output-directory=build", "main.tex"] as const;
+    const args = ["-synctex=1", "-interaction=nonstopmode", "-halt-on-error", "-output-directory=build", "main.tex"] as const;
     const first = await run("pdflatex", args, filesDir);
     const final = first.code === 0 ? await run("pdflatex", args, filesDir) : first;
     const durationMs = Date.now() - start;

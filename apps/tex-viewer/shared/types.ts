@@ -17,3 +17,12 @@ export type NewChapterRequest = { readonly name: string };
 export type FileOpResult =
   | { readonly ok: true; readonly path: string; readonly updatedFiles: readonly string[] }
   | { readonly ok: false; readonly error: string };
+
+/** A PDF location: 1-based page, coordinates in PDF points from the page's top-left. */
+export type PdfLocation = { readonly page: number; readonly x: number; readonly y: number };
+/** A box on a PDF page (PDF points, top-left origin). */
+export type PdfBox = PdfLocation & { readonly width: number; readonly height: number };
+/** A source location: path relative to files/, 1-based line. */
+export type SourceLocation = { readonly path: string; readonly line: number };
+
+export type SyncResult<T> = { readonly ok: true; readonly value: T } | { readonly ok: false; readonly error: string };

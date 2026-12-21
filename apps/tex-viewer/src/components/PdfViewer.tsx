@@ -1,6 +1,7 @@
 import * as pdfjs from "pdfjs-dist";
 import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { useEffect, useRef, useState } from "react";
+import type { PdfBox, PdfLocation } from "../../shared/types.ts";
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
 
@@ -83,15 +84,52 @@ const resolveDest = async (doc: pdfjs.PDFDocumentProxy, dest: Dest, scale: numbe
   return { page, top };
 };
 
-type Props = { readonly url: string };
+/** A box to flash in the viewer; `nonce` re-triggers the same box. */
+export type PdfHighlight = PdfBox & { readonly nonce: number };
 
-const PdfViewer = ({ url }: Props) => {
+type Props = {
+  readonly url: string;
+  readonly highlight: PdfHighlight | null;
+  readonly onDoubleClick: (loc: PdfLocation) => void;
+};
+
+const HIGHLIGHT_MS = 1600;
+
+const PdfViewer = ({ url, highlight, onDoubleClick }: Props) => {
   const scroller = useRef<HTMLDivElement>(null);
   const pagesEl = useRef<HTMLDivElement>(null);
   const [doc, setDoc] = useState<pdfjs.PDFDocumentProxy | null>(null);
   const [zoom, setZoom] = useState<Zoom>({ kind: "fit-width" });
   const [scale, setScale] = useState(1);
   const [error, setError] = useState<string | null>(null);
+  const scaleRef = useRef(1);
+  scaleRef.current = scale;
+
+  const handleDoubleClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    const pageEl = (e.target as HTMLElement).closest(".pdf-page");
+    if (!(pageEl instanceof HTMLElement) || !pagesEl.current) return;
+    const page = Array.prototype.indexOf.call(pagesEl.current.children, pageEl) + 1;
+    const r = pageEl.getBoundingClientRect();
+    const s = scaleRef.current;
+    onDoubleClick({ page, x: (e.clientX - r.left) / s, y: (e.clientY - r.top) / s });
+  };
+
+  useEffect(() => {
+    const pageEl = highlight && pagesEl.current?.children[highlight.page - 1];
+    const el = scroller.current;
+    if (!highlight || !(pageEl instanceof HTMLElement) || !el) return;
+    const s = scaleRef.current;
+    const box = document.createElement("div");
+    box.className = "pdf-highlight";
+    Object.assign(box.style, {
+      left: `${highlight.x * s - 2}px`, top: `${highlight.y * s - 2}px`,
+      width: `${highlight.width * s + 4}px`, height: `${highlight.height * s + 4}px`,
+    });
+    pageEl.appendChild(box);
+    el.scrollTo({ top: pageEl.offsetTop + highlight.y * s - el.clientHeight / 3, behavior: "smooth" });
+    const t = setTimeout(() => box.remove(), HIGHLIGHT_MS);
+    return () => { clearTimeout(t); box.remove(); };
+  }, [highlight]);
 
   useEffect(() => {
     const task = pdfjs.getDocument({ url });
@@ -137,7 +175,7 @@ const PdfViewer = ({ url }: Props) => {
         <button className={zoom.kind === "fit-width" ? "active" : ""} onClick={() => setZoom({ kind: "fit-width" })}>Fit width</button>
       </div>
       <div className="pdf-scroll" ref={scroller}>
-        {error ? <div className="muted pad">No PDF yet — compile first.</div> : <div className="pdf-pages" ref={pagesEl} />}
+        {error ? <div className="muted pad">No PDF yet — compile first.</div> : <div className="pdf-pages" ref={pagesEl} onDoubleClick={handleDoubleClick} />}
       </div>
     </div>
   );
