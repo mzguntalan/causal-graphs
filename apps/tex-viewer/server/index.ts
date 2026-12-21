@@ -51,7 +51,7 @@ if (isProd) {
   app.get("/edit", (_req, res) => res.sendFile(path.join(dist, "index.html")));
 } else {
   const { createServer } = await import("vite");
-  const vite = await createServer({ root: APP_DIR, server: { middlewareMode: true }, appType: "custom" });
+  const vite = await createServer({ root: APP_DIR, server: { middlewareMode: true, allowedHosts: true }, appType: "custom" });
   app.use(vite.middlewares);
   app.get("/edit", async (req, res) => {
     const html = await readFile(path.join(APP_DIR, "index.html"), "utf8");

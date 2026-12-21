@@ -1,7 +1,8 @@
-import { autocompletion } from "@codemirror/autocomplete";
+import { acceptCompletion, autocompletion } from "@codemirror/autocomplete";
+import { indentWithTab } from "@codemirror/commands";
 import { StreamLanguage } from "@codemirror/language";
 import { stex } from "@codemirror/legacy-modes/mode/stex";
-import { EditorState } from "@codemirror/state";
+import { EditorState, Prec } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
 import { basicSetup } from "codemirror";
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
@@ -29,6 +30,9 @@ const Editor = forwardRef<EditorHandle, Props>(({ docKey, initial, onChange, onS
       state: EditorState.create({
         doc: initial,
         extensions: [
+          // Tab: accept completion if open, else indent (never moves focus).
+          Prec.highest(keymap.of([{ key: "Tab", run: acceptCompletion }])),
+          keymap.of([indentWithTab]),
           keymap.of([{ key: "Mod-s", preventDefault: true, run: (ed) => (callbacks.current.onSave(ed.state.doc.toString()), true) }]),
           basicSetup,
           StreamLanguage.define(stex),
