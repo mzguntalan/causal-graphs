@@ -1,0 +1,22 @@
+# CLAUDE.md
+
+## Purpose
+A LaTeX book on causal graphs, written by the user to learn, study and think. Plus helper apps.
+
+## Layout
+- `files/` — the book. Entry point `files/main.tex`; build output goes to `files/build/` (gitignored).
+- `apps/tex-viewer/` — React + Vite client, Express server (run with `tsx`), one process.
+  - `npm run dev` → http://0.0.0.0:5173 (`PORT` env overrides). `npm run build && npm start` for prod.
+  - `/view` serves the compiled `main.pdf`; `/edit` is the editor.
+  - `server/` — API: `GET /api/tree`, `GET|PUT /api/file`, `POST /api/compile`, `GET /api/pdf`.
+    Compile = `pdflatex` ×2 in `files/` (no latexmk installed), serialized.
+  - `shared/types.ts` — types shared by server and client (`FileNode`, `CompileResult`, ...).
+  - `src/components/` — MenuBar, FileTree, Outline, Editor (CodeMirror 6 + stex mode), PdfViewer (pdfjs-dist), Toast, StatusBar.
+  - `src/lib/` — pure logic: `api.ts`, `outline.ts` (section structure), `texCompletions.ts`.
+  - Check with `npx tsc --noEmit`.
+
+## Coding style (user preference)
+- Functional programming: pure functions, immutable data (`readonly`), no classes.
+- Type annotations everywhere; strict TS. Enforce structure via types — discriminated unions
+  (e.g. `Zoom`, `FileNode`, `CompileResult`) with exhaustive `switch`, not loose flags.
+- Clean code: small modules, pure logic in `lib/`, UI in `components/`.

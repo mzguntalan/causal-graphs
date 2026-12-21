@@ -1,0 +1,62 @@
+import express, { type Request, type Response } from "express";
+import { existsSync } from "node:fs";
+import { readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import makeCompiler, { pdfPath } from "./compile.ts";
+import { buildTree, safeResolve } from "./fsTree.ts";
+import type { SaveRequest } from "../shared/types.ts";
+
+const APP_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const FILES_DIR = path.resolve(APP_DIR, "../../files");
+const PORT = Number(process.env.PORT ?? 5173);
+const HOST = "0.0.0.0";
+const isProd = process.env.NODE_ENV === "production";
+
+const compile = makeCompiler(FILES_DIR);
+const app = express();
+app.use(express.json({ limit: "10mb" }));
+
+const isSaveRequest = (b: unknown): b is SaveRequest =>
+  typeof b === "object" && b !== null &&
+  typeof (b as SaveRequest).path === "string" && typeof (b as SaveRequest).content === "string";
+
+const sendPdf = async (_req: Request, res: Response): Promise<void> => {
+  if (!existsSync(pdfPath(FILES_DIR))) await compile();
+  existsSync(pdfPath(FILES_DIR))
+    ? res.set("Cache-Control", "no-store").sendFile(pdfPath(FILES_DIR))
+    : res.status(500).send("Compilation failed");
+};
+
+app.get("/view", sendPdf);
+app.get("/api/pdf", sendPdf);
+app.get("/api/tree", async (_req, res) => { res.json(await buildTree(FILES_DIR)); });
+app.get("/api/file", async (req, res) => {
+  const abs = safeResolve(FILES_DIR, String(req.query.path ?? ""));
+  abs ? res.type("text/plain").send(await readFile(abs, "utf8")) : res.status(400).send("bad path");
+});
+app.put("/api/file", async (req, res) => {
+  const body: unknown = req.body;
+  const abs = isSaveRequest(body) ? safeResolve(FILES_DIR, body.path) : null;
+  if (!abs || !isSaveRequest(body)) { res.status(400).send("bad request"); return; }
+  await writeFile(abs, body.content, "utf8");
+  res.sendStatus(204);
+});
+app.post("/api/compile", async (_req, res) => { res.json(await compile()); });
+app.get("/", (_req, res) => res.redirect("/edit"));
+
+if (isProd) {
+  const dist = path.join(APP_DIR, "dist");
+  app.use(express.static(dist));
+  app.get("/edit", (_req, res) => res.sendFile(path.join(dist, "index.html")));
+} else {
+  const { createServer } = await import("vite");
+  const vite = await createServer({ root: APP_DIR, server: { middlewareMode: true }, appType: "custom" });
+  app.use(vite.middlewares);
+  app.get("/edit", async (req, res) => {
+    const html = await readFile(path.join(APP_DIR, "index.html"), "utf8");
+    res.type("html").send(await vite.transformIndexHtml(req.originalUrl, html));
+  });
+}
+
+app.listen(PORT, HOST, () => console.log(`tex-viewer on http://${HOST}:${PORT}  (/view, /edit)`));
