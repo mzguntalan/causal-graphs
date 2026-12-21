@@ -1,84 +1,261 @@
 \chapter{Binary Causal Graphs}
-\label{ch:title}
+\label{ch:bcg}
 
-\section{Graphs and Paths}
-\label{sec:graphs}
+\section{Introduction}
 
-We begin with the object everything else is built on. Informally, a causal
-graph draws an arrow $X \to Y$ whenever $X$ is a direct cause of $Y$.
-Before talking about causation, we need the purely graph-theoretic vocabulary.
+We begin with a graph with easy to understand dynamics.
 
-\begin{definition}[Directed acyclic graph]
-\label{def:dag}
-A \emph{directed graph} $G = (V, E)$ consists of a finite set of vertices $V$
-and a set of edges $E \subseteq V \times V$. We write $X \to Y$ when
-$(X, Y) \in E$. A \emph{directed path} from $X$ to $Y$ is a sequence
-$X = V_0 \to V_1 \to \dots \to V_k = Y$ with $k \geq 1$. The graph is
-\emph{acyclic} (a DAG) if no vertex has a directed path to itself.
+
+
+% lean: CausalGraphs.BCG   (CausalGraphs/Chapter1/Basic.lean)
+\begin{definition}[Binary Causal Graph]
+\label{def:binary-causal-graph}
+A \emph{binary causal graph} (BCG) is a tuple
+\[
+  G = (\mathcal{F}, \mathcal{N}, \mathcal{O}, \mathcal{E}, \mathcal{I}, p)
+\]
+where
+\begin{itemize}
+  \item $\mathcal{F}$ (\emph{fundamental nodes}) and $\mathcal{N}$
+        (\emph{non-fundamental nodes}) are disjoint finite sets;
+        write $\mathcal{V} = \mathcal{F} \cup \mathcal{N}$;
+  \item $\mathcal{O} \subseteq \mathcal{N}$ are the \emph{observable nodes};
+  \item $\mathcal{E} \subseteq \mathcal{V} \times \mathcal{N}$ are the
+        \emph{causal edges};
+  \item $\mathcal{I} \subseteq \mathcal{V} \times \mathcal{E}$ are the
+        \emph{inhibitor edges}; $(c, e) \in \mathcal{I}$ means $c$ inhibits $e$;
+  \item $p : \mathcal{F} \to [0,1]$ assigns each fundamental node its
+        probability of being ON, independently;
+\end{itemize}
+such that
+\begin{enumerate}
+  \item every $n \in \mathcal{N}$ has at least one incoming causal edge;
+  \item the \emph{dependency graph} on $\mathcal{V}$, with an arc $a \to b$
+        for each $(a,b) \in \mathcal{E}$ and an arc $c \to b$ for each
+        $(c,(a,b)) \in \mathcal{I}$, is acyclic.
+\end{enumerate}
+We say $G$ is \emph{fully observable} if $\mathcal{O} = \mathcal{N}$.
+% lean: CausalGraphs.BCG.FullyObservable   (CausalGraphs/Chapter1/Basic.lean)
 \end{definition}
 
-\begin{example}
-\label{ex:chain}
-The chain below has $\pa(Y) = \{X\}$ and $\pa(Z) = \{Y\}$.
-\begin{center}
-\begin{tikzpicture}
-  \node[var] (X) {$X$};
-  \node[var, right=15mm of X] (Y) {$Y$};
-  \node[var, right=15mm of Y] (Z) {$Z$};
-  \draw[edge] (X) -- (Y);
-  \draw[edge] (Y) -- (Z);
-\end{tikzpicture}
-\end{center}
-\end{example}
+% lean: CausalGraphs.BCG.Consistent   (CausalGraphs/Chapter1/Basic.lean)
+\begin{definition}[Propagation]
+\label{def:propagation}
+A \emph{state} of $G$ is a map $x : \mathcal{V} \to \{\mathrm{ON}, \mathrm{OFF}\}$; its restriction
+to $\mathcal{F}$ is the \emph{signature}. A causal edge $(a,b)$ is \emph{active} in $x$ if $a$ is ON
+and no inhibitor $c$ of $(a,b)$ is ON. The state $x$ is \emph{consistent} if every
+$n \in \mathcal{N}$ is ON exactly when at least one of its incoming causal edges is active.
+\end{definition}
 
-\subsection{Orderings}
-
-A natural question is whether we can always list the variables so that
-causes come before their effects. The next result says yes, and
-it is what lets us factorize a joint distribution along a DAG later on.
-
-\begin{intuition}
-If there were no vertex without parents, we could keep walking backwards
-along edges forever; with finitely many vertices we would revisit one,
-giving a cycle.
-\end{intuition}
-
-\begin{lemma}[Sources exist]
-\label{lem:source}
-Every non-empty DAG has at least one vertex with no parents.
-\end{lemma}
-
-\begin{proof}
-Suppose every vertex has a parent. Start at any $V_0$ and pick
-$V_1 \in \pa(V_0)$, then $V_2 \in \pa(V_1)$, and so on. Since $V$ is finite,
-some vertex repeats: $V_i = V_j$ with $i < j$. Then
-$V_j \to V_{j-1} \to \dots \to V_i = V_j$ is a directed cycle,
-contradicting acyclicity.
-\end{proof}
-
-\begin{theorem}[Topological ordering]
-\label{thm:topo}
-A directed graph $G = (V, E)$ is acyclic if and only if its vertices admit an
-ordering $V_1, \dots, V_n$ such that every edge $V_i \to V_j$ satisfies $i < j$.
+% lean: CausalGraphs.well_defined   (CausalGraphs/Chapter1/WellDefined.lean)
+\begin{theorem}[Well-definedness]
+\label{thm:well-defined}
+For every signature $s$ there is exactly one consistent state extending $s$.
 \end{theorem}
 
 \begin{proof}
-($\Leftarrow$) Along any directed path the indices strictly increase, so no
-path can return to its starting vertex.
+Write $u \prec v$ when the dependency graph has an arc $u \to v$; by \cref{def:propagation},
+the state of a non-fundamental node $n$ in a consistent state is determined by the states of the
+nodes $u \prec n$ (its parents and the inhibitors of its incoming edges).
 
-($\Rightarrow$) Induction on $n = |V|$. For $n = 1$ there is nothing to show.
-For $n > 1$, \cref{lem:source} gives a vertex $S$ with no parents. Put
-$V_1 = S$. Removing $S$ and its edges leaves a DAG on $n - 1$ vertices,
-which by induction has an ordering $V_2, \dots, V_n$. Every edge either
-leaves $S$ (and $1 < j$) or lies within the remaining graph (ordered by
-induction), so the combined ordering works.
+\emph{Step 1: there is no infinite backward chain $\dots \prec v_2 \prec v_1 \prec v_0$.}
+Since $\mathcal{V}$ is finite, such a chain would repeat a node, $v_i = v_j$ with $i < j$, and
+$v_j \prec v_{j-1} \prec \dots \prec v_i = v_j$ would be a cycle in the dependency graph,
+contradicting acyclicity. Hence $\prec$ is well-founded: every non-empty set of nodes has a
+$\prec$-minimal element, and we may define functions and prove statements by recursion
+(induction) along $\prec$.
+
+\emph{Step 2: existence.} Define $x$ by recursion along $\prec$:
+\begin{align*}
+  x_f = \mathrm{ON} &\iff s_f = \mathrm{ON} && (f \in \mathcal{F}), \\
+  x_n = \mathrm{ON} &\iff \text{there is } (a,n) \in \mathcal{E} \text{ with } x_a = \mathrm{ON}
+    && (n \in \mathcal{N}) \\
+  &\phantom{\iff} \text{ and } x_c = \mathrm{OFF} \text{ for every inhibitor } c \text{ of } (a,n).
+\end{align*}
+This is a valid recursive definition, since $x_n$ only refers to $x_a$ and $x_c$ with
+$a, c \prec n$. By construction $x$ extends $s$, and the defining clause for $x_n$ is exactly
+the consistency condition, so $x$ is consistent.
+
+\emph{Step 3: uniqueness.} Let $x, y$ be consistent and extend $s$. We show $x_v = y_v$ for
+all $v$ by induction along $\prec$. If $v = f \in \mathcal{F}$, then $x_f = s_f = y_f$.
+If $v = n \in \mathcal{N}$, assume $x_u = y_u$ for all $u \prec n$. Every node mentioned in
+the consistency condition for $n$ is such a $u$, so an incoming edge of $n$ is active in $x$
+iff it is active in $y$. Hence $x_n = \mathrm{ON} \iff y_n = \mathrm{ON}$, i.e.\ $x_n = y_n$.
 \end{proof}
 
-\begin{remark}
-\Cref{thm:topo} is why we can write the joint distribution of a DAG model as
-\begin{equation}
-  \Pr(V_1, \dots, V_n) = \prod_{i=1}^{n} \Pr\bigl(V_i \mid \pa(V_i)\bigr),
-  \label{eq:factorization}
-\end{equation}
-which we study in the next chapter.
-\end{remark}
+From now on, for a signature $s$ we write $x^{s}$ for this unique consistent state.
+
+\subsection{Observation and Transparency}
+
+% lean: CausalGraphs.BCG.obs   (CausalGraphs/Chapter1/Transparency.lean)
+\begin{definition}[Observation]
+\label{def:observation}
+For a set $O \subseteq \mathcal{N}$, the \emph{observation on $O$} of a signature $s$ is
+$\mathrm{obs}_O(s) = (x^{s}_n)_{n \in O}$. We say $O$ \emph{determines the signature} if
+$\mathrm{obs}_O$ is injective. The \emph{observation} of $G$ is
+$\mathrm{obs}_G = \mathrm{obs}_{\mathcal{O}}$.
+\end{definition}
+
+% lean: CausalGraphs.BCG.Transparent   (CausalGraphs/Chapter1/Transparency.lean)
+% lean: CausalGraphs.BCG.PossiblyTransparent   (CausalGraphs/Chapter1/Transparency.lean)
+\begin{definition}[Transparency]
+\label{def:transparency}
+$G$ is \emph{transparent} if $\mathrm{obs}_G$ is injective, i.e.\ the observable nodes
+determine the signature. $G$ is \emph{possibly transparent} if some choice of observable nodes
+$\mathcal{O}' \subseteq \mathcal{N}$ makes it transparent, i.e.\ some $\mathcal{O}'$
+determines the signature.
+\end{definition}
+
+Note that $\mathrm{obs}_G$ need not be a bijection: it maps the $2^{|\mathcal{F}|}$ signatures
+into $2^{|\mathcal{O}|}$ possible observations. Transparency only asks that no two signatures
+look the same.
+
+% lean: CausalGraphs.BCG.Determines.mono   (CausalGraphs/Chapter1/Transparency.lean)
+\begin{lemma}[Observing more never hurts]
+\label{lem:observation-monotone}
+If $O \subseteq O' \subseteq \mathcal{N}$ and $O$ determines the signature, then so does $O'$.
+\end{lemma}
+
+\begin{proof}
+Let $s, t$ be signatures with $\mathrm{obs}_{O'}(s) = \mathrm{obs}_{O'}(t)$. Restricting to
+$O \subseteq O'$ gives $\mathrm{obs}_{O}(s) = \mathrm{obs}_{O}(t)$, so $s = t$ since $O$
+determines the signature.
+\end{proof}
+
+% lean: CausalGraphs.possiblyTransparent_iff   (CausalGraphs/Chapter1/Transparency.lean)
+\begin{theorem}
+\label{thm:possibly-transparent}
+$G$ is possibly transparent if and only if its fully observable version
+(the same BCG with $\mathcal{O} = \mathcal{N}$) is transparent.
+\end{theorem}
+
+\begin{proof}
+The states $x^{s}$ do not depend on which nodes are observable, so the fully observable version
+is transparent iff $\mathcal{N}$ determines the signature.
+($\Leftarrow$) Take $\mathcal{O}' = \mathcal{N}$.
+($\Rightarrow$) If some $\mathcal{O}' \subseteq \mathcal{N}$ determines the signature, so does
+$\mathcal{N}$ by \cref{lem:observation-monotone}.
+\end{proof}
+
+
+\section{Observations and the Fundamental Nodes}
+
+\subsection{Fundamental Observation Node Sets}
+
+\begin{notation}
+We write $G^{*}$ for a fully observable BCG, i.e.\ one with $\mathcal{O} = \mathcal{N}$.
+\end{notation}
+
+% lean: CausalGraphs.BCG.IsFON   (CausalGraphs/Chapter1/FON.lean)
+% lean: CausalGraphs.BCG.fonFamily   (CausalGraphs/Chapter1/FON.lean)
+\begin{definition}[FON Set, FON Family]
+\label{def:fon-set}
+Let $G^{*}$ be a fully observable BCG. A \emph{fundamental observation node set} (FON set) of
+$G^{*}$ is a set $O_F \subseteq \mathcal{O}$ such that $G^{*}$ with $O_F$ in place of
+$\mathcal{O}$ is still transparent; equivalently, $O_F$ determines the signature. The
+\emph{FON family} of $G^{*}$ is
+\[
+  \mathfrak{F}(G^{*}) = \{\, O_F \subseteq \mathcal{O} : O_F \text{ is a FON set of } G^{*} \,\}.
+\]
+\end{definition}
+
+By \cref{lem:observation-monotone}, the FON family is closed under supersets, and by
+\cref{thm:possibly-transparent} it is non-empty iff $G^{*}$ is transparent (iff
+$\mathcal{O} = \mathcal{N} \in \mathfrak{F}(G^{*})$).
+
+% lean: CausalGraphs.BCG.IsTrivialFor   (CausalGraphs/Chapter1/FON.lean)
+% lean: CausalGraphs.BCG.IsTrivial   (CausalGraphs/Chapter1/FON.lean)
+\begin{definition}[Trivial Node]
+\label{def:trivial-node}
+A non-fundamental node $n$ is \emph{trivial for} $f \in \mathcal{F}$ if $x^{s}_n = s_f$ for every
+signature $s$, i.e.\ $n$ always has the state of $f$. It is \emph{trivial} if it is trivial for
+some $f$.
+\end{definition}
+
+Triviality is about behaviour, not wiring: the nodes $n_f$ of \cref{ex:private-detectors}
+are trivial, but so is, e.g., every node of a chain $f \to n_1 \to n_2 \to \dots$ without
+inhibitors.
+
+% lean: CausalGraphs.BCG.IsTrivialFor.unique   (CausalGraphs/Chapter1/FON.lean)
+\begin{proposition}
+\label{prop:trivial-node-unique-f}
+A node is trivial for at most one fundamental node.
+\end{proposition}
+
+\begin{proof}
+Suppose $n$ is trivial for $f$ and for $g$, and take the signature $s$ with only $f$ ON. Then
+$\mathrm{ON} = s_f = x^{s}_n = s_g$, so $g = f$.
+\end{proof}
+
+% lean: CausalGraphs.BCG.IsTrivialFON   (CausalGraphs/Chapter1/FON.lean)
+% lean: CausalGraphs.BCG.IsNonTrivialFON   (CausalGraphs/Chapter1/FON.lean)
+\begin{definition}[Trivial and Non-trivial FON Sets]
+\label{def:trivial-fon}
+A \emph{trivial FON set} is a set $\{n_f\}_{f \in \mathcal{F}}$ where each $n_f$ is trivial for
+$f$, i.e.\ exactly one trivial node for each fundamental node. A \emph{non-trivial FON set} is a
+FON set containing no trivial node.
+\end{definition}
+
+By \cref{prop:trivial-node-unique-f}, the $n_f$ in a trivial FON set are distinct, so it has
+exactly $|\mathcal{F}|$ elements. Some FON sets are neither trivial nor non-trivial, for instance
+a trivial FON set with any extra node added.
+
+% lean: CausalGraphs.BCG.IsTrivialFON.isFON   (CausalGraphs/Chapter1/FON.lean)
+\begin{proposition}
+\label{prop:trivial-fon-is-fon}
+Every trivial FON set is a FON set.
+\end{proposition}
+
+\begin{proof}
+For a trivial FON set $\{n_f\}$, the observation of $s$ is $(x^{s}_{n_f})_f = (s_f)_f = s$, so
+different signatures give different observations.
+\end{proof}
+
+% lean: CausalGraphs.trivialFON_exists_iff   (CausalGraphs/Chapter1/FON.lean)
+\begin{theorem}[Existence of the Trivial FON Set]
+\label{thm:trivial-fon-exists}
+$G^{*}$ has a trivial FON set if and only if every fundamental node has a trivial node.
+\end{theorem}
+
+\begin{proof}
+($\Rightarrow$) A trivial FON set $\{n_f\}$ provides a trivial node $n_f$ for every $f$.
+($\Leftarrow$) Choose, for each $f$, a trivial node $n_f$ for $f$; then $\{n_f\}_{f}$ is a
+trivial FON set.
+\end{proof}
+
+% lean: CausalGraphs.trivialFON_unique_iff   (CausalGraphs/Chapter1/FON.lean)
+\begin{theorem}[Uniqueness of the Trivial FON Set]
+\label{thm:trivial-fon-unique}
+$G^{*}$ has exactly one trivial FON set if and only if every fundamental node has exactly one
+trivial node.
+\end{theorem}
+
+\begin{proof}
+($\Leftarrow$) Existence is \cref{thm:trivial-fon-exists}. If $\{n_f\}$ and $\{n'_f\}$ are trivial
+FON sets, then $n_f$ and $n'_f$ are both trivial for $f$, hence equal by assumption; so the sets
+are equal.
+
+($\Rightarrow$) Let $\{n_f\}$ be the unique trivial FON set, so every $f$ has the trivial node
+$n_f$. Suppose $n$ is also trivial for some $f$. Replacing $n_f$ by $n$ gives another trivial
+FON set, which by uniqueness equals $\{n_g\}_g$; so $n = n_g$ for some $g$. Then $n$ is trivial
+for both $f$ and $g$, so $g = f$ by \cref{prop:trivial-node-unique-f}, and $n = n_f$.
+\end{proof}
+
+\begin{example}
+In general the trivial FON set is not unique. In the chain $f \to n_1 \to n_2$ without
+inhibitors (with $\mathcal{F} = \{f\}$), both $n_1$ and $n_2$ are trivial for $f$, so
+$\{n_1\}$ and $\{n_2\}$ are two different trivial FON sets.
+\end{example}
+
+% lean: CausalGraphs.privateDetectors_isTrivialFON   (CausalGraphs/Chapter1/FON.lean)
+\begin{example}[Private detectors]
+\label{ex:private-detectors}
+Let $G^{*}$ be such that for each fundamental node $f$ there is a non-fundamental node $n_f$
+whose only incoming causal edge is $(f, n_f)$, and that edge has no inhibitors. Then
+$\{n_f\}_{f \in \mathcal{F}}$ is a trivial FON set; in particular it determines the signature,
+and the observation of $s$ on it is $s$ itself.
+
+Indeed, by consistency $x^{s}_{n_f} = \mathrm{ON}$ iff some incoming edge of $n_f$ is active; the
+only one is $(f, n_f)$, which has no inhibitors, so it is active iff $s_f = \mathrm{ON}$. Hence
+$x^{s}_{n_f} = s_f$, i.e.\ $n_f$ is trivial for $f$, and \cref{prop:trivial-fon-is-fon} applies.
+\end{example}
