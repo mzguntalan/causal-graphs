@@ -29,8 +29,22 @@ export const pdfToSource = async (root: string, loc: PdfLocation): Promise<SyncR
   return { ok: true, value: { path: rel.endsWith(".tex") ? rel : `${rel}.tex`, line: Math.max(line, 1) } };
 };
 
-/** Source line -> PDF box. */
-export const sourceToPdf = async (root: string, src: SourceLocation, column: number): Promise<SyncResult<PdfBox>> => {
+const SCAN_LINES = 80;
+
+/** Source line -> PDF box. With `scan`, try following lines until one maps to the PDF. */
+export const sourceToPdf = async (
+  root: string, src: SourceLocation, column: number, scan = false,
+): Promise<SyncResult<PdfBox>> => {
+  const first = await sourceLineToPdf(root, src, column);
+  if (first.ok || !scan) return first;
+  for (let line = src.line + 1; line <= src.line + SCAN_LINES; line++) {
+    const r = await sourceLineToPdf(root, { ...src, line }, 0);
+    if (r.ok) return r;
+  }
+  return first;
+};
+
+const sourceLineToPdf = async (root: string, src: SourceLocation, column: number): Promise<SyncResult<PdfBox>> => {
   const { output } = await run(
     "synctex",
     ["view", "-i", `${src.line}:${column}:./${src.path}`, "-o", pdfPath(root), "-d", buildDir(root)],

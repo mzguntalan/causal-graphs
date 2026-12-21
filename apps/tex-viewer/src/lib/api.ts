@@ -1,4 +1,4 @@
-import type { CompileResult, FileNode, FileOpResult, PdfBox, PdfLocation, SourceLocation, SyncResult } from "../../shared/types.ts";
+import type { CompileResult, FileNode, FileOpResult, PdfBox, PdfLocation, SourceLocation, SyncResult, UiState } from "../../shared/types.ts";
 
 const expectOk = (r: Response): Response => {
   if (!r.ok) throw new Error(`${r.status} ${r.statusText}`);
@@ -39,5 +39,17 @@ const getJson = <T>(url: string, params: Readonly<Record<string, string | number
 export const syncToSource = (loc: PdfLocation): Promise<SyncResult<SourceLocation>> =>
   getJson("/api/synctex/edit", loc);
 
-export const syncToPdf = (src: SourceLocation, column: number): Promise<SyncResult<PdfBox>> =>
-  getJson("/api/synctex/view", { path: src.path, line: src.line, column });
+export const syncToPdf = (src: SourceLocation, column: number, scan = false): Promise<SyncResult<PdfBox>> =>
+  getJson("/api/synctex/view", { path: src.path, line: src.line, column, scan: scan ? 1 : 0 });
+
+export const fetchUiState = (): Promise<UiState> => getJson("/api/ui-state", {});
+
+export const saveUiState = (state: UiState): Promise<void> =>
+  fetch("/api/ui-state", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(state),
+  }).then(expectOk).then(() => undefined);
+
+export const claimSession = (id: string): Promise<void> =>
+  postJson<unknown>("/api/session/claim", { id }).catch(() => undefined).then(() => undefined);

@@ -85,7 +85,7 @@ const resolveDest = async (doc: pdfjs.PDFDocumentProxy, dest: Dest, scale: numbe
 };
 
 /** A box to flash in the viewer; `nonce` re-triggers the same box. */
-export type PdfHighlight = PdfBox & { readonly nonce: number };
+export type PdfHighlight = PdfBox & { readonly nonce: number; readonly flash: boolean };
 
 type Props = {
   readonly url: string;
@@ -114,21 +114,30 @@ const PdfViewer = ({ url, highlight, onDoubleClick }: Props) => {
     onDoubleClick({ page, x: (e.clientX - r.left) / s, y: (e.clientY - r.top) / s });
   };
 
-  useEffect(() => {
-    const pageEl = highlight && pagesEl.current?.children[highlight.page - 1];
+  /** Scroll to (and optionally flash) a highlight; false if pages are not rendered yet. */
+  const applyHighlight = (h: PdfHighlight, smooth: boolean): boolean => {
+    const pageEl = pagesEl.current?.children[h.page - 1];
     const el = scroller.current;
-    if (!highlight || !(pageEl instanceof HTMLElement) || !el) return;
+    if (!(pageEl instanceof HTMLElement) || !el) return false;
     const s = scaleRef.current;
-    const box = document.createElement("div");
-    box.className = "pdf-highlight";
-    Object.assign(box.style, {
-      left: `${highlight.x * s - 2}px`, top: `${highlight.y * s - 2}px`,
-      width: `${highlight.width * s + 4}px`, height: `${highlight.height * s + 4}px`,
-    });
-    pageEl.appendChild(box);
-    el.scrollTo({ top: pageEl.offsetTop + highlight.y * s - el.clientHeight / 3, behavior: "smooth" });
-    const t = setTimeout(() => box.remove(), HIGHLIGHT_MS);
-    return () => { clearTimeout(t); box.remove(); };
+    el.scrollTo({ top: pageEl.offsetTop + h.y * s - el.clientHeight / 3, behavior: smooth ? "smooth" : "auto" });
+    if (h.flash) {
+      const box = document.createElement("div");
+      box.className = "pdf-highlight";
+      Object.assign(box.style, {
+        left: `${h.x * s - 2}px`, top: `${h.y * s - 2}px`,
+        width: `${h.width * s + 4}px`, height: `${h.height * s + 4}px`,
+      });
+      pageEl.appendChild(box);
+      setTimeout(() => box.remove(), HIGHLIGHT_MS);
+    }
+    return true;
+  };
+  const pending = useRef<PdfHighlight | null>(null);
+
+  useEffect(() => {
+    if (highlight) pending.current = applyHighlight(highlight, true) ? null : highlight;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [highlight]);
 
   useEffect(() => {
@@ -157,7 +166,9 @@ const PdfViewer = ({ url, highlight, onDoubleClick }: Props) => {
       if (cancelled || !pagesEl.current) return;
       pagesEl.current.replaceChildren(...rendered);
       el.scrollTop = top;
+      scaleRef.current = s;
       setScale(s);
+      if (pending.current && applyHighlight(pending.current, false)) pending.current = null;
     };
     void draw();
     const ro = new ResizeObserver(() => zoom.kind !== "scale" && void draw());

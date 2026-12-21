@@ -8,6 +8,8 @@ import { buildTree, safeResolve } from "./fsTree.ts";
 import type { NewChapterRequest, RenameRequest, SaveRequest } from "../shared/types.ts";
 import { newChapter, renameFile } from "./fileOps.ts";
 import { pdfToSource, sourceToPdf } from "./synctex.ts";
+import makeSessions from "./session.ts";
+import { isUiState, loadUiState, saveUiState } from "./uiState.ts";
 
 const APP_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const FILES_DIR = path.resolve(APP_DIR, "../../files");
@@ -16,6 +18,8 @@ const HOST = "0.0.0.0";
 const isProd = process.env.NODE_ENV === "production";
 
 const compile = makeCompiler(FILES_DIR);
+const sessions = makeSessions();
+const UI_STATE_FILE = path.join(APP_DIR, ".ui-state.json");
 const app = express();
 app.use(express.json({ limit: "10mb" }));
 
@@ -71,8 +75,18 @@ app.get("/api/synctex/view", async (req, res) => {
   const column = numParam(req.query.column) ?? 0;
   const p = typeof req.query.path === "string" ? req.query.path : null;
   p && safeResolve(FILES_DIR, p) && line != null
-    ? res.json(await sourceToPdf(FILES_DIR, { path: p, line }, column))
+    ? res.json(await sourceToPdf(FILES_DIR, { path: p, line }, column, req.query.scan === "1"))
     : res.status(400).send("bad request");
+});
+app.get("/api/session", sessions.connect);
+app.post("/api/session/claim", (req, res) => {
+  const id: unknown = (req.body as { id?: unknown }).id;
+  typeof id === "string" ? (sessions.claim(id), res.sendStatus(204)) : res.status(400).send("bad request");
+});
+app.get("/api/ui-state", async (_req, res) => { res.json(await loadUiState(UI_STATE_FILE)); });
+app.put("/api/ui-state", async (req, res) => {
+  const body: unknown = req.body;
+  isUiState(body) ? (await saveUiState(UI_STATE_FILE, body), res.sendStatus(204)) : res.status(400).send("bad request");
 });
 app.post("/api/compile", async (_req, res) => { res.json(await compile()); });
 app.get("/", (_req, res) => res.redirect("/edit"));

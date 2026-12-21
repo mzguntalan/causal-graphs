@@ -33,6 +33,7 @@ const App = () => {
   const [pdfVersion, setPdfVersion] = useState(Date.now());
   const [toast, showToast] = useToast();
   const editor = useRef<EditorHandle>(null);
+  const [highlight, setHighlight] = useState<PdfHighlight | null>(null);
 
   const refreshTree = useCallback(() => api.fetchTree().then(setTree), []);
 
@@ -40,11 +41,21 @@ const App = () => {
     const content = await api.fetchFile(path);
     setFile({ path, initial: content, loadedAt: Date.now(), line });
     setText(content);
+    void api.saveUiState({ lastFile: path });
   }, []);
 
+  /** Restore the last open file and scroll the viewer to its beginning. */
   useEffect(() => {
     void refreshTree();
-    void openFile(DEFAULT_FILE);
+    const restore = async () => {
+      const { lastFile } = await api.fetchUiState().catch(() => ({ lastFile: null }));
+      const tryOpen = (p: string): Promise<boolean> => openFile(p).then(() => true, () => false);
+      const path = lastFile && (await tryOpen(lastFile)) ? lastFile : DEFAULT_FILE;
+      if (path === DEFAULT_FILE) await openFile(DEFAULT_FILE);
+      const r = await api.syncToPdf({ path, line: 1 }, 0, true);
+      if (r.ok) setHighlight({ ...r.value, nonce: Date.now(), flash: false });
+    };
+    void restore();
   }, [openFile, refreshTree]);
 
   const runCompile = useCallback(async () => {
@@ -88,8 +99,6 @@ const App = () => {
     await runCompile();
   }, [openFile, refreshTree, runCompile, showToast]);
 
-  const [highlight, setHighlight] = useState<PdfHighlight | null>(null);
-
   const pdfToSource = useCallback(async (loc: PdfLocation) => {
     const r = await api.syncToSource(loc);
     if (!r.ok) { showToast("error", r.error); return; }
@@ -99,7 +108,7 @@ const App = () => {
   const sourceToPdf = useCallback(async (line: number, column: number) => {
     if (!file) return;
     const r = await api.syncToPdf({ path: file.path, line }, column);
-    r.ok ? setHighlight({ ...r.value, nonce: Date.now() }) : showToast("error", r.error);
+    r.ok ? setHighlight({ ...r.value, nonce: Date.now(), flash: true }) : showToast("error", r.error);
   }, [file, showToast]);
 
   const entries = useMemo(() => outline(text), [text]);

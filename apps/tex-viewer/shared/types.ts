@@ -26,3 +26,10 @@ export type PdfBox = PdfLocation & { readonly width: number; readonly height: nu
 export type SourceLocation = { readonly path: string; readonly line: number };
 
 export type SyncResult<T> = { readonly ok: true; readonly value: T } | { readonly ok: false; readonly error: string };
+
+/** Only one browser tab edits at a time. */
+export type SessionStatus = "active" | "inactive";
+export type SessionEvent = { readonly status: SessionStatus };
+
+/** UI state persisted on the server, so it survives reloads and devices. */
+export type UiState = { readonly lastFile: string | null };
