@@ -10,7 +10,8 @@ const ID_KEY = "tex-viewer-session-id";
 const tabId = (): string => {
   const existing = sessionStorage.getItem(ID_KEY);
   if (existing) return existing;
-  const id = crypto.randomUUID();
+  // crypto.randomUUID needs a secure context (https/localhost); plain http over the tailnet lacks it.
+  const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
   sessionStorage.setItem(ID_KEY, id);
   return id;
 };
