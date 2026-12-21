@@ -10,7 +10,7 @@ import Toast, { type ToastMessage } from "./components/Toast.tsx";
 import * as api from "./lib/api.ts";
 import { outline } from "./lib/outline.ts";
 
-type OpenFile = { readonly path: string; readonly initial: string };
+type OpenFile = { readonly path: string; readonly initial: string; readonly loadedAt: number };
 
 const DEFAULT_FILE = "main.tex";
 const TOAST_MS = 2500;
@@ -34,16 +34,18 @@ const App = () => {
   const [toast, showToast] = useToast();
   const editor = useRef<EditorHandle>(null);
 
+  const refreshTree = useCallback(() => api.fetchTree().then(setTree), []);
+
   const openFile = useCallback(async (path: string) => {
     const content = await api.fetchFile(path);
-    setFile({ path, initial: content });
+    setFile({ path, initial: content, loadedAt: Date.now() });
     setText(content);
   }, []);
 
   useEffect(() => {
-    void api.fetchTree().then(setTree);
+    void refreshTree();
     void openFile(DEFAULT_FILE);
-  }, [openFile]);
+  }, [openFile, refreshTree]);
 
   const runCompile = useCallback(async () => {
     setCompiling(true);
@@ -67,6 +69,25 @@ const App = () => {
     await runCompile();
   }, [file, runCompile]);
 
+  const rename = useCallback(async (from: string, to: string) => {
+    const r = await api.renameFile(from, to);
+    if (!r.ok) { showToast("error", r.error); return; }
+    await refreshTree();
+    if (file?.path === from) await openFile(r.path);
+    const others = r.updatedFiles.filter((f) => f !== r.path);
+    showToast("success", others.length ? `Renamed; updated ${others.join(", ")}` : "Renamed");
+    if (file && others.includes(file.path)) await openFile(file.path);
+    if (others.length) await runCompile();
+  }, [file, openFile, refreshTree, runCompile, showToast]);
+
+  const addChapter = useCallback(async (name: string) => {
+    const r = await api.newChapter(name);
+    if (!r.ok) { showToast("error", r.error); return; }
+    await refreshTree();
+    await openFile(r.path);
+    await runCompile();
+  }, [openFile, refreshTree, runCompile, showToast]);
+
   const entries = useMemo(() => outline(text), [text]);
 
   return (
@@ -74,11 +95,12 @@ const App = () => {
       <MenuBar onCompile={() => void runCompile()} compiling={compiling} />
       <main className="panes">
         <aside className="pane pane-left">
-          <FileTree nodes={tree} activePath={file?.path ?? null} onOpen={(p) => void openFile(p)} />
+          <FileTree nodes={tree} activePath={file?.path ?? null} onOpen={(p) => void openFile(p)}
+            onRename={(f, t) => void rename(f, t)} onNewChapter={(n) => void addChapter(n)} />
           <Outline entries={entries} onJump={(l) => editor.current?.jumpToLine(l)} />
         </aside>
         <section className="pane pane-middle">
-          {file && <Editor ref={editor} docKey={file.path} initial={file.initial} onChange={setText} onSave={(c) => void save(c)} />}
+          {file && <Editor ref={editor} docKey={`${file.path}@${file.loadedAt}`} initial={file.initial} onChange={setText} onSave={(c) => void save(c)} />}
           <Toast toast={toast} />
         </section>
         <section className="pane pane-right">

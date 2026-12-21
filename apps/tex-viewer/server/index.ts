@@ -5,7 +5,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import makeCompiler, { pdfPath } from "./compile.ts";
 import { buildTree, safeResolve } from "./fsTree.ts";
-import type { SaveRequest } from "../shared/types.ts";
+import type { NewChapterRequest, RenameRequest, SaveRequest } from "../shared/types.ts";
+import { newChapter, renameFile } from "./fileOps.ts";
 
 const APP_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const FILES_DIR = path.resolve(APP_DIR, "../../files");
@@ -41,6 +42,20 @@ app.put("/api/file", async (req, res) => {
   if (!abs || !isSaveRequest(body)) { res.status(400).send("bad request"); return; }
   await writeFile(abs, body.content, "utf8");
   res.sendStatus(204);
+});
+const isRenameRequest = (b: unknown): b is RenameRequest =>
+  typeof b === "object" && b !== null &&
+  typeof (b as RenameRequest).from === "string" && typeof (b as RenameRequest).to === "string";
+const isNewChapterRequest = (b: unknown): b is NewChapterRequest =>
+  typeof b === "object" && b !== null && typeof (b as NewChapterRequest).name === "string";
+
+app.post("/api/rename", async (req, res) => {
+  const body: unknown = req.body;
+  isRenameRequest(body) ? res.json(await renameFile(FILES_DIR, body.from, body.to)) : res.status(400).send("bad request");
+});
+app.post("/api/chapter", async (req, res) => {
+  const body: unknown = req.body;
+  isNewChapterRequest(body) ? res.json(await newChapter(FILES_DIR, body.name)) : res.status(400).send("bad request");
 });
 app.post("/api/compile", async (_req, res) => { res.json(await compile()); });
 app.get("/", (_req, res) => res.redirect("/edit"));

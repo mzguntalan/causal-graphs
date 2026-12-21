@@ -21,16 +21,66 @@ const resolveScale = (zoom: Zoom, page: pdfjs.PDFPageProxy, box: { width: number
   }
 };
 
-const renderPage = async (page: pdfjs.PDFPageProxy, scale: number): Promise<HTMLCanvasElement> => {
+type Dest = string | readonly unknown[];
+
+/** A clickable region on a page, in CSS pixels relative to the page. */
+type LinkTarget =
+  | { readonly kind: "internal"; readonly dest: Dest }
+  | { readonly kind: "external"; readonly url: string };
+type PageLink = { readonly rect: readonly [number, number, number, number]; readonly target: LinkTarget };
+
+type LinkAnnotation = { subtype: string; rect: number[]; dest?: Dest | null; url?: string };
+
+const toLink = (a: LinkAnnotation, vp: pdfjs.PageViewport): PageLink | null => {
+  if (a.subtype !== "Link") return null;
+  const target: LinkTarget | null = a.url ? { kind: "external", url: a.url } : a.dest ? { kind: "internal", dest: a.dest } : null;
+  if (!target) return null;
+  const [rx1 = 0, ry1 = 0, rx2 = 0, ry2 = 0] = a.rect;
+  const [x1, y1] = vp.convertToViewportPoint(rx1, ry1) as [number, number];
+  const [x2, y2] = vp.convertToViewportPoint(rx2, ry2) as [number, number];
+  return { rect: [Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1)], target };
+};
+
+type Navigate = (target: LinkTarget) => void;
+
+const renderPage = async (page: pdfjs.PDFPageProxy, scale: number, navigate: Navigate): Promise<HTMLDivElement> => {
   const dpr = window.devicePixelRatio || 1;
+  const cssVp = page.getViewport({ scale });
   const vp = page.getViewport({ scale: scale * dpr });
+  const wrapper = document.createElement("div");
+  wrapper.className = "pdf-page";
+  wrapper.style.width = `${cssVp.width}px`;
+  wrapper.style.height = `${cssVp.height}px`;
   const canvas = document.createElement("canvas");
   canvas.width = vp.width;
   canvas.height = vp.height;
-  canvas.style.width = `${vp.width / dpr}px`;
-  canvas.style.height = `${vp.height / dpr}px`;
+  canvas.style.width = `${cssVp.width}px`;
+  canvas.style.height = `${cssVp.height}px`;
   await page.render({ canvas, canvasContext: canvas.getContext("2d")!, viewport: vp }).promise;
-  return canvas;
+  const links = ((await page.getAnnotations()) as LinkAnnotation[]).flatMap((a) => toLink(a, cssVp) ?? []);
+  const anchors = links.map(({ rect: [x, y, w, h], target }) => {
+    const el = document.createElement("a");
+    el.className = "pdf-link";
+    Object.assign(el.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });
+    el.onclick = (e) => { e.preventDefault(); navigate(target); };
+    if (target.kind === "external") el.href = target.url;
+    return el;
+  });
+  wrapper.replaceChildren(canvas, ...anchors);
+  return wrapper;
+};
+
+/** Resolve a destination to (page index, top offset within the page in CSS px). */
+const resolveDest = async (doc: pdfjs.PDFDocumentProxy, dest: Dest, scale: number): Promise<{ page: number; top: number } | null> => {
+  const explicit = typeof dest === "string" ? await doc.getDestination(dest) : dest;
+  if (!explicit || explicit.length === 0) return null;
+  const ref = explicit[0];
+  const page = typeof ref === "number" ? ref : await doc.getPageIndex(ref as Parameters<typeof doc.getPageIndex>[0]);
+  const vp = (await doc.getPage(page + 1)).getViewport({ scale });
+  const mode = (explicit[1] as { name?: string } | undefined)?.name;
+  const y = mode === "XYZ" ? (explicit[3] as number | null) : mode === "FitH" || mode === "FitBH" ? (explicit[2] as number | null) : null;
+  const top = y == null ? 0 : vp.convertToViewportPoint(0, y)[1] ?? 0;
+  return { page, top };
 };
 
 type Props = { readonly url: string };
@@ -58,9 +108,16 @@ const PdfViewer = ({ url }: Props) => {
       const first = await doc.getPage(1);
       const s = resolveScale(zoom, first, { width: el.clientWidth, height: el.clientHeight });
       const pages = await Promise.all(Array.from({ length: doc.numPages }, (_, i) => doc.getPage(i + 1)));
-      const canvases = await Promise.all(pages.map((p) => renderPage(p, s)));
+      const navigate: Navigate = (target) => {
+        if (target.kind === "external") { window.open(target.url, "_blank", "noopener"); return; }
+        void resolveDest(doc, target.dest, s).then((loc) => {
+          const pageEl = loc && pagesEl.current?.children[loc.page];
+          if (loc && pageEl instanceof HTMLElement) el.scrollTo({ top: pageEl.offsetTop + loc.top - 8, behavior: "smooth" });
+        });
+      };
+      const rendered = await Promise.all(pages.map((p) => renderPage(p, s, navigate)));
       if (cancelled || !pagesEl.current) return;
-      pagesEl.current.replaceChildren(...canvases);
+      pagesEl.current.replaceChildren(...rendered);
       el.scrollTop = top;
       setScale(s);
     };

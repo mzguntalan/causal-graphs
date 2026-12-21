@@ -42,4 +42,11 @@ button:disabled { opacity: .6; cursor: default; }
 .pdf-scale { min-width: 44px; text-align: center; color: var(--muted); }
 .pdf-scroll { overflow: auto; background: #3b3e43; min-height: 0; }
 .pdf-pages { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 16px; }
-.pdf-pages canvas { box-shadow: 0 2px 8px #0007; background: white; }
+.pdf-page canvas { display: block; }
+
+.panel-actions { display: flex; gap: 6px; padding: 6px 8px; border-top: 1px solid var(--border); }
+.inline-input { width: 100%; background: #1b1c1f; color: var(--fg); border: 1px solid var(--accent); border-radius: 3px; padding: 1px 4px; font: inherit; }
+.pdf-scroll { position: relative; }
+.pdf-page { position: relative; box-shadow: 0 2px 8px #0007; background: white; flex: none; }
+.pdf-link { position: absolute; cursor: pointer; }
+.pdf-link:hover { background: rgba(110, 168, 254, .18); }

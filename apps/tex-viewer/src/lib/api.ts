@@ -1,4 +1,4 @@
-import type { CompileResult, FileNode } from "../../shared/types.ts";
+import type { CompileResult, FileNode, FileOpResult } from "../../shared/types.ts";
 
 const expectOk = (r: Response): Response => {
   if (!r.ok) throw new Error(`${r.status} ${r.statusText}`);
@@ -22,3 +22,11 @@ export const compile = (): Promise<CompileResult> =>
   fetch("/api/compile", { method: "POST" }).then(expectOk).then((r) => r.json() as Promise<CompileResult>);
 
 export const pdfUrl = (version: number): string => `/api/pdf?v=${version}`;
+
+const postJson = <T>(url: string, body: unknown): Promise<T> =>
+  fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+    .then(expectOk)
+    .then((r) => r.json() as Promise<T>);
+
+export const renameFile = (from: string, to: string): Promise<FileOpResult> => postJson("/api/rename", { from, to });
+export const newChapter = (name: string): Promise<FileOpResult> => postJson("/api/chapter", { name });
