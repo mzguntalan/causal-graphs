@@ -20,3 +20,13 @@ A LaTeX book on causal graphs, written by the user to learn, study and think. Pl
 - Type annotations everywhere; strict TS. Enforce structure via types — discriminated unions
   (e.g. `Zoom`, `FileNode`, `CompileResult`) with exhaustive `switch`, not loose flags.
 - Clean code: small modules, pure logic in `lib/`, UI in `components/`.
+
+## Lean (`lean/`)
+- Lake project `CausalGraphs` with Mathlib. Toolchain via elan (`~/.elan/bin`). Build: `cd lean && lake build`.
+- **The TeX is the source of truth** for definitions and statements; Lean must say the same thing.
+  The user directs what to prove; Claude writes the Lean.
+- One module per chapter topic: `lean/CausalGraphs/Chapter1/*.lean`; each file's docstring names its TeX label.
+- Every definition/theorem in the TeX gets a comment on the line above:
+  `% lean: <Fully.Qualified.Name>   (<path>)` or `% lean: TODO`.
+- `lean/check.sh` builds, then verifies each `% lean:` reference exists and is sorry-free.
+- Probability: use finite sums over signatures (`F → Bool`), not Mathlib measure theory.
