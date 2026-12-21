@@ -259,3 +259,146 @@ Indeed, by consistency $x^{s}_{n_f} = \mathrm{ON}$ iff some incoming edge of $n_
 only one is $(f, n_f)$, which has no inhibitors, so it is active iff $s_f = \mathrm{ON}$. Hence
 $x^{s}_{n_f} = s_f$, i.e.\ $n_f$ is trivial for $f$, and \cref{prop:trivial-fon-is-fon} applies.
 \end{example}
+
+
+\subsection{Existence of Non-trivial FON Sets}
+
+% lean: CausalGraphs.nontrivialFON_exists_iff   (CausalGraphs/Chapter1/NonTrivialFON.lean)
+\begin{proposition}[Test for non-trivial FON sets]
+\label{prop:nontrivial-fon-test}
+Let $T$ be the set of trivial nodes of $G^{*}$. Then $G^{*}$ has a non-trivial FON set if and
+only if $\mathcal{N} \setminus T$ is a FON set.
+\end{proposition}
+
+\begin{proof}
+($\Leftarrow$) $\mathcal{N} \setminus T$ is a FON set containing no trivial node.
+($\Rightarrow$) A non-trivial FON set $O$ satisfies $O \subseteq \mathcal{N} \setminus T$, so
+$\mathcal{N} \setminus T$ determines the signature by \cref{lem:observation-monotone}.
+\end{proof}
+
+So deciding the question never requires searching through subsets: remove the trivial nodes
+and check whether what remains still determines the signature.
+
+\subsubsection{Two tools}
+
+% lean: CausalGraphs.BCG.eval_allOff   (CausalGraphs/Chapter1/NonTrivialFON.lean)
+\begin{lemma}[All OFF]
+\label{lem:all-off}
+If every fundamental node is OFF, then every node is OFF.
+\end{lemma}
+
+\begin{proof}
+By induction along the dependency graph (\cref{thm:well-defined}). A non-fundamental node $n$
+that is ON needs an active incoming edge $(a, n)$, so $a$ is ON; but $a$ comes before $n$ in the
+dependency graph, so $a$ is OFF by the induction hypothesis. Hence $n$ is OFF.
+\end{proof}
+
+% lean: CausalGraphs.BCG.InhibitorFree   (CausalGraphs/Chapter1/NonTrivialFON.lean)
+\begin{definition}[Inhibitor-free]
+A BCG is \emph{inhibitor-free} if $\mathcal{I} = \emptyset$. For a node $v$, its
+\emph{fundamental ancestors} $F(v) \subseteq \mathcal{F}$ are the fundamental nodes with a path
+to $v$ in the dependency graph (including $v$ itself if $v \in \mathcal{F}$).
+\end{definition}
+
+% lean: CausalGraphs.BCG.eval_inhibitorFree   (CausalGraphs/Chapter1/NonTrivialFON.lean)
+\begin{lemma}[Inhibitor-free nodes are ORs]
+\label{lem:inhibitor-free-or}
+In an inhibitor-free BCG, $x^{s}_v = \mathrm{ON}$ iff $s_g = \mathrm{ON}$ for some
+$g \in F(v)$.
+\end{lemma}
+
+\begin{proof}
+By induction along the dependency graph. For $v = f \in \mathcal{F}$, $F(f) = \{f\}$. For
+$v = n \in \mathcal{N}$, with no inhibitors an edge $(a, n)$ is active iff $a$ is ON, so $n$ is
+ON iff some parent $a$ is ON, iff (induction) some $g \in F(a)$ is ON for some parent $a$. The
+fundamental ancestors of $n$ are exactly those of its parents, which gives the claim.
+\end{proof}
+
+\subsubsection{When non-trivial FON sets cannot exist}
+
+% lean: CausalGraphs.inhibitorFree_fon_has_trivial   (CausalGraphs/Chapter1/NonTrivialFON.lean)
+% lean: CausalGraphs.inhibitorFree_no_nontrivialFON   (CausalGraphs/Chapter1/NonTrivialFON.lean)
+\begin{theorem}[Inhibitor-free graphs]
+\label{thm:inhibitor-free-no-nontrivial}
+Let $G^{*}$ be inhibitor-free. Then every FON set contains, for every $f \in \mathcal{F}$, a
+trivial node for $f$. In particular, if $\mathcal{F} \neq \emptyset$, then $G^{*}$ has no
+non-trivial FON set.
+\end{theorem}
+
+\begin{proof}
+Let $O$ be a FON set and $f \in \mathcal{F}$. Compare the signatures $s$ (everything ON except
+$f$) and $t$ (everything ON). They differ, so some $n \in O$ has $x^{s}_n \neq x^{t}_n$.
+
+Every node has at least one fundamental ancestor (follow incoming edges back, using that every
+non-fundamental node has a parent), so by \cref{lem:inhibitor-free-or} $x^{t}_n = \mathrm{ON}$.
+Hence $x^{s}_n = \mathrm{OFF}$, i.e.\ no $g \in F(n)$ is ON in $s$; since only $f$ is OFF in
+$s$, $F(n) \subseteq \{f\}$, and as $F(n) \neq \emptyset$, $F(n) = \{f\}$. By
+\cref{lem:inhibitor-free-or} again, $x^{u}_n = u_f$ for every signature $u$: $n$ is trivial
+for $f$.
+\end{proof}
+
+% lean: CausalGraphs.single_fundamental_no_nontrivialFON   (CausalGraphs/Chapter1/NonTrivialFON.lean)
+\begin{theorem}[A single fundamental node]
+\label{thm:single-fundamental}
+If $|\mathcal{F}| = 1$, then $G^{*}$ has no non-trivial FON set, even with inhibitors.
+\end{theorem}
+
+\begin{proof}
+Let $\mathcal{F} = \{f\}$ and $O$ a FON set. The two signatures ($f$ OFF, $f$ ON) differ, so
+some $n \in O$ separates them. With $f$ OFF, $n$ is OFF by \cref{lem:all-off}; hence $n$ is ON
+when $f$ is ON. So $x^{s}_n = s_f$ for both signatures: $n$ is trivial for $f$.
+\end{proof}
+
+\subsubsection{When non-trivial FON sets do exist}
+
+% lean: TODO   (concrete BCG; check states and non-triviality)
+\begin{example}[Two fundamental nodes]
+\label{ex:nontrivial-fon-two}
+Let $\mathcal{F} = \{f_1, f_2\}$ and $\mathcal{N} = \{a, b, c\}$ with edges
+$(f_1, a)$ inhibited by $f_2$, $(f_2, b)$ inhibited by $f_1$, and $(f_1, c)$ inhibited by $a$.
+Then
+\[
+  x_a = f_1 \wedge \lnot f_2, \qquad x_b = f_2 \wedge \lnot f_1, \qquad
+  x_c = f_1 \wedge \lnot (f_1 \wedge \lnot f_2) = f_1 \wedge f_2 .
+\]
+\begin{center}
+\begin{tabular}{cc|ccc}
+  \toprule
+  $f_1$ & $f_2$ & $a$ & $b$ & $c$ \\
+  \midrule
+  OFF & OFF & OFF & OFF & OFF \\
+  ON  & OFF & ON  & OFF & OFF \\
+  OFF & ON  & OFF & ON  & OFF \\
+  ON  & ON  & OFF & OFF & ON  \\
+  \bottomrule
+\end{tabular}
+\end{center}
+All four rows differ, so $\{a, b, c\}$ is a FON set. No node is trivial: with both $f_i$ ON,
+$a$ and $b$ are OFF; and $c$ is OFF in the rows where exactly one $f_i$ is ON. So
+$\{a, b, c\}$ is a non-trivial FON set.
+
+Three nodes are needed: a FON set needs at least $|\mathcal{F}| = 2$ nodes, and a node that is
+OFF on the all-OFF row (\cref{lem:all-off}) and ON on exactly two of the other three rows is
+$f_1$, $f_2$ or $f_1 \oplus f_2$; two nodes separating the three non-zero rows must be two of
+these, and any two of them include $f_1$ or $f_2$.
+\end{example}
+
+% lean: TODO   (concrete BCG; check states and non-triviality)
+\begin{example}[Three or more fundamental nodes]
+\label{ex:nontrivial-fon-xor}
+Write $u \oplus v$ for exclusive or, realized by a node with edges $(u, n)$ inhibited by $v$ and
+$(v, n)$ inhibited by $u$. For $\mathcal{F} = \{f_1, f_2, f_3\}$, the nodes
+\[
+  p = f_1 \oplus f_2, \qquad q = f_2 \oplus f_3, \qquad r = p \oplus f_3 = f_1 \oplus f_2 \oplus f_3
+\]
+form a non-trivial FON set of size $|\mathcal{F}|$: the signature is recovered by
+$f_1 = r \oplus q$, $f_3 = r \oplus p$, $f_2 = p \oplus f_1$, and none of $p, q, r$ always
+equals a single $f_i$. The same idea (an invertible system of exclusive-ors with no single-term
+row) works for every $|\mathcal{F}| \geq 3$.
+\end{example}
+
+\begin{remark}
+Summary: an inhibitor-free $G^{*}$ never has a non-trivial FON set, and neither does any
+$G^{*}$ with a single fundamental node. With inhibitors and $|\mathcal{F}| \geq 2$ they can
+exist, and \cref{prop:nontrivial-fon-test} decides whether a given $G^{*}$ has one.
+\end{remark}
