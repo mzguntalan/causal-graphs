@@ -3,18 +3,17 @@
 \label{ch:scratch-comparisons}
 
 \begin{intuition}
-Working notes comparing BCGs with related formalisms, using one example drawn in each.
-Nothing here is a theorem.
+These are working notes that compare BCGs with related formalisms. One example is written in each
+formalism. Please note that these are not proven.
 \end{intuition}
 
 \section*{Running example: a receptor antagonist}
 
 A hormone $H$ and a second ligand $L$ can each activate a receptor $R$. A drug $D$ blocks the
-binding of $H$ to $R$, but not the binding of $L$. Logically,
+binding of $H$ to $R$ and has no effect on the binding of $L$. As a Boolean function,
 \[
   R = (H \wedge \lnot D) \vee L .
 \]
-$D$ affects only the activation of $R$ by $H$; it does not affect the activation of $R$ by $L$.
 
 \section*{Comparison table}
 
@@ -24,16 +23,16 @@ $D$ affects only the activation of $R$ by $H$; it does not affect the activation
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \begin{tabular}{@{}L{2.5cm}L{1.7cm}L{2.4cm}L{2.5cm}L{2.4cm}L{2.0cm}@{}}
 \toprule
- & \textbf{values} & \textbf{an arrow means} & \textbf{inhibition} & \textbf{where the mechanism lives} & \textbf{time} \\
+ & \textbf{values} & \textbf{an arrow means} & \textbf{inhibition} & \textbf{mechanism specified by} & \textbf{time} \\
 \midrule
-\textbf{BCG} & binary & one interaction & on edges & in the graph & none (static) \\
-\textbf{SCM / causal DAG} & any & ``is an argument of'' & inside the equation & in the equations & none \\
-\textbf{Bayesian network} & any (finite) & conditional dependence & inside the CPT & in the tables & none \\
-\textbf{Noisy-OR network} & binary & one cause (OR) & not expressible & in the graph & none \\
-\textbf{Boolean gene network} & binary & activation & on nodes ($\dashv$) & graph + rule & discrete steps \\
-\textbf{Petri net (inhibitor arcs)} & token counts & flow through a transition & on transitions & in the graph & concurrent firing \\
-\textbf{Reaction system} & sets (binary) & reactant / product & per reaction & in the reactions & discrete steps \\
-\textbf{SBGN} (notation) & --- & process arc & modulation arc onto a process & in the drawing & --- \\
+\textbf{BCG} & binary & one interaction & on edges & graph & none (static) \\
+\textbf{SCM / causal DAG} & any & ``is an argument of'' & in the equation & equations & none \\
+\textbf{Bayesian network} & any (finite) & conditional dependence & in the CPT & tables & none \\
+\textbf{Noisy-OR network} & binary & one cause (OR) & not represented & graph & none \\
+\textbf{Boolean gene network} & binary & activation & on nodes ($\dashv$) & graph and rule & discrete steps \\
+\textbf{Petri net (inhibitor arcs)} & token counts & flow through a transition & on transitions & graph & concurrent firing \\
+\textbf{Reaction system} & sets (binary) & reactant / product & on reactions & reactions & discrete steps \\
+\textbf{SBGN} (notation) & --- & process arc & modulation arc onto a process & diagram & --- \\
 \bottomrule
 \end{tabular}
 }
@@ -45,11 +44,11 @@ Further differences:
   \item \textbf{Consumption.} In a Petri net, firing a transition removes tokens from its input
         places. In a BCG, a node's state does not change when its outgoing edges are active.
   \item \textbf{Interventions.} SCMs and Bayesian networks define $\doop{\cdot}$ on variables.
-        Changing a single interaction (e.g.\ mutating a binding site) is modelled there as a
-        change of a structural equation (a soft intervention). In a BCG it corresponds to
-        removing an edge or an inhibitor.
+        Disabling a single interaction (e.g.\ by mutating a binding site) is modelled there as a
+        change of a structural equation or conditional table (a soft intervention). In a BCG it
+        is modelled by removing an edge or an inhibitor.
   \item \textbf{Randomness.} In a BCG and in an SCM, randomness is in the fundamental
-        (exogenous) variables only. In a Bayesian network, each conditional table may be random.
+        (exogenous) variables. In a Bayesian network, each conditional table may be random.
 \end{itemize}
 
 \section*{The example in each formalism}
@@ -84,8 +83,8 @@ $(H,R)$. Fundamental nodes are shaded.
   \node[right=0.6cm of R] {$R := (H \wedge \lnot D) \vee L$};
 \end{tikzpicture}
 \end{center}
-The graph has an arrow from each of $H$, $L$, $D$ to $R$. The fact that $D$ affects only the
-contribution of $H$ is recorded in the equation, not in the graph; the equation
+The graph has an arrow from each of $H$, $L$, $D$ to $R$. The equation specifies
+that $D$ acts on the contribution of $H$. The graph does not determine the equation: for example,
 $R := (H \vee L) \wedge \lnot D$ has the same graph.
 
 \subsection*{Bayesian network}
@@ -107,8 +106,9 @@ $R := (H \vee L) \wedge \lnot D$ has the same graph.
     \end{tabular}};
 \end{tikzpicture}
 \end{center}
-The graph is the same as for the SCM, and $R$ is specified by an 8-row table. The fact that $D$
-has no effect when $L = 1$ is a context-specific independence, which the graph does not encode.
+The graph is the same as for the SCM, and $R$ is specified by an 8-row table. When $L = 1$,
+the value of $D$ has no effect on $R$. This is a context-specific independence; it is read from the
+table rather than from the graph.
 
 \subsection*{Noisy-OR network}
 
@@ -122,8 +122,8 @@ has no effect when $L = 1$ is a context-specific independence, which the graph d
   \node[right=0.6cm of R] {$R = H \vee L$};
 \end{tikzpicture}
 \end{center}
-Each node is an OR of its parents, so $D$ cannot be represented. This corresponds to an
-inhibitor-free BCG.
+The diagram shows the noiseless case, in which each node is the OR of its parents. The inhibition
+by $D$ is not represented. This case corresponds to an inhibitor-free BCG.
 
 \subsection*{Boolean gene network (node-level inhibition)}
 
@@ -140,7 +140,8 @@ inhibitor-free BCG.
   \draw[edge] (L) -- (R);
 \end{tikzpicture}
 \end{center}
-With node-level inhibition, $D \dashv R$ would also block activation by $L$. One way to model
+If an inhibitor of a node overrides all of its activators, then $D \dashv R$ also blocks the
+activation by $L$. One way to model
 the example is to add a node $B$ for the event ``$H$ is bound to $R$'', with $H \to B$,
 $D \dashv B$ and $B \to R$.
 
@@ -165,12 +166,13 @@ $D \dashv B$ and $B \to R$.
 \end{center}
 Transitions $t_1$, $t_2$ correspond to the BCG edges $(H,R)$, $(L,R)$, and the inhibitor arc
 (open circle) from $D$ ends on $t_1$. The double arrows are read arcs, so firing does not remove
-the tokens in $H$ and $L$. Transitions fire nondeterministically, so a net has a set of possible
-runs rather than one propagated state.
+the tokens in $H$ and $L$. The order of firing is nondeterministic, so a net has a set of possible
+runs, while a BCG has one consistent state for each signature.
 
 \subsection*{Reaction system}
 
-No standard drawing; a reaction is a triple (reactants, inhibitors, products):
+Reaction systems are usually written as sets rather than drawn. A reaction is a triple of
+reactants, inhibitors and products:
 \[
   a_1 = (\{H\},\ \{D\},\ \{R\}), \qquad a_2 = (\{L\},\ \varnothing,\ \{R\}).
 \]
@@ -195,21 +197,21 @@ also allow several reactants, and their semantics is a sequence of states in dis
   \draw[edge] (p2) -- (R);
 \end{tikzpicture}
 \end{center}
-SBGN is a notation for diagrams and has no semantics of its own. Processes are drawn as small
+SBGN is a notation for diagrams and does not specify a rule for computing states. Processes are drawn as small
 squares, and an inhibition arc ends on a process. The diagram has the same shape as the Petri
-net; in a BCG each process is an edge.
+net, and each process corresponds to a BCG edge.
 
-\section*{Takeaways}
+\section*{Summary}
 
 \begin{itemize}
-  \item Formalisms that allow arbitrary Boolean functions can express the example; they differ
-        in where the information is stored.
+  \item The example can be expressed in every formalism above except the noisy-OR network. The
+        formalisms differ in which component specifies the inhibition.
   \item In BCGs, Petri nets with inhibitor arcs, reaction systems and SBGN, inhibition is
         attached to an interaction. In SCMs and Bayesian networks it is part of a node's
-        function, and in node-level Boolean networks it needs an auxiliary node.
+        function, and in the node-level Boolean network above it is modelled with an auxiliary node.
   \item BCGs do not have time, token counts or multi-reactant reactions, which Petri nets and
         reaction systems have.
   \item The BCG definition combines single-source edges, inhibitors on edges, randomness in the
-        fundamental nodes and an observable set. I have not checked whether this combination
-        appears in the literature.
+        fundamental nodes and an observable set. Whether this combination appears in the
+        literature has not been checked.
 \end{itemize}

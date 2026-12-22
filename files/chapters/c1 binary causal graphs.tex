@@ -222,11 +222,11 @@ determines the signature.
 \end{definition}
 
 Note that $\mathrm{obs}_G$ need not be a bijection: it maps the $2^{|\mathcal{F}|}$ signatures
-into $2^{|\mathcal{O}|}$ possible observations. Transparency only asks that no two signatures
-look the same.
+into $2^{|\mathcal{O}|}$ possible observations. Transparency is about whether two different
+signatures give the same observation.
 
 % lean: CausalGraphs.BCG.Determines.mono   (CausalGraphs/Chapter1/Transparency.lean)
-\begin{lemma}[Observing more never hurts]
+\begin{lemma}[Observing more does not hurt]
 \label{lem:observation-monotone}
 If $O \subseteq O' \subseteq \mathcal{N}$ and $O$ determines the signature, then so does $O'$.
 \end{lemma}
@@ -287,7 +287,7 @@ signature $s$, i.e.\ $n$ always has the state of $f$. It is \emph{trivial} if it
 some $f$.
 \end{definition}
 
-Triviality is about behaviour, not wiring: the nodes $n_f$ of \cref{ex:private-detectors}
+Triviality pertains to the behaviour rather than to the wiring: the nodes $n_f$ of \cref{ex:private-detectors}
 are trivial, but so is, e.g., every node of a chain $f \to n_1 \to n_2 \to \dots$ without
 inhibitors.
 
@@ -391,8 +391,8 @@ only if $\mathcal{N} \setminus T$ is a FON set.
 $\mathcal{N} \setminus T$ determines the signature by \cref{lem:observation-monotone}.
 \end{proof}
 
-In particular, whether $G^*$ has a non-trivial FON set can be decided by checking a single set,
-$\mathcal{N} \setminus T$, for injectivity of its observation map.
+In particular, to decide whether $G^*$ has a non-trivial FON set, it suffices to check whether
+the observation map of $\mathcal{N} \setminus T$ is injective.
 
 \subsubsection{Two tools}
 
@@ -510,12 +510,12 @@ $(v, n)$ inhibited by $u$. For $\mathcal{F} = \{f_1, f_2, f_3\}$, the nodes
 \]
 form a non-trivial FON set of size $|\mathcal{F}|$: the signature is recovered by
 $f_1 = r \oplus q$, $f_3 = r \oplus p$, $f_2 = p \oplus f_1$, and none of $p, q, r$ always
-equals a single $f_i$. The same idea (an invertible system of exclusive-ors with no single-term
-row) works for every $|\mathcal{F}| \geq 3$.
+equals a single $f_i$. The same construction (an invertible system of exclusive-ors with no
+single-term row) gives a non-trivial FON set for every $|\mathcal{F}| \geq 3$.
 \end{example}
 
 \begin{remark}
-Summary: an inhibitor-free $G^{*}$ never has a non-trivial FON set, and neither does any
+In summary, an inhibitor-free $G^{*}$ has no non-trivial FON set, and neither does any
 $G^{*}$ with a single fundamental node. With inhibitors and $|\mathcal{F}| \geq 2$ they can
 exist, and \cref{prop:nontrivial-fon-test} decides whether a given $G^{*}$ has one.
 \end{remark}
@@ -607,7 +607,7 @@ Chebyshev's inequality with the variance from \cref{lem:decoded-bernoulli}, and
 $p_f(1-p_f) \le 1/4$.
 \end{proof}
 
-Transparency is what makes this work. Without it, different probability vectors can give the
+Transparency enables the decoding estimator. Without it, different probability vectors can give the
 same distribution of observations, and then no estimator can recover $p$.
 
 % lean: CausalGraphs.not_identifiable   (CausalGraphs/Chapter1/Estimation.lean)
@@ -694,8 +694,7 @@ in that example, the decoding map is
   \end{cases}
 \]
 so $\hat{p}_m(f_1)$ is the fraction of observations in which $a$ or $c$ is ON, and
-$\hat{p}_m(f_2)$ the fraction in which $b$ or $c$ is ON. Neither estimate uses a node that copies
-a fundamental node.
+$\hat{p}_m(f_2)$ the fraction in which $b$ or $c$ is ON. Neither estimate uses a trivial node.
 \end{example}
 
 \section{Tools for Uncovering BCG}
@@ -730,7 +729,7 @@ probabilities of $G$ and $G'$ may all differ; only the observable nodes are shar
 definition compares two distributions for equality, $\simeq_{\mathrm{obs}}$ is an equivalence
 relation on BCGs with observable set $\mathcal{O}$.
 
-Observationally equivalent BCGs cannot be told apart by any number of observations. Whatever
+Observations do not distinguish observationally equivalent BCGs. Whatever
 can be recovered from observations alone is therefore a property shared by every BCG in an
 equivalence class. The examples below show several ways in which equivalent BCGs differ.
 
@@ -738,7 +737,7 @@ equivalence class. The examples below show several ways in which equivalent BCGs
 \label{ex:obs-equiv-renaming}
 If $G'$ is obtained from $G$ by renaming the fundamental nodes and the non-observable
 non-fundamental nodes, then $G \simeq_{\mathrm{obs}} G'$. The names of the hidden nodes are
-never recoverable.
+unrecoverable.
 \end{example}
 
 \begin{example}[Same Wiring, Different Probabilities]
@@ -773,8 +772,8 @@ Let $G'$ have fundamental nodes $g_1, g_2$ with $p_{g_1} = p_{g_2} = 1/2$, wired
 \]
 In both, the observation $(a, b, c)$ is uniformly distributed on the four vectors $(u, v, w)$
 with $w = u \oplus v$, so $G \simeq_{\mathrm{obs}} G'$. In $G$ the nodes $a, b$ are trivial
-nodes and $c$ is not; in $G'$ the nodes $a, c$ are trivial nodes and $b$ is not. Observations
-alone therefore do not tell which observable nodes are trivial.
+nodes and $c$ is not; in $G'$ the nodes $a, c$ are trivial nodes and $b$ is not. Hence the
+observation distribution does not determine which observable nodes are trivial.
 
 The equivalence uses $p = 1/2$. If $p_{f_2} \ne 1/2$ and $0 < p_{f_1} < 1$, then in $G$
 \[
@@ -784,8 +783,8 @@ so $a$ and $c$ are not independent, while in $G'$ they are. Then $G'$ is not equ
 $G$ for any choice of $p_{g_1}, p_{g_2}$.
 \end{example}
 
-Although the fundamental nodes themselves cannot be recovered, their number can be when the
-observation is transparent and no fundamental node is degenerate.
+The number of fundamental nodes can be recovered when the observation is transparent and no
+fundamental node is degenerate.
 
 % lean: TODO
 \begin{proposition}[Counting Fundamental Nodes]
@@ -932,7 +931,7 @@ point.
 \end{proof}
 
 \begin{remark}
-Part (2) needs the auxiliary nodes and $\top$. On the same set of nodes, the functions $g_n$ of
+Part (2) uses the auxiliary nodes and $\top$ for the following reason. On the same set of nodes, the functions $g_n$ of
 \cref{def:bn-of-bcg} form a proper subclass of Boolean functions: each term has exactly one
 positive literal. For example $x_a \wedge x_b$ is not of this form over the inputs $\{a,b\}$: a term
 $x_u \wedge \lnot \bigvee_{c \in C} x_c$ with $u \in C$ is constantly $0$, and one with
