@@ -8,14 +8,23 @@ import { basicSetup } from "codemirror";
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 import { texCompletions } from "../lib/texCompletions.ts";
 
-export type EditorHandle = { readonly jumpToLine: (line: number) => void };
+export type ViewState = { readonly cursor: number; readonly scrollTop: number };
+
+export type Placement =
+  | { readonly kind: "line"; readonly line: number }
+  | { readonly kind: "view"; readonly view: ViewState };
+
+export type EditorHandle = {
+  readonly jumpToLine: (line: number) => void;
+  readonly viewState: () => ViewState | null;
+};
 
 type Props = {
   readonly docKey: string; // remount state when the open file changes
   readonly initial: string;
   readonly onChange: (text: string) => void;
   readonly onSave: (text: string) => void;
-  readonly initialLine?: number;
+  readonly initialPlacement?: Placement;
   /** Double-click at (1-based line, 0-based column). Default word selection is kept. */
   readonly onDoubleClick: (line: number, column: number) => void;
 };
@@ -26,7 +35,20 @@ const jumpTo = (v: EditorView, line: number): void => {
   v.focus();
 };
 
-const Editor = forwardRef<EditorHandle, Props>(({ docKey, initial, onChange, onSave, initialLine, onDoubleClick }, ref) => {
+const restoreView = (v: EditorView, { cursor, scrollTop }: ViewState): void => {
+  v.dispatch({ selection: { anchor: Math.min(cursor, v.state.doc.length) } });
+  requestAnimationFrame(() => { v.scrollDOM.scrollTop = scrollTop; });
+  v.focus();
+};
+
+const applyPlacement = (v: EditorView, placement: Placement): void => {
+  switch (placement.kind) {
+    case "line": return jumpTo(v, placement.line);
+    case "view": return restoreView(v, placement.view);
+  }
+};
+
+const Editor = forwardRef<EditorHandle, Props>(({ docKey, initial, onChange, onSave, initialPlacement, onDoubleClick }, ref) => {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
   const callbacks = useRef({ onChange, onSave, onDoubleClick });
@@ -61,13 +83,16 @@ const Editor = forwardRef<EditorHandle, Props>(({ docKey, initial, onChange, onS
       }),
     });
     view.current = v;
-    if (initialLine) jumpTo(v, initialLine);
+    if (initialPlacement) applyPlacement(v, initialPlacement);
     return () => v.destroy();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [docKey]);
 
   useImperativeHandle(ref, () => ({
     jumpToLine: (line) => view.current && jumpTo(view.current, line),
+    viewState: () => view.current
+      ? { cursor: view.current.state.selection.main.head, scrollTop: view.current.scrollDOM.scrollTop }
+      : null,
   }));
 
   return <div className="editor" ref={host} />;

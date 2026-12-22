@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FileNode, PdfLocation } from "../shared/types.ts";
-import Editor, { type EditorHandle } from "./components/Editor.tsx";
+import Editor, { type EditorHandle, type Placement } from "./components/Editor.tsx";
 import FileTree from "./components/FileTree.tsx";
 import MenuBar from "./components/MenuBar.tsx";
 import Outline from "./components/Outline.tsx";
@@ -10,7 +10,7 @@ import Toast, { type ToastMessage } from "./components/Toast.tsx";
 import * as api from "./lib/api.ts";
 import { outline } from "./lib/outline.ts";
 
-type OpenFile = { readonly path: string; readonly initial: string; readonly loadedAt: number; readonly line?: number };
+type OpenFile = { readonly path: string; readonly initial: string; readonly loadedAt: number; readonly placement?: Placement };
 
 const DEFAULT_FILE = "main.tex";
 const TOAST_MS = 2500;
@@ -37,9 +37,9 @@ const App = () => {
 
   const refreshTree = useCallback(() => api.fetchTree().then(setTree), []);
 
-  const openFile = useCallback(async (path: string, line?: number) => {
+  const openFile = useCallback(async (path: string, placement?: Placement) => {
     const content = await api.fetchFile(path);
-    setFile({ path, initial: content, loadedAt: Date.now(), line });
+    setFile({ path, initial: content, loadedAt: Date.now(), placement });
     setText(content);
     void api.saveUiState({ lastFile: path });
   }, []);
@@ -77,6 +77,7 @@ const App = () => {
   const save = useCallback(async (content: string) => {
     if (!file) return;
     await api.saveFile(file.path, content);
+    setFile((f) => (f && f.path === file.path ? { ...f, initial: content } : f));
     await runCompile();
   }, [file, runCompile]);
 
@@ -107,7 +108,7 @@ const App = () => {
   const pdfToSource = useCallback(async (loc: PdfLocation) => {
     const r = await api.syncToSource(loc);
     if (!r.ok) { showToast("error", r.error); return; }
-    r.value.path === file?.path ? editor.current?.jumpToLine(r.value.line) : await openFile(r.value.path, r.value.line);
+    r.value.path === file?.path ? editor.current?.jumpToLine(r.value.line) : await openFile(r.value.path, { kind: "line", line: r.value.line });
   }, [file, openFile, showToast]);
 
   const sourceToPdf = useCallback(async (line: number, column: number) => {
@@ -116,11 +117,21 @@ const App = () => {
     r.ok ? setHighlight({ ...r.value, nonce: Date.now(), flash: true }) : showToast("error", r.error);
   }, [file, showToast]);
 
+  const refresh = useCallback(async () => {
+    await refreshTree();
+    setPdfVersion(Date.now());
+    if (!file) return;
+    if (text !== file.initial) return showToast("error", "Unsaved changes — save before refreshing");
+    const view = editor.current?.viewState();
+    await openFile(file.path, view ? { kind: "view", view } : undefined).catch(() => showToast("error", `${file.path} no longer exists`));
+    showToast("success", "Refreshed");
+  }, [file, text, openFile, refreshTree, showToast]);
+
   const entries = useMemo(() => outline(text), [text]);
 
   return (
     <div className="app">
-      <MenuBar onCompile={() => void runCompile()} compiling={compiling} />
+      <MenuBar onCompile={() => void runCompile()} compiling={compiling} onRefresh={() => void refresh()} />
       <main className="panes">
         <aside className="pane pane-left">
           <FileTree nodes={tree} activePath={file?.path ?? null} onOpen={(p) => void openFile(p)}
@@ -129,7 +140,7 @@ const App = () => {
         </aside>
         <section className="pane pane-middle">
           {file && <Editor ref={editor} docKey={`${file.path}@${file.loadedAt}`} initial={file.initial} onChange={setText} onSave={(c) => void save(c)}
-              initialLine={file.line} onDoubleClick={(l, c) => void sourceToPdf(l, c)} />}
+              initialPlacement={file.placement} onDoubleClick={(l, c) => void sourceToPdf(l, c)} />}
           <Toast toast={toast} />
         </section>
         <section className="pane pane-right">

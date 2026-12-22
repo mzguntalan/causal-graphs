@@ -22,6 +22,11 @@ export const PrintIcon = (p: IconProps) => (
   </Svg>
 );
 
+/** Circular arrow (refresh). */
+export const RefreshIcon = (p: IconProps) => (
+  <Svg {...p}><path d="M13 8a5 5 0 1 1-1.6-3.7M13 2.5v3h-3" /></Svg>
+);
+
 /** Triangle (export). */
 export const ExportIcon = (p: IconProps) => (
   <Svg {...p}><path d="M8 2.5 14 13H2z" /></Svg>
