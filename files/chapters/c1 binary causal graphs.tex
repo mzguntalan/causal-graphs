@@ -5,6 +5,76 @@
 Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
 \end{chapterabstract}
 
+\section{Intuition}
+Cause and effect relationships are of interest to many fields and there exist many ways to graphically model these. For this manuscript, we explore one particular way to graph them inspired by processes that happen in biology/chemistry and also motivated by simplicity. In many ways the following concept is inspired by my study on petri nets(expressive) and boolean networks(simple). 
+
+\emph{$A$ causes $B$}. In this case when $A$ is ON then $B$ should be ON (in isolation). We then graph this concept as $A \to B$. However, it might be possible that another thing $C$ can stop this from happening. To model this, instead of having an intermediate intercepting node with additional rules, $C$ instead connects directly to the edge from $A$ to $B$.
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+  \node[var] (A) at (0,0) {$A$};
+  \node[var] (B) at (3,0) {$B$};
+  \node[var] (C) at (1.5,1.4) {$C$};
+  \draw[edge] (A) -- coordinate[pos=0.5] (m) (B);
+  \draw[inhib] (C) -- (m);
+\end{tikzpicture}
+\caption{$A$ causes $B$, and $C$ inhibits the edge from $A$ to $B$.}
+\label{fig:intuition-bcg}
+\end{figure}
+
+Comparing to other similar graphical casual diagrams, we see that \cref{fig:intuition-bcg} is more concise (\cref{fig:intuition-others}) and interpretable. 
+
+\begin{figure}[!ht]
+\centering
+\begin{minipage}[b]{0.31\textwidth}\centering
+\begin{tikzpicture}
+  \node[var] (A) at (0,0) {$A$};
+  \node[latent] (X) at (1.4,0) {$X$};
+  \node[var] (B) at (2.8,0) {$B$};
+  \node[var] (C) at (1.4,1.4) {$C$};
+  \draw[edge] (A) -- (X);
+  \draw[edge] (X) -- (B);
+  \draw[inhib] (C) -- (X);
+\end{tikzpicture}\\[1mm]
+{\small (a) Boolean network}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.31\textwidth}\centering
+\begin{tikzpicture}
+  \node[place] (A) at (0,0) {$A$};
+  \node[transition] (t) at (1.4,0) {};
+  \node[place] (B) at (2.8,0) {$B$};
+  \node[place] (C) at (1.4,1.4) {$C$};
+  \draw[readarc] (A) -- (t);
+  \draw[edge] (t) -- (B);
+  \draw[pninhib] (C) -- (t);
+\end{tikzpicture}\\[1mm]
+{\small (b) Petri net with an inhibitor arc}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.31\textwidth}\centering
+\begin{tikzpicture}
+  \node[var] (A) at (0,0) {$A$};
+  \node[var] (B) at (2.8,0) {$B$};
+  \node[var] (C) at (1.4,1.4) {$C$};
+  \draw[edge] (A) -- (B);
+  \draw[edge] (C) -- (B);
+  \node[font=\small] at (1.4,-0.8) {$B := A \wedge \lnot C$};
+\end{tikzpicture}\\[1mm]
+{\small (c) Causal DAG with a structural equation}
+\end{minipage}
+\caption{The situation of \cref{fig:intuition-bcg} in three other formalisms.
+(a) A Boolean network with node-level inhibition needs an auxiliary node $X$ for the event
+``$A$ is acting on $B$''. (b) In a Petri net, $C$ is an inhibitor arc (open circle) on the
+transition from $A$ to $B$; the double arrow is a read arc, so $A$ is not consumed.
+(c) In a causal DAG, $A$ and $C$ are both parents of $B$, and the role of $C$ is given by the
+structural equation.}
+\label{fig:intuition-others}
+\end{figure}
+More of this in \cref{ch:scratch-comparisons}.
+
+
+
+\clearpage
 \section{Introduction}
 
 We begin with a graph with easy to understand dynamics. \Cref{fig:bcg-example} shows an example.
