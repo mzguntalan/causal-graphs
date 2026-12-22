@@ -8,3 +8,4 @@ import CausalGraphs.Chapter1.BooleanNetwork
 import CausalGraphs.Chapter1.BoolNetToBCG
 import CausalGraphs.Chapter1.Examples
 import CausalGraphs.Chapter1.Estimation
+import CausalGraphs.Chapter1.Independence

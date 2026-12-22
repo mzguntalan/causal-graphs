@@ -244,6 +244,7 @@ def G (p : Fin 2 → unitInterval) : BCG (Fin 2) Unit where
   edge a _ := a = .inl 0 ∨ a = .inl 1
   inhib _ _ _ := False
   inhib_edge _ _ _ h := h.elim
+  inhib_ne_source _ _ _ h := h.elim
   obsv := Set.univ
   p := p
   has_parent _ := ⟨.inl 0, Or.inl rfl⟩

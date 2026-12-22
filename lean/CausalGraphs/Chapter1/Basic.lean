@@ -31,6 +31,8 @@ structure BCG (F N : Type*) [Fintype F] [Fintype N] where
   inhib : Node F N → Node F N → N → Prop
   /-- inhibitors only target existing causal edges -/
   inhib_edge : ∀ c a b, inhib c a b → edge a b
+  /-- (3) no node inhibits its own outgoing edge -/
+  inhib_ne_source : ∀ c a b, inhib c a b → c ≠ a
   /-- observable nodes `𝓞 ⊆ 𝓝` -/
   obsv : Set N
   /-- probability of each fundamental node being ON -/
@@ -41,6 +43,11 @@ structure BCG (F N : Type*) [Fintype F] [Fintype N] where
   acyclic : ∀ v, ¬ Relation.TransGen (dep edge inhib) v v
 
 variable {F N : Type*} [Fintype F] [Fintype N]
+
+/-- By acyclicity, no node inhibits an edge into itself. -/
+theorem BCG.inhib_ne_target (G : BCG F N) {c a : Node F N} {b : N} (h : G.inhib c a b) :
+    c ≠ .inr b :=
+  fun e => G.acyclic (.inr b) (.single (Or.inr ⟨a, e ▸ h⟩))
 
 /-- `G` is fully observable if every non-fundamental node is observable. -/
 def BCG.FullyObservable (G : BCG F N) : Prop := G.obsv = Set.univ

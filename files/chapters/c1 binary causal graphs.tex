@@ -146,12 +146,16 @@ such that
   \item every $n \in \mathcal{N}$ has at least one incoming causal edge;
   \item the \emph{dependency graph} on $\mathcal{V}$, with an arc $a \to b$
         for each $(a,b) \in \mathcal{E}$ and an arc $c \to b$ for each
-        $(c,(a,b)) \in \mathcal{I}$, is acyclic.
+        $(c,(a,b)) \in \mathcal{I}$, is acyclic;
+  \item no node inhibits its own outgoing edge: if $(c,(a,b)) \in \mathcal{I}$, then $c \neq a$.
 \end{enumerate}
 We say $G$ is \emph{fully observable} if $\mathcal{O} = \mathcal{N}$.
 % lean: CausalGraphs.BCG.FullyObservable   (CausalGraphs/Chapter1/Basic.lean)
 \end{definition}
 
+% lean: CausalGraphs.BCG.inhib_ne_target   (CausalGraphs/Chapter1/Basic.lean)
+By condition (2), a node also does not inhibit an edge into itself: an inhibitor $(b,(a,b))$ gives
+the arc $b \to b$, which is a cycle in the dependency graph.
 
 % lean: CausalGraphs.BCG.Consistent   (CausalGraphs/Chapter1/Basic.lean)
 \begin{definition}[Propagation]
@@ -812,7 +816,8 @@ We begin by discussing equivalence by observation.
 Throughout, observations are drawn as in the sampling model of the previous section: a signature
 $S$ with $\Pr(S = s) = w_p(s)$, observed through $\mathrm{obs}_G$.
 
-% lean: TODO
+% lean: CausalGraphs.BCG.obsProb   (CausalGraphs/Chapter1/Estimation.lean)
+% lean: CausalGraphs.BCG.obsSupport   (CausalGraphs/Chapter1/Independence.lean)
 \begin{definition}[Observation Distribution]
 \label{def:observation-distribution}
 The \emph{observation distribution} of a BCG $G$ is the probability distribution of
@@ -823,7 +828,7 @@ $\mathrm{obs}_G(S)$: for $o \in \{\mathrm{ON}, \mathrm{OFF}\}^{\mathcal{O}}$,
 Its \emph{support} is $\operatorname{supp} P_G = \{ o : P_G(o) > 0 \}$.
 \end{definition}
 
-% lean: TODO
+% lean: CausalGraphs.BCG.ObsEquiv   (CausalGraphs/Chapter1/Independence.lean)
 \begin{definition}[Observationally Equivalent]
 \label{def:observationally-equivalent}
 Let $G$ and $G'$ be BCGs with the same set of observable nodes $\mathcal{O}$. They are
@@ -959,7 +964,9 @@ probabilities are $1/2$.}
 The number of fundamental nodes can be recovered when the observation is transparent and no
 fundamental node is degenerate.
 
-% lean: TODO
+% lean: CausalGraphs.card_obsSupport   (CausalGraphs/Chapter1/Independence.lean)
+% lean: CausalGraphs.card_fundamental_eq_of_obsEquiv   (CausalGraphs/Chapter1/Independence.lean)
+% lean: CausalGraphs.card_obsSupport_le   (CausalGraphs/Chapter1/Independence.lean)
 \begin{proposition}[Counting Fundamental Nodes]
 \label{prop:count-fundamental}
 Let $G$ be transparent with $0 < p_f < 1$ for every $f \in \mathcal{F}$. Then
@@ -996,7 +1003,7 @@ For a set of nodes $A \subseteq \mathcal{V}$ and a signature $s$, write
 $x^{s}_A = (x^{s}_v)_{v \in A}$. For $f \in \mathcal{F}$, write $s^{f}$ for the signature obtained
 from $s$ by switching the state of $f$.
 
-% lean: TODO
+% lean: CausalGraphs.BCG.depSet   (CausalGraphs/Chapter1/Independence.lean)
 \begin{definition}[Dependency Set]
 \label{def:dependency-set}
 A set $A \subseteq \mathcal{V}$ \emph{depends on} $f \in \mathcal{F}$ if
@@ -1009,7 +1016,8 @@ For a single node we write $D(v) = D(\{v\})$.
 
 From the definition, $D(A) = \bigcup_{v \in A} D(v)$, and $D(S) = S$ for $S \subseteq \mathcal{F}$.
 
-% lean: TODO
+% lean: CausalGraphs.BCG.Separated   (CausalGraphs/Chapter1/Independence.lean)
+% lean: CausalGraphs.BCG.IndepUnder   (CausalGraphs/Chapter1/Independence.lean)
 \begin{definition}[Separated and Independent Sets]
 \label{def:independent-sets}
 Let $A, B \subseteq \mathcal{V}$, and let $S$ be a random signature as in the sampling model.
@@ -1027,7 +1035,9 @@ Let $A, B \subseteq \mathcal{V}$, and let $S$ be a random signature as in the sa
 The dependency sets, and hence separation, are determined by $W(G)$. Independence under $p$ is
 determined by $W(G)$ and $p$.
 
-% lean: TODO
+% lean: CausalGraphs.BCG.stateOn_congr   (CausalGraphs/Chapter1/Independence.lean)
+% lean: CausalGraphs.BCG.depSet_subset_fundAnc   (CausalGraphs/Chapter1/Independence.lean)
+% lean: CausalGraphs.BCG.depSet_eq_fundAnc   (CausalGraphs/Chapter1/Independence.lean)
 \begin{lemma}
 \label{lem:dependency-set}
 Let $A \subseteq \mathcal{V}$.
@@ -1049,11 +1059,12 @@ Now let $G$ be inhibitor-free and $f \in F(v)$. By \cref{lem:inhibitor-free-or},
 every fundamental node is OFF, and ON when only $f$ is ON. Hence $f \in D(v)$.
 \end{proof}
 
-With inhibitors, $D(v)$ can be smaller than $F(v)$. For example, if the only incoming edge of $n$
-is $(f, n)$ and it is inhibited by $f$, then $n$ is OFF in every consistent state, so
-$D(n) = \emptyset$ and $F(n) = \{f\}$.
+With inhibitors, $D(v)$ can be smaller than $F(v)$. For example, let $h$ and $n$ have the
+single incoming edges $(f, h)$ and $(f, n)$, where $(f, n)$ is inhibited by $h$ and $(f, h)$ has no
+inhibitors. Then $h$ has the state of $f$, so $(f, n)$ is not active in any consistent state. Hence
+$n$ is OFF in every consistent state, $D(n) = \emptyset$ and $F(n) = \{f\}$.
 
-% lean: TODO
+% lean: CausalGraphs.separation_independence   (CausalGraphs/Chapter1/Independence.lean)
 \begin{theorem}[Separation and Independence]
 \label{thm:separation-independence}
 Let $A, B \subseteq \mathcal{V}$. The following are equivalent.
@@ -1194,7 +1205,7 @@ of $\{f_1, f_2\}$.
 
 We then take a look at the dependence or independence between any set of non-fundamental nodes $N \subseteq \mathcal{N}$ and the set of fundamental nodes $\mathcal{F}$.
 
-% lean: TODO
+% lean: CausalGraphs.independence_from_fundamental   (CausalGraphs/Chapter1/Independence.lean)
 \begin{theorem}[Independence from the Fundamental Nodes]
 \label{thm:independence-from-fundamental}
 Let $N \subseteq \mathcal{N}$ and suppose $0 < p_f < 1$ for every $f \in \mathcal{F}$. The
@@ -1222,7 +1233,7 @@ every fundamental node OFF, \cref{lem:all-off} shows that every entry of $\alpha
 $D(N) = \emptyset$, and \cref{thm:separation-independence} applies.
 \end{proof}
 
-% lean: TODO
+% lean: CausalGraphs.inhibitorFree_not_indep_fundamental   (CausalGraphs/Chapter1/Independence.lean)
 \begin{corollary}
 \label{cor:inhibitor-free-dependent}
 Let $G$ be inhibitor-free with $0 < p_f < 1$ for every $f \in \mathcal{F}$. Then every non-empty
@@ -1235,7 +1246,7 @@ Let $n \in N$. Following incoming edges back from $n$ reaches a fundamental node
 $F(n) \neq \emptyset$. By \cref{lem:dependency-set}, $D(n) = F(n)$, so $D(N) \neq \emptyset$.
 \end{proof}
 
-% lean: TODO
+% lean: CausalGraphs.depSet_eq_univ_of_determines   (CausalGraphs/Chapter1/Independence.lean)
 \begin{proposition}
 \label{prop:determines-dependency}
 If $N \subseteq \mathcal{N}$ determines the signature, then $D(N) = \mathcal{F}$.
@@ -1347,12 +1358,15 @@ inhibited by $\{\bar u : u \in P_j\} \cup Q_j$, and add the causal edges $(t_{v,
   x_{t_{v,j}} = \lnot \Bigl( \bigvee_{u \in P_j} \lnot x_u \vee \bigvee_{u \in Q_j} x_u \Bigr) = T_j(x),
   \qquad x_v = \bigvee_j x_{t_{v,j}} = g_v(x).
 \]
-If the normal form is empty ($g_v \equiv 0$), add instead the causal edge $(\top, v)$ inhibited by
-$\top$, so that $x_v = 0$.
+If the normal form is empty ($g_v \equiv 0$), add instead a node $\top' \in \mathcal{N}$ with
+the causal edge $(\top, \top')$ and no inhibitors, and the causal edge $(\top, v)$ inhibited by
+$\top'$. Then $x_{\top'} = 1$, so $x_v = 0$. One node $\top'$ is used for all such $v$.
 
-Every node of $\mathcal{N}$ has an incoming causal edge. For acyclicity, let $\delta$ be the
-longest-path depth in $B$ and put $r(\top) = -1$, $r(u) = 3\delta(u)$, $r(\bar u) = 3\delta(u) + 1$
-and $r(t_{v,j}) = 3\delta(v) - 1$. The dependency arcs of $G$ are $\top \to w$, $u \to \bar u$,
+Every node of $\mathcal{N}$ has an incoming causal edge. Every edge with an inhibitor has source
+$\top$, and $\top$ inhibits no edge, so condition (3) of \cref{def:binary-causal-graph} holds. For acyclicity, let $\delta$ be the
+longest-path depth in $B$ and put $r(\top) = -2$, $r(\top') = -1$, $r(u) = 3\delta(u)$,
+$r(\bar u) = 3\delta(u) + 1$ and $r(t_{v,j}) = 3\delta(v) - 1$. The dependency arcs of $G$ start at $\top$ or are of the form
+$\top' \to v$, $u \to \bar u$,
 $u \to t_{v,j}$ and $\bar u \to t_{v,j}$ with $u \in \mathrm{pa}(v)$ (so
 $\delta(v) \ge \delta(u) + 1$), and $t_{v,j} \to v$. Each of them strictly increases $r$, so the
 dependency graph is acyclic.
@@ -1366,9 +1380,9 @@ point.
 Part (2) uses the auxiliary nodes and $\top$ for the following reason. On the same set of nodes, the functions $g_n$ of
 \cref{def:bn-of-bcg} form a proper subclass of Boolean functions: each term has exactly one
 positive literal. For example $x_a \wedge x_b$ is not of this form over the inputs $\{a,b\}$: a term
-$x_u \wedge \lnot \bigvee_{c \in C} x_c$ with $u \in C$ is constantly $0$, and one with
-$u \notin C$ equals $1$ at the input where only $u$ is ON. So a function of this form that is not
-constantly $0$ equals $1$ at the input $(1,0)$ or at $(0,1)$, while $x_a \wedge x_b$ is $0$ at
+$x_u \wedge \lnot \bigvee_{c \in C} x_c$ has $u \notin C$ by condition (3) of
+\cref{def:binary-causal-graph}, so it equals $1$ at the input where only $u$ is ON. So a function of
+this form equals $1$ at the input $(1,0)$ or at $(0,1)$, while $x_a \wedge x_b$ is $0$ at
 both. Without $\top$, a BCG only computes functions that are $0$ when
 all fundamental nodes are OFF (\cref{lem:all-off}). \Cref{fig:boolean-and} shows the construction
 of part (2) for $x_a \wedge x_b$.

@@ -9,8 +9,8 @@ Fundamental nodes are the inputs and `⊤`. Non-fundamental nodes are, for `v �
 `v` itself, a negation node `ū` for each `u`, and a term node `t v α` for each `α : V → Bool`
 (the term `⋀_{u ∈ pa v} (x_u = α_u)`; it feeds `v` iff `g_v(α) = 1`). The disjunctive normal
 form used is therefore the full one over `pa v`, which is a special case of the TeX's.
-Each `v` also has the edge `(⊤, v)` inhibited by `⊤`, which is never active; it gives `v` an
-incoming edge when `g_v ≡ 0`.
+Each `v` also has the edge `(⊤, v)` inhibited by a copy `⊤'` of `⊤`, which is never active; it
+gives `v` an incoming edge when `g_v ≡ 0`.
 -/
 
 namespace CausalGraphs
@@ -25,15 +25,24 @@ variable {V : Type*} [Fintype V] (B : BoolNet V)
 inductive SimNode (B : BoolNet V)
   | main (v : {v // v ∉ B.input})
   | neg (u : V)
+  | copy
   | term (v : {v // v ∉ B.input}) (α : V → Bool)
 
 noncomputable instance : Fintype B.SimNode := by
   classical
-  exact Fintype.ofEquiv ({v // v ∉ B.input} ⊕ V ⊕ ({v // v ∉ B.input} × (V → Bool)))
-    { toFun := fun | .inl v => .main v | .inr (.inl u) => .neg u | .inr (.inr (v, α)) => .term v α
-      invFun := fun | .main v => .inl v | .neg u => .inr (.inl u) | .term v α => .inr (.inr (v, α))
-      left_inv := by rintro (_ | _ | ⟨_, _⟩) <;> rfl
-      right_inv := by rintro (_ | _ | _) <;> rfl }
+  exact Fintype.ofEquiv ({v // v ∉ B.input} ⊕ V ⊕ ({v // v ∉ B.input} × (V → Bool)) ⊕ Unit)
+    { toFun := fun
+        | .inl v => .main v
+        | .inr (.inl u) => .neg u
+        | .inr (.inr (.inl (v, α))) => .term v α
+        | .inr (.inr (.inr ())) => .copy
+      invFun := fun
+        | .main v => .inl v
+        | .neg u => .inr (.inl u)
+        | .term v α => .inr (.inr (.inl (v, α)))
+        | .copy => .inr (.inr (.inr ()))
+      left_inv := by rintro (_ | _ | ⟨_, _⟩ | _) <;> rfl
+      right_inv := by rintro (_ | _ | _ | _) <;> rfl }
 
 /-- Fundamental nodes: the inputs and `⊤` (`Sum.inr ()`). -/
 abbrev SimFund := B.input ⊕ Unit
@@ -45,15 +54,20 @@ abbrev top : Node B.SimFund B.SimNode := .inl (.inr ())
 noncomputable def emb (u : V) : Node B.SimFund B.SimNode :=
   if h : u ∈ B.input then .inl (.inl ⟨u, h⟩) else .inr (.main ⟨u, h⟩)
 
+theorem emb_ne_top (u : V) : B.emb u ≠ B.top := by
+  unfold emb; split <;> simp
+
 /-- Causal edges. -/
 def simEdge : Node B.SimFund B.SimNode → B.SimNode → Prop
   | a, .main v => a = B.top ∨ ∃ α, B.g v α = true ∧ a = .inr (.term v α)
   | a, .neg _ => a = B.top
+  | a, .copy => a = B.top
   | a, .term _ _ => a = B.top
 
 /-- Inhibitor edges: `simInhib c a b` means `c` inhibits `(a, b)`. -/
 def simInhib : Node B.SimFund B.SimNode → Node B.SimFund B.SimNode → B.SimNode → Prop
-  | c, a, .main _ => a = B.top ∧ c = B.top
+  | c, a, .main _ => a = B.top ∧ c = .inr .copy
+  | _, _, .copy => False
   | c, a, .neg u => a = B.top ∧ c = B.emb u
   | c, a, .term v α => a = B.top ∧ ∃ u ∈ B.pa v,
       (α u = false ∧ c = B.emb u) ∨ (α u = true ∧ c = .inr (.neg u))
@@ -62,6 +76,7 @@ def simInhib : Node B.SimFund B.SimNode → Node B.SimFund B.SimNode → B.SimNo
 noncomputable def rank : Node B.SimFund B.SimNode → ℕ
   | .inl (.inr ()) => 0
   | .inl (.inl u) => 3 * B.depth u + 2
+  | .inr .copy => 1
   | .inr (.main v) => 3 * B.depth v + 2
   | .inr (.neg u) => 3 * B.depth u + 3
   | .inr (.term v _) => 3 * B.depth v + 1
@@ -79,9 +94,11 @@ theorem rank_lt {a b : Node B.SimFund B.SimNode} (h : dep B.simEdge B.simInhib a
       | main v =>
         rcases he with rfl | ⟨α, -, rfl⟩ <;> simp [rank]
       | neg u => subst he; simp [rank]
+      | copy => subst he; simp [rank]
       | term v α => subst he; simp [rank]
     · cases b with
       | main v => obtain ⟨-, rfl⟩ := hi; simp [rank]
+      | copy => exact hi.elim
       | neg u =>
         obtain ⟨-, rfl⟩ := hi
         rw [B.rank_emb]; simp [rank]
@@ -100,8 +117,18 @@ noncomputable def toBCG : BCG B.SimFund B.SimNode where
   inhib_edge c a b h := by
     cases b with
     | main v => exact Or.inl h.1
+    | copy => exact h.elim
     | neg u => exact h.1
     | term v α => exact h.1
+  inhib_ne_source c a b h := by
+    cases b with
+    | main v => obtain ⟨rfl, rfl⟩ := h; simp
+    | copy => exact h.elim
+    | neg u => obtain ⟨rfl, rfl⟩ := h; exact B.emb_ne_top u
+    | term v α =>
+      obtain ⟨rfl, u, -, (⟨-, rfl⟩ | ⟨-, rfl⟩)⟩ := h
+      · exact B.emb_ne_top u
+      · simp
   obsv := Set.univ
   p _ := 1
   has_parent n := ⟨B.top, by cases n <;> simp [simEdge]⟩
@@ -130,6 +157,9 @@ local notation "z" => B.toBCG.eval (B.simSig s)
 
 theorem eval_top : z B.top = true := by
   rw [B.toBCG.eval_inl]; rfl
+
+theorem eval_copy : z (.inr .copy) = true :=
+  (B.toBCG.eval_inr _ _).2 ⟨B.top, rfl, B.eval_top s, fun _ hc => hc.elim⟩
 
 theorem eval_neg (u : V) : z (.inr (.neg u)) = !(z (B.emb u)) := by
   have key : z (.inr (.neg u)) = true ↔ z (B.emb u) = false := by
@@ -173,7 +203,7 @@ theorem toBCG_eval_fixedPoint (y : V → Bool) :
         constructor
         · rintro ⟨a, he, ha, hc⟩
           rcases he with rfl | ⟨α, hg, rfl⟩
-          · exact absurd (hc B.top ⟨rfl, rfl⟩) (by rw [B.eval_top]; simp)
+          · exact absurd (hc (.inr .copy) ⟨rfl, rfl⟩) (by rw [B.eval_copy]; simp)
           · rw [← hg]
             exact B.g_dep v _ _ fun u hu => (B.eval_term s ⟨v, hv⟩ α).1 ha u hu
         · intro hg

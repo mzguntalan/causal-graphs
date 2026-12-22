@@ -49,6 +49,7 @@ def G : BCG (Fin 2) (Fin 3) where
   edge a b := (a, b) ∈ edges
   inhib c a b := (c, a, b) ∈ inhibs
   inhib_edge := by decide
+  inhib_ne_source := by decide
   obsv := Set.univ
   p _ := 1
   has_parent := by decide
@@ -185,6 +186,7 @@ def G : BCG (Fin 3) (Fin 3) where
   edge a b := (a, b) ∈ edges
   inhib c a b := (c, a, b) ∈ inhibs
   inhib_edge := by decide
+  inhib_ne_source := by decide
   obsv := Set.univ
   p _ := 1
   has_parent := by decide
@@ -275,6 +277,9 @@ def G : BCG (Fin (m + 3)) (Fin (m + 2) ⊕ Unit) where
   edge := edge m
   inhib := inhib m
   inhib_edge c a b h := by rcases h with ⟨h, -⟩ | ⟨h, -⟩ <;> simp [edge, h]
+  inhib_ne_source c a b h := by
+    rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    exacts [(src_ne m b).symm, src_ne m b]
   obsv := Set.univ
   p _ := 1
   has_parent b := ⟨src₁ m b, Or.inl rfl⟩
