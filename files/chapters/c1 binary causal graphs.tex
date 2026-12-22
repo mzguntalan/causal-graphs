@@ -6,161 +6,252 @@ Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor i
 \end{chapterabstract}
 
 \section{Intuition}
-\subsection{Graph Structure}
+
+We will first develop the motivation behind the binary causal graph (BCG) by building it slowly. We begin by saying that the graphical aspect is an important part of this theory. 
+
 Cause-and-effect relationships are of interest to many fields, and there exist many ways to graphically model these. In this manuscript, we explore one particular way to graph them, inspired by processes that happen in biology/chemistry and also motivated by simplicity. In many ways, the following concept is inspired by my study of Petri nets (expressive) and Boolean networks (simple). 
 
-% might change because of major definition change [wording]: inhibits -> blocks; an edge may have several sources
-\emph{$A$ causes $B$}. In this case, when $A$ is ON, $B$ should be ON (in isolation). We then graph this concept as $A \to B$. However, it might be possible that another thing $C$ can stop this from happening. To model this, instead of having an intermediate intercepting node with additional rules, $C$ instead connects directly to the edge from $A$ to $B$.
 
-% might change because of major definition change [wording]: caption: inhibits -> blocks
+\subsection{Graphical Structure}
+
+\emph{$A$ causes $B$}. In this case, when $A$ is ON, $B$ should be ON (in isolation). We then graph this concept as $A \to B$. However, it might be possible that another thing $C$ can stop this from happening. To model this, instead of having an intermediate intercepting node with additional rules, we connect $C$ directly to the edge from $A$ to $B$.
+
 \begin{figure}[!ht]
 \centering
 \begin{tikzpicture}
   \node[var] (A) at (0,0) {$A$};
   \node[var] (B) at (3,0) {$B$};
   \node[var] (C) at (1.5,1.4) {$C$};
-  \draw[edge] (A) -- coordinate[pos=0.5] (m) (B);
-  \draw[inhib] (C) -- (m);
+  \draw[edge] (A) -- node[pos=0.5, blocked] (m) {} (B);
+  \draw[blockstem] (C) -- (m.center);
 \end{tikzpicture}
-\caption{$A$ causes $B$, and $C$ inhibits the edge from $A$ to $B$.}
+\caption{$A$ causes $B$, and $C$ blocks the edge from $A$ to $B$. The cross marks the blocked edge.}
 \label{fig:intuition-bcg}
 \end{figure}
 
-Compared to other similar graphical causal diagrams, we see that \cref{fig:intuition-bcg} is more concise (\cref{fig:intuition-others}) and interpretable. We call the concept demonstrated in \cref{fig:intuition-bcg}
-a \emph{binary causal graph} (BCG).
+We can then build on \cref{fig:intuition-bcg}
+to introduce more complex concepts that still have a clear mapping to our intuition. Say that we now want to show that
+event $D$ is also needed to cause $B$. In other words, both $A$ and $D$ are needed to cause $B$ while $C$ still blocks this causal edge. We represent this by having $A$ and $D$ in a joint causal edge towards $B$, with $C$ blocking this edge. We show this in \cref{fig:intuition-joint}(a).
 
-% might change because of major definition change [likely unchanged]: the other formalisms are not affected; caption refers to the BCG figure
+Likewise, we can model that both $C$ and $E$ are needed to block this edge, as shown in \cref{fig:intuition-joint}(b). If only one of them is ON, the edge is not blocked.
+
 \begin{figure}[!ht]
 \centering
-\begin{minipage}[b]{0.31\textwidth}\centering
+\begin{minipage}[b]{0.48\textwidth}\centering
 \begin{tikzpicture}
-  \node[var] (A) at (0,0) {$A$};
-  \node[var] (B) at (2.8,0) {$B$};
-  \node[var] (C) at (1.4,1.4) {$C$};
-  \draw[edge] (A) -- (B);
-  \draw[inhib] (C) -- (B);
+  \node[var] (A) at (0,0.8) {$A$};
+  \node[var] (D) at (0,-0.8) {$D$};
+  \node[var] (B) at (4.8,0) {$B$};
+  \node[joint] (j) at (1.6,0) {};
+  \draw[stem] (A) -- (j);
+  \draw[stem] (D) -- (j);
+  \draw[edge] (j) -- node[pos=0.45, blocked] (m) {} (B);
+  \node[var] (C) at ($(m)+(0,1.6)$) {$C$};
+  \draw[blockstem] (C) -- (m.center);
 \end{tikzpicture}\\[1mm]
-{\small (a) Boolean network}
+{\small (a) $C$ blocks the edge}
 \end{minipage}\hfill
-\begin{minipage}[b]{0.31\textwidth}\centering
+\begin{minipage}[b]{0.48\textwidth}\centering
 \begin{tikzpicture}
-  \node[place] (A) at (0,0) {$A$};
-  \node[transition] (t) at (1.4,0) {};
-  \node[place] (B) at (2.8,0) {$B$};
-  \node[place] (C) at (1.4,1.4) {$C$};
-  \draw[readarc] (A) -- (t);
-  \draw[edge] (t) -- (B);
-  \draw[pninhib] (C) -- (t);
+  \node[var] (A) at (0,0.8) {$A$};
+  \node[var] (D) at (0,-0.8) {$D$};
+  \node[var] (B) at (4.8,0) {$B$};
+  \node[joint] (j) at (1.6,0) {};
+  \draw[stem] (A) -- (j);
+  \draw[stem] (D) -- (j);
+  \draw[edge] (j) -- node[pos=0.45, blocked] (m) {} (B);
+  \node[var] (C) at ($(m)+(-0.8,2.1)$) {$C$};
+  \node[var] (E) at ($(m)+(0.8,2.1)$) {$E$};
+  \node[joint, red!60!black] (k) at ($(m)+(0,1.1)$) {};
+  \draw[blockstem] (C) -- (k);
+  \draw[blockstem] (E) -- (k);
+  \draw[blockstem] (k) -- (m.center);
 \end{tikzpicture}\\[1mm]
-{\small (b) Petri net with an inhibitor arc}
-\end{minipage}\hfill
-\begin{minipage}[b]{0.31\textwidth}\centering
-\begin{tikzpicture}
-  \node[var] (A) at (0,0) {$A$};
-  \node[var] (B) at (2.8,0) {$B$};
-  \node[var] (C) at (1.4,1.4) {$C$};
-  \draw[edge] (A) -- (B);
-  \draw[edge] (C) -- (B);
-  \node[font=\small] at (1.4,-0.8) {$B := A \wedge \lnot C$};
-\end{tikzpicture}\\[1mm]
-{\small (c) Causal DAG with a structural equation}
+{\small (b) $C$ and $E$ together block the edge}
 \end{minipage}
-\caption{The situation of \cref{fig:intuition-bcg} in three other formalisms.
-(a) In a Boolean network with node-level inhibition, $C$ inhibits the node $B$, and $B$ is ON when
-$A$ is ON and $C$ is OFF. (b) In a Petri net, an inhibitor arc (open circle) goes from $C$ to the
-transition from $A$ to $B$; the double arrow is a read arc, so $A$ is not consumed.
-(c) In a causal DAG, $A$ and $C$ are both parents of $B$, and the role of $C$ is given by the
-structural equation.}
-\label{fig:intuition-others}
+\caption{$A$ and $D$ together cause $B$. The lines from $A$ and $D$ meet at a dot, which marks a joint edge.
+In (b), the blocking edge is also a joint edge.}
+\label{fig:intuition-joint}
 \end{figure}
-There is more on this in \cref{ch:scratch-comparisons}.
 
-\subsection{Comparison to Boolean Networks}
-We go back to the previous example of the Boolean network and the binary causal graph, now shown side by side in \cref{fig:bcg-bn-one-cause}.
+So far, we have seen causal edges and blocking edges. Causal edges can only cause events (nodes), which means they cannot cause an edge to ``happen''. On the other hand, blocking edges can only stop causal edges from reaching their target nodes, which means they cannot point to a node directly. 
 
-% might change because of major definition change [wording]: inhibits -> blocks for the BCG
+Joint edges represent causes that are needed together. We may also want to represent alternatives: $A$ causes $B$, and $D$ also causes $B$ without needing $A$. We represent this by having two separate causal edges, $A \to B$ and $D \to B$, as shown in \cref{fig:intuition-or}(a). In this case, $B$ is ON when $A$ or $D$ is ON, including when both are ON. In terms of logic, the sources of a joint edge are combined with AND, while separate edges towards the same node are combined with OR.
+
+Since the two causal edges are separate, a blocking edge stops only the causal edge that it connects to. In \cref{fig:intuition-or}(b), $C$ blocks $A \to B$. When $C$ is ON, $A$ cannot cause $B$, but $D$ still can.
+
 \begin{figure}[!ht]
 \centering
 \begin{minipage}[b]{0.45\textwidth}\centering
 \begin{tikzpicture}
-  \node[var] (A) at (0,0) {$A$};
-  \node[var] (B) at (2.8,0) {$B$};
-  \node[var] (C) at (1.4,1.4) {$C$};
-  \draw[edge] (A) -- coordinate[pos=0.5] (m) (B);
-  \draw[inhib] (C) -- (m);
+  \node[var] (A) at (0,0.9) {$A$};
+  \node[var] (D) at (0,-0.9) {$D$};
+  \node[var] (B) at (3.6,0) {$B$};
+  \draw[edge] (A) -- (B);
+  \draw[edge] (D) -- (B);
 \end{tikzpicture}\\[1mm]
-{\small (a) Binary causal graph}
+{\small (a) $A$ or $D$ causes $B$}
 \end{minipage}\hfill
 \begin{minipage}[b]{0.45\textwidth}\centering
 \begin{tikzpicture}
-  \node[var] (A) at (0,0) {$A$};
-  \node[var] (B) at (2.8,0) {$B$};
-  \node[var] (C) at (1.4,1.4) {$C$};
-  \draw[edge] (A) -- (B);
-  \draw[inhib] (C) -- (B);
+  \node[var] (A) at (0,0.9) {$A$};
+  \node[var] (D) at (0,-0.9) {$D$};
+  \node[var] (B) at (3.6,0) {$B$};
+  \node[var] (C) at (2.2,2) {$C$};
+  \draw[edge] (A) -- node[pos=0.5, blocked] (m) {} (B);
+  \draw[edge] (D) -- (B);
+  \draw[blockstem] (C) -- (m.center);
 \end{tikzpicture}\\[1mm]
-{\small (b) Boolean network}
+{\small (b) $C$ blocks only $A \to B$}
 \end{minipage}
-\caption{$A$ causes $B$, and $C$ stops this from happening. In both, $B$ is ON when $A$ is ON and $C$ is OFF.}
-\label{fig:bcg-bn-one-cause}
+\caption{Two separate causal edges towards $B$. The lines do not meet at a dot, so each causal edge can cause $B$ without the other.}
+\label{fig:intuition-or}
 \end{figure}
 
-While the Boolean network in \cref{fig:bcg-bn-one-cause}(b) is as simple as the binary causal graph, the interpretation is more complicated because it is unclear why
-$C$'s inhibiting edge should take priority (aside from the rules). On the other hand, in the binary causal graph, it is clear that the reason is that $C$ blocks the event $A \to B$ from happening in the first place.
+\subsection{Restrictions}
+To further aid in interpretability, we forbid a node from blocking its own outgoing edge, because it would effectively cancel its own edge. Furthermore, we forbid cycles in the graph and require it to be finite.
 
-To further demonstrate the difference in simplicity, say we introduce a new node $D$ that also causes $B$. \Cref{fig:bcg-bn-two-causes}
-shows that while the binary causal graph handles this well by adding the edge $D \to B$, the Boolean network needs a further change. If $C$ still inhibits the node $B$, then $C$ also stops $D$ from causing $B$ (\cref{fig:bcg-bn-two-causes}(b)). For $C$ to stop only the effect of $A$, we add a node $X$ between $A$ and $B$, and let $C$ inhibit $X$ (\cref{fig:bcg-bn-two-causes}(c)). The node $X$ represents the event $A \to B$, which is already an edge in the binary causal graph.
-
-% might change because of major definition change [wording]: inhibits -> blocks for the BCG
-\begin{figure}[!ht]
-\centering
-\begin{minipage}[b]{0.31\textwidth}\centering
-\begin{tikzpicture}
-  \node[var] (A) at (0,0) {$A$};
-  \node[var] (B) at (2.8,0) {$B$};
-  \node[var] (C) at (1.4,1.4) {$C$};
-  \node[var] (D) at (1.4,-1.4) {$D$};
-  \draw[edge] (A) -- coordinate[pos=0.5] (m) (B);
-  \draw[inhib] (C) -- (m);
-  \draw[edge] (D) -- (B);
-\end{tikzpicture}\\[1mm]
-{\small (a) Binary causal graph}
-\end{minipage}\hfill
-\begin{minipage}[b]{0.31\textwidth}\centering
-\begin{tikzpicture}
-  \node[var] (A) at (0,0) {$A$};
-  \node[var] (B) at (2.8,0) {$B$};
-  \node[var] (C) at (1.4,1.4) {$C$};
-  \node[var] (D) at (1.4,-1.4) {$D$};
-  \draw[edge] (A) -- (B);
-  \draw[inhib] (C) -- (B);
-  \draw[edge] (D) -- (B);
-\end{tikzpicture}\\[1mm]
-{\small (b) Boolean network, $C$ inhibits $B$}
-\end{minipage}\hfill
-\begin{minipage}[b]{0.31\textwidth}\centering
-\begin{tikzpicture}
-  \node[var] (A) at (0,0) {$A$};
-  \node[var] (B) at (2.8,0) {$B$};
-  \node[var] (C) at (1.4,1.4) {$C$};
-  \node[var] (D) at (1.4,-1.4) {$D$};
-  \node[latent] (X) at (1.4,0) {$X$};
-  \draw[edge] (A) -- (X);
-  \draw[edge] (X) -- (B);
-  \draw[inhib] (C) -- (X);
-  \draw[edge] (D) -- (B);
-\end{tikzpicture}\\[1mm]
-{\small (c) Boolean network with $X$}
-\end{minipage}
-\caption{The situation of \cref{fig:bcg-bn-one-cause} with a second cause $D$ of $B$. In (a) and (c), $B$ is ON when
-$D$ is ON, or when $A$ is ON and $C$ is OFF. In (b), $B$ is OFF whenever $C$ is ON.}
-\label{fig:bcg-bn-two-causes}
-\end{figure}
-
-\Cref{fig:bcg-bn-two-causes}(c) shows the Boolean network in which $C$ blocks the event $A \to B$. It is very similar to the binary causal graph in \cref{fig:bcg-bn-two-causes}(a), with the node $X$ in place of the edge $A \to B$. We prove in \cref{thm:equiv-boolean-networks} that every BCG is equivalent to a Boolean network. Nonetheless, BCGs differ from Boolean networks in general, because Boolean networks may contain cycles and BCGs do not.
 
 \subsection{Observability}
-Just like in reality, there might be/are nodes (events) that are unobservable. We can intuitively think of two kinds: fundamental nodes, which represent the core truths that are inaccessible, and nodes that are non-fundamental but also unobservable (maybe due to a lack of technology or practicality). In the introduction that follows, we formalize these.
+In reality, we do not get to observe all events, but only a subset of them, so we can label nodes (events) as either observable or not observable. We can further partition the non-observable nodes into two classes: 1) events that we cannot observe due to a technical, intentional or practical limit, and 2) events that we can never really observe and that, to us, just act like a (possibly biased) coin toss. We call the nodes in the second class \emph{fundamental nodes}, and all other nodes, including the observable ones, \emph{non-fundamental nodes}. 
+
+
+
+% Compared to other similar graphical causal diagrams, we see that \cref{fig:intuition-bcg} is more concise (\cref{fig:intuition-others}) and interpretable. We call the concept demonstrated in \cref{fig:intuition-bcg}
+% a \emph{binary causal graph} (BCG).
+
+% % might change because of major definition change [likely unchanged]: the other formalisms are not affected; caption refers to the BCG figure
+% \begin{figure}[!ht]
+% \centering
+% \begin{minipage}[b]{0.31\textwidth}\centering
+% \begin{tikzpicture}
+%   \node[var] (A) at (0,0) {$A$};
+%   \node[var] (B) at (2.8,0) {$B$};
+%   \node[var] (C) at (1.4,1.4) {$C$};
+%   \draw[edge] (A) -- (B);
+%   \draw[inhib] (C) -- (B);
+% \end{tikzpicture}\\[1mm]
+% {\small (a) Boolean network}
+% \end{minipage}\hfill
+% \begin{minipage}[b]{0.31\textwidth}\centering
+% \begin{tikzpicture}
+%   \node[place] (A) at (0,0) {$A$};
+%   \node[transition] (t) at (1.4,0) {};
+%   \node[place] (B) at (2.8,0) {$B$};
+%   \node[place] (C) at (1.4,1.4) {$C$};
+%   \draw[readarc] (A) -- (t);
+%   \draw[edge] (t) -- (B);
+%   \draw[pninhib] (C) -- (t);
+% \end{tikzpicture}\\[1mm]
+% {\small (b) Petri net with an inhibitor arc}
+% \end{minipage}\hfill
+% \begin{minipage}[b]{0.31\textwidth}\centering
+% \begin{tikzpicture}
+%   \node[var] (A) at (0,0) {$A$};
+%   \node[var] (B) at (2.8,0) {$B$};
+%   \node[var] (C) at (1.4,1.4) {$C$};
+%   \draw[edge] (A) -- (B);
+%   \draw[edge] (C) -- (B);
+%   \node[font=\small] at (1.4,-0.8) {$B := A \wedge \lnot C$};
+% \end{tikzpicture}\\[1mm]
+% {\small (c) Causal DAG with a structural equation}
+% \end{minipage}
+% \caption{The situation of \cref{fig:intuition-bcg} in three other formalisms.
+% (a) In a Boolean network with node-level inhibition, $C$ inhibits the node $B$, and $B$ is ON when
+% $A$ is ON and $C$ is OFF. (b) In a Petri net, an inhibitor arc (open circle) goes from $C$ to the
+% transition from $A$ to $B$; the double arrow is a read arc, so $A$ is not consumed.
+% (c) In a causal DAG, $A$ and $C$ are both parents of $B$, and the role of $C$ is given by the
+% structural equation.}
+% \label{fig:intuition-others}
+% \end{figure}
+% There is more on this in \cref{ch:scratch-comparisons}.
+
+% \subsection{Comparison to Boolean Networks}
+% We go back to the previous example of the Boolean network and the binary causal graph, now shown side by side in \cref{fig:bcg-bn-one-cause}.
+
+% % might change because of major definition change [wording]: inhibits -> blocks for the BCG
+% \begin{figure}[!ht]
+% \centering
+% \begin{minipage}[b]{0.45\textwidth}\centering
+% \begin{tikzpicture}
+%   \node[var] (A) at (0,0) {$A$};
+%   \node[var] (B) at (2.8,0) {$B$};
+%   \node[var] (C) at (1.4,1.4) {$C$};
+%   \draw[edge] (A) -- node[pos=0.5, blocked] (m) {} (B);
+%   \draw[blockstem] (C) -- (m.center);
+% \end{tikzpicture}\\[1mm]
+% {\small (a) Binary causal graph}
+% \end{minipage}\hfill
+% \begin{minipage}[b]{0.45\textwidth}\centering
+% \begin{tikzpicture}
+%   \node[var] (A) at (0,0) {$A$};
+%   \node[var] (B) at (2.8,0) {$B$};
+%   \node[var] (C) at (1.4,1.4) {$C$};
+%   \draw[edge] (A) -- (B);
+%   \draw[inhib] (C) -- (B);
+% \end{tikzpicture}\\[1mm]
+% {\small (b) Boolean network}
+% \end{minipage}
+% \caption{$A$ causes $B$, and $C$ stops this from happening. In both, $B$ is ON when $A$ is ON and $C$ is OFF.}
+% \label{fig:bcg-bn-one-cause}
+% \end{figure}
+
+% While the Boolean network in \cref{fig:bcg-bn-one-cause}(b) is as simple as the binary causal graph, the interpretation is more complicated because it is unclear why
+% $C$'s inhibiting edge should take priority (aside from the rules). On the other hand, in the binary causal graph, it is clear that the reason is that $C$ blocks the event $A \to B$ from happening in the first place.
+
+% To further demonstrate the difference in simplicity, say we introduce a new node $D$ that also causes $B$. \Cref{fig:bcg-bn-two-causes}
+% shows that while the binary causal graph handles this well by adding the edge $D \to B$, the Boolean network needs a further change. If $C$ still inhibits the node $B$, then $C$ also stops $D$ from causing $B$ (\cref{fig:bcg-bn-two-causes}(b)). For $C$ to stop only the effect of $A$, we add a node $X$ between $A$ and $B$, and let $C$ inhibit $X$ (\cref{fig:bcg-bn-two-causes}(c)). The node $X$ represents the event $A \to B$, which is already an edge in the binary causal graph.
+
+% % might change because of major definition change [wording]: inhibits -> blocks for the BCG
+% \begin{figure}[!ht]
+% \centering
+% \begin{minipage}[b]{0.31\textwidth}\centering
+% \begin{tikzpicture}
+%   \node[var] (A) at (0,0) {$A$};
+%   \node[var] (B) at (2.8,0) {$B$};
+%   \node[var] (C) at (1.4,1.4) {$C$};
+%   \node[var] (D) at (1.4,-1.4) {$D$};
+%   \draw[edge] (A) -- node[pos=0.5, blocked] (m) {} (B);
+%   \draw[blockstem] (C) -- (m.center);
+%   \draw[edge] (D) -- (B);
+% \end{tikzpicture}\\[1mm]
+% {\small (a) Binary causal graph}
+% \end{minipage}\hfill
+% \begin{minipage}[b]{0.31\textwidth}\centering
+% \begin{tikzpicture}
+%   \node[var] (A) at (0,0) {$A$};
+%   \node[var] (B) at (2.8,0) {$B$};
+%   \node[var] (C) at (1.4,1.4) {$C$};
+%   \node[var] (D) at (1.4,-1.4) {$D$};
+%   \draw[edge] (A) -- (B);
+%   \draw[inhib] (C) -- (B);
+%   \draw[edge] (D) -- (B);
+% \end{tikzpicture}\\[1mm]
+% {\small (b) Boolean network, $C$ inhibits $B$}
+% \end{minipage}\hfill
+% \begin{minipage}[b]{0.31\textwidth}\centering
+% \begin{tikzpicture}
+%   \node[var] (A) at (0,0) {$A$};
+%   \node[var] (B) at (2.8,0) {$B$};
+%   \node[var] (C) at (1.4,1.4) {$C$};
+%   \node[var] (D) at (1.4,-1.4) {$D$};
+%   \node[latent] (X) at (1.4,0) {$X$};
+%   \draw[edge] (A) -- (X);
+%   \draw[edge] (X) -- (B);
+%   \draw[inhib] (C) -- (X);
+%   \draw[edge] (D) -- (B);
+% \end{tikzpicture}\\[1mm]
+% {\small (c) Boolean network with $X$}
+% \end{minipage}
+% \caption{The situation of \cref{fig:bcg-bn-one-cause} with a second cause $D$ of $B$. In (a) and (c), $B$ is ON when
+% $D$ is ON, or when $A$ is ON and $C$ is OFF. In (b), $B$ is OFF whenever $C$ is ON.}
+% \label{fig:bcg-bn-two-causes}
+% \end{figure}
+
+% \Cref{fig:bcg-bn-two-causes}(c) shows the Boolean network in which $C$ blocks the event $A \to B$. It is very similar to the binary causal graph in \cref{fig:bcg-bn-two-causes}(a), with the node $X$ in place of the edge $A \to B$. We prove in \cref{thm:equiv-boolean-networks} that every BCG is equivalent to a Boolean network. Nonetheless, BCGs differ from Boolean networks in general, because Boolean networks may contain cycles and BCGs do not.
+
+% \subsection{Observability}
+% Just like in reality, there might be/are nodes (events) that are unobservable. We can intuitively think of two kinds: fundamental nodes, which represent the core truths that are inaccessible, and nodes that are non-fundamental but also unobservable (maybe due to a lack of technology or practicality). In the introduction that follows, we formalize these.
 
 
 
@@ -196,17 +287,17 @@ Just like in reality, there might be/are nodes (events) that are unobservable. W
   \draw[edge] (f1) to[bend right=15] (h);
   \draw[edge] (f2) to[bend left=15] (h);
   \draw[edge] (h) -- (a);
-  \draw[edge] (f2) to[bend right=10] coordinate[pos=0.5] (m) (b);
+  \draw[edge] (f2) to[bend right=10] node[pos=0.5, blocked] (m) {} (b);
   \draw[edge] (f3) to[bend left=10] (b);
   \draw[edge] (f3) to[bend right=10] (c);
   % inhibitor edge
-  \draw[inhib] (h) to[bend right=10] (m);
+  \draw[blockstem] (h) to[bend right=10] (m.center);
 \end{tikzpicture}
 \caption{A BCG with $\mathcal{F} = \{f_1, f_2, f_3\}$, $\mathcal{N} = \{h, a, b, c\}$ and
 $\mathcal{O} = \{a, b, c\}$. The fundamental nodes lie in the shaded disc; the non-fundamental
 nodes lie outside it, and the observable ones outside the dotted circle. The causal edges are
 $(f_1,h)$, $(f_2,h)$, $(h,a)$, $(f_2,b)$, $(f_3,b)$, $(f_3,c)$. The inhibitor edge $(h,(f_2,b))$
-is drawn as a bar ending on the edge $(f_2,b)$.}
+is drawn as a line ending in a cross on the edge $(f_2,b)$.}
 \label{fig:bcg-example}
 \end{figure}
 
@@ -660,12 +751,12 @@ these, and any two of them include $f_1$ or $f_2$.
   \node[var] (c) at (-3,-2.2) {$c$};
   \node[var] (a) at (0,-2.2) {$a$};
   \node[var] (b) at (3,-2.2) {$b$};
-  \draw[edge] (f1) -- coordinate[pos=0.5] (f1a) (a);
-  \draw[edge] (f2) -- coordinate[pos=0.5] (f2b) (b);
-  \draw[edge] (f1) -- coordinate[pos=0.5] (f1c) (c);
-  \draw[inhib] (f2) -- (f1a);
-  \draw[inhib] (f1) -- (f2b);
-  \draw[inhib] (a) -- (f1c);
+  \draw[edge] (f1) -- node[pos=0.5, blocked] (f1a) {} (a);
+  \draw[edge] (f2) -- node[pos=0.5, blocked] (f2b) {} (b);
+  \draw[edge] (f1) -- node[pos=0.5, blocked] (f1c) {} (c);
+  \draw[blockstem] (f2) -- (f1a.center);
+  \draw[blockstem] (f1) -- (f2b.center);
+  \draw[blockstem] (a) -- (f1c.center);
 \end{tikzpicture}
 \caption{The BCG of \cref{ex:nontrivial-fon-two}. The set $\{a, b, c\}$ is a non-trivial FON set.}
 \label{fig:nontrivial-fon-two}
@@ -695,10 +786,10 @@ single-term row) gives a non-trivial FON set for every $|\mathcal{F}| \geq 3$.
   \node[var] (u) at (0,0) {$u$};
   \node[var] (v) at (3,0) {$v$};
   \node[var] (n) at (1.5,-2.2) {$n$};
-  \draw[edge] (u) -- coordinate[pos=0.5] (m1) (n);
-  \draw[edge] (v) -- coordinate[pos=0.5] (m2) (n);
-  \draw[inhib] (v) -- (m1);
-  \draw[inhib] (u) -- (m2);
+  \draw[edge] (u) -- node[pos=0.5, blocked] (m1) {} (n);
+  \draw[edge] (v) -- node[pos=0.5, blocked] (m2) {} (n);
+  \draw[blockstem] (v) -- (m1.center);
+  \draw[blockstem] (u) -- (m2.center);
 \end{tikzpicture}\\[1mm]
 {\small (a) $n = u \oplus v$}
 \end{minipage}\hfill
@@ -1071,10 +1162,10 @@ $G$ for any choice of $p_{g_1}, p_{g_2}$.
   \node[var] (c) at (1.5,-2.2) {$c$};
   \draw[edge] (f1) -- (a);
   \draw[edge] (f2) -- (b);
-  \draw[edge] (f1) -- coordinate[pos=0.5] (m1) (c);
-  \draw[edge] (f2) -- coordinate[pos=0.5] (m2) (c);
-  \draw[inhib] (f2) -- (m1);
-  \draw[inhib] (f1) -- (m2);
+  \draw[edge] (f1) -- node[pos=0.5, blocked] (m1) {} (c);
+  \draw[edge] (f2) -- node[pos=0.5, blocked] (m2) {} (c);
+  \draw[blockstem] (f2) -- (m1.center);
+  \draw[blockstem] (f1) -- (m2.center);
 \end{tikzpicture}\\[1mm]
 {\small (a) $G$}
 \end{minipage}\hfill
@@ -1087,10 +1178,10 @@ $G$ for any choice of $p_{g_1}, p_{g_2}$.
   \node[var] (b) at (1.5,-2.2) {$b$};
   \draw[edge] (g1) -- (a);
   \draw[edge] (g2) -- (c);
-  \draw[edge] (a) -- coordinate[pos=0.5] (m1) (b);
-  \draw[edge] (c) -- coordinate[pos=0.5] (m2) (b);
-  \draw[inhib] (c) -- (m1);
-  \draw[inhib] (a) -- (m2);
+  \draw[edge] (a) -- node[pos=0.5, blocked] (m1) {} (b);
+  \draw[edge] (c) -- node[pos=0.5, blocked] (m2) {} (b);
+  \draw[blockstem] (c) -- (m1.center);
+  \draw[blockstem] (a) -- (m2.center);
 \end{tikzpicture}\\[1mm]
 {\small (b) $G'$}
 \end{minipage}
@@ -1281,10 +1372,10 @@ not separated & \cref{ex:not-separated-independent} & \cref{ex:not-separated-dep
   \node[var] (a) at (-1,-2) {$a$};
   \node[var] (b) at (1.2,-2) {$b$};
   \draw[edge] (f1) -- (a);
-  \draw[edge] (f1) -- coordinate[pos=0.5] (m1) (b);
-  \draw[edge] (f2) -- coordinate[pos=0.5] (m2) (b);
-  \draw[inhib] (f2) -- (m1);
-  \draw[inhib] (f1) -- (m2);
+  \draw[edge] (f1) -- node[pos=0.5, blocked] (m1) {} (b);
+  \draw[edge] (f2) -- node[pos=0.5, blocked] (m2) {} (b);
+  \draw[blockstem] (f2) -- (m1.center);
+  \draw[blockstem] (f1) -- (m2.center);
   \node[above=1mm of f2] {\small $p_{f_2} = 1/2$};
 \end{tikzpicture}\\[1mm]
 {\small (b) Not separated, independent}
@@ -1555,14 +1646,14 @@ of part (2) for $x_a \wedge x_b$.
   \node[var] (nb) at (2.4,-1.8) {$\bar b$};
   \node[var] (t) at (4.8,0) {$t$};
   \node[var] (v) at (6.6,0) {$v$};
-  \draw[edge] (T) -- coordinate[pos=0.5] (Ta) (na);
-  \draw[edge] (T) -- coordinate[pos=0.5] (Tb) (nb);
-  \draw[edge] (T) -- coordinate[pos=0.45] (t1) coordinate[pos=0.55] (t2) (t);
+  \draw[edge] (T) -- node[pos=0.5, blocked] (Ta) {} (na);
+  \draw[edge] (T) -- node[pos=0.5, blocked] (Tb) {} (nb);
+  \draw[edge] (T) -- node[pos=0.45, blocked] (t1) {} node[pos=0.55, blocked] (t2) {} (t);
   \draw[edge] (t) -- (v);
-  \draw[inhib] (a) -- (Ta);
-  \draw[inhib] (b) -- (Tb);
-  \draw[inhib] (na) -- (t1);
-  \draw[inhib] (nb) -- (t2);
+  \draw[blockstem] (a) -- (Ta.center);
+  \draw[blockstem] (b) -- (Tb.center);
+  \draw[blockstem] (na) -- (t1.center);
+  \draw[blockstem] (nb) -- (t2.center);
 \end{tikzpicture}
 \caption{The construction of part (2) of \cref{thm:equiv-boolean-networks} for
 $g_v = x_a \wedge x_b$, with inputs $a, b$ and one term $t$. The node $\bar v$ is omitted

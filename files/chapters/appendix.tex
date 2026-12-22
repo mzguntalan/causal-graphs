@@ -65,12 +65,12 @@ Further differences:
   \node[fund, below=1.4cm of H] (L) {$L$};
   \node[var, right=3.2cm of H, yshift=-7mm] (R) {$R$};
   \node[fund, above=1.2cm of R, xshift=-1.6cm] (D) {$D$};
-  \draw[edge] (H) -- coordinate[pos=0.5] (mid) (R);
+  \draw[edge] (H) -- node[pos=0.5, blocked] (mid) {} (R);
   \draw[edge] (L) -- (R);
-  \draw[inhib] (D) -- (mid);
+  \draw[blockstem] (D) -- (mid.center);
 \end{tikzpicture}
 \end{center}
-Edges $(H,R)$ and $(L,R)$, and one inhibitor $(D,(H,R))$, drawn as a bar ending on the edge
+Edges $(H,R)$ and $(L,R)$, and one inhibitor $(D,(H,R))$, drawn as a line ending in a cross on the edge
 $(H,R)$. Fundamental nodes are shaded.
 
 % might change because of major definition change [likely unchanged]
