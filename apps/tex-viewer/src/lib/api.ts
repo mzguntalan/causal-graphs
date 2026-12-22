@@ -1,4 +1,4 @@
-import type { CompileResult, FileNode, FileOpResult, PdfBox, PdfLocation, SourceLocation, SyncResult, UiState, ExportResult, GitBase } from "../../shared/types.ts";
+import type { CompileResult, FileNode, FileOpResult, PdfBox, PdfLocation, SourceLocation, SyncResult, UiState, ExportResult, GitBase, SaveResult } from "../../shared/types.ts";
 
 const expectOk = (r: Response): Response => {
   if (!r.ok) throw new Error(`${r.status} ${r.statusText}`);
@@ -14,12 +14,12 @@ export const fetchFile = (path: string): Promise<string> =>
 export const fetchGitBase = (path: string): Promise<GitBase> =>
   fetch(`/api/git-base?path=${encodeURIComponent(path)}`).then(expectOk).then((r) => r.json() as Promise<GitBase>);
 
-export const saveFile = (path: string, content: string): Promise<void> =>
+export const saveFile = (path: string, content: string, base: string | null): Promise<SaveResult> =>
   fetch("/api/file", {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ path, content }),
-  }).then(expectOk).then(() => undefined);
+    body: JSON.stringify({ path, content, base }),
+  }).then(expectOk).then((r) => r.json() as Promise<SaveResult>);
 
 export const compile = (): Promise<CompileResult> =>
   fetch("/api/compile", { method: "POST" }).then(expectOk).then((r) => r.json() as Promise<CompileResult>);

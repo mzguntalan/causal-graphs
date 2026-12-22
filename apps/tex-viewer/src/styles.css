@@ -57,6 +57,7 @@ button:disabled { opacity: .6; cursor: default; }
 
 .pdf-toolbar-spacer { flex: 1; }
 .icon-button { display: inline-flex; align-items: center; justify-content: center; padding: 3px 6px; color: inherit; }
+button.icon-button.stale, button.icon-button.stale:hover:not(:disabled) { background: #b3261e; border-color: #f85149; color: #fff; }
 a.icon-button { text-decoration: none; background: #33363b; color: var(--fg); border: 1px solid var(--border); border-radius: 4px; }
 a.icon-button:hover { background: #3d4046; }
 

@@ -8,7 +8,10 @@ export type CompileResult =
   | { readonly ok: true; readonly durationMs: number }
   | { readonly ok: false; readonly durationMs: number; readonly log: string };
 
-export type SaveRequest = { readonly path: string; readonly content: string };
+/** `base` is the content the edit started from; `null` overwrites whatever is on disk. */
+export type SaveRequest = { readonly path: string; readonly content: string; readonly base: string | null };
+
+export type SaveResult = { readonly kind: "saved" } | { readonly kind: "conflict" };
 
 export type RenameRequest = { readonly from: string; readonly to: string };
 export type NewChapterRequest = { readonly name: string };

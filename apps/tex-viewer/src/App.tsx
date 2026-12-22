@@ -9,11 +9,13 @@ import StatusBar from "./components/StatusBar.tsx";
 import Toast, { type ToastMessage } from "./components/Toast.tsx";
 import * as api from "./lib/api.ts";
 import { outline } from "./lib/outline.ts";
+import { useChangedOnDisk } from "./lib/useChangedOnDisk.ts";
 
 type OpenFile = { readonly path: string; readonly initial: string; readonly loadedAt: number; readonly placement?: Placement };
 
 const DEFAULT_FILE = "main.tex";
 const TOAST_MS = 2500;
+const CONFIRM_MS = 6000;
 
 const useToast = () => {
   const [toast, setToast] = useState<ToastMessage | null>(null);
@@ -23,6 +25,18 @@ const useToast = () => {
     if (!sticky) setTimeout(() => setToast((t) => (t?.id === id ? null : t)), TOAST_MS);
   }, []);
   return [toast, show] as const;
+};
+
+type Confirmable = "overwrite" | "discard";
+
+/** A destructive action runs only when it is asked for twice within `CONFIRM_MS`. */
+const useConfirmTwice = () => {
+  const armed = useRef<{ readonly action: Confirmable; readonly at: number } | null>(null);
+  return useCallback((action: Confirmable): boolean => {
+    const confirmed = armed.current?.action === action && Date.now() - armed.current.at < CONFIRM_MS;
+    armed.current = confirmed ? null : { action, at: Date.now() };
+    return confirmed;
+  }, []);
 };
 
 const App = () => {
@@ -35,6 +49,8 @@ const App = () => {
   const editor = useRef<EditorHandle>(null);
   const [gitBase, setGitBase] = useState<string | null>(null);
   const [highlight, setHighlight] = useState<PdfHighlight | null>(null);
+  const changedOnDisk = useChangedOnDisk(file?.path ?? null, file?.initial ?? "");
+  const confirmTwice = useConfirmTwice();
 
   const refreshTree = useCallback(() => api.fetchTree().then(setTree), []);
 
@@ -83,10 +99,14 @@ const App = () => {
 
   const save = useCallback(async (content: string) => {
     if (!file) return;
-    await api.saveFile(file.path, content);
+    const result = await api.saveFile(file.path, content, file.initial);
+    if (result.kind === "conflict") {
+      if (!confirmTwice("overwrite")) return showToast("error", "Not saved: file changed on disk. Save again to overwrite it");
+      await api.saveFile(file.path, content, null);
+    }
     setFile((f) => (f && f.path === file.path ? { ...f, initial: content } : f));
     await runCompile();
-  }, [file, runCompile]);
+  }, [file, confirmTwice, runCompile, showToast]);
 
   const rename = useCallback(async (from: string, to: string) => {
     const r = await api.renameFile(from, to);
@@ -128,17 +148,18 @@ const App = () => {
     await refreshTree();
     setPdfVersion(Date.now());
     if (!file) return;
-    if (text !== file.initial) return showToast("error", "Unsaved changes — save before refreshing");
+    if (text !== file.initial && !confirmTwice("discard"))
+      return showToast("error", "You have unsaved changes. Refresh again to discard them");
     const view = editor.current?.viewState();
     await openFile(file.path, view ? { kind: "view", view } : undefined).catch(() => showToast("error", `${file.path} no longer exists`));
     showToast("success", "Refreshed");
-  }, [file, text, openFile, refreshTree, showToast]);
+  }, [file, text, confirmTwice, openFile, refreshTree, showToast]);
 
   const entries = useMemo(() => outline(text), [text]);
 
   return (
     <div className="app">
-      <MenuBar onCompile={() => void runCompile()} compiling={compiling} onRefresh={() => void refresh()} />
+      <MenuBar onCompile={() => void runCompile()} compiling={compiling} onRefresh={() => void refresh()} changedOnDisk={changedOnDisk} />
       <main className="panes">
         <aside className="pane pane-left">
           <FileTree nodes={tree} activePath={file?.path ?? null} onOpen={(p) => void openFile(p)}

@@ -5,7 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import makeCompiler, { pdfPath } from "./compile.ts";
 import { buildTree, safeResolve } from "./fsTree.ts";
-import type { ExportResult, NewChapterRequest, RenameRequest, SaveRequest } from "../shared/types.ts";
+import type { ExportResult, NewChapterRequest, RenameRequest, SaveRequest, SaveResult } from "../shared/types.ts";
 import { newChapter, renameFile } from "./fileOps.ts";
 import { pdfToSource, sourceToPdf } from "./synctex.ts";
 import { headVersion } from "./git.ts";
@@ -28,7 +28,8 @@ app.use(express.json({ limit: "10mb" }));
 
 const isSaveRequest = (b: unknown): b is SaveRequest =>
   typeof b === "object" && b !== null &&
-  typeof (b as SaveRequest).path === "string" && typeof (b as SaveRequest).content === "string";
+  typeof (b as SaveRequest).path === "string" && typeof (b as SaveRequest).content === "string" &&
+  ((b as SaveRequest).base === null || typeof (b as SaveRequest).base === "string");
 
 const sendPdf = async (_req: Request, res: Response): Promise<void> => {
   if (!existsSync(pdfPath(FILES_DIR))) await compile();
@@ -52,8 +53,11 @@ app.put("/api/file", async (req, res) => {
   const body: unknown = req.body;
   const abs = isSaveRequest(body) ? safeResolve(FILES_DIR, body.path) : null;
   if (!abs || !isSaveRequest(body)) { res.status(400).send("bad request"); return; }
+  const reply = (result: SaveResult): void => { res.json(result); };
+  const disk = await readFile(abs, "utf8").catch(() => null);
+  if (body.base !== null && disk !== null && disk !== body.base) { reply({ kind: "conflict" }); return; }
   await writeFile(abs, body.content, "utf8");
-  res.sendStatus(204);
+  reply({ kind: "saved" });
 });
 const isRenameRequest = (b: unknown): b is RenameRequest =>
   typeof b === "object" && b !== null &&
