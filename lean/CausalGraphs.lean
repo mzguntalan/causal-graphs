@@ -4,3 +4,7 @@ import CausalGraphs.Chapter1.TrivialDetermination
 import CausalGraphs.Chapter1.Transparency
 import CausalGraphs.Chapter1.FON
 import CausalGraphs.Chapter1.NonTrivialFON
+import CausalGraphs.Chapter1.BooleanNetwork
+import CausalGraphs.Chapter1.BoolNetToBCG
+import CausalGraphs.Chapter1.Examples
+import CausalGraphs.Chapter1.Estimation

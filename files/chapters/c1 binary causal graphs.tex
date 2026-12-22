@@ -7,7 +7,7 @@ Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor i
 
 \section{Intuition}
 \subsection{Graph Structure}
-Cause and effect relationships are of interest to many fields and there exist many ways to graphically model these. For this manuscript, we explore one particular way to graph them inspired by processes that happen in biology/chemistry and also motivated by simplicity. In many ways the following concept is inspired by my study on petri nets(expressive) and boolean networks(simple). 
+Cause and effect relationships are of interest to many fields and there exist many ways to graphically model these. For this manuscript, we explore one particular way to graph them inspired by processes that happen in biology/chemistry and also motivated by simplicity. In many ways, the following concept is inspired by my study on petri nets(expressive) and boolean networks(simple). 
 
 \emph{$A$ causes $B$}. In this case when $A$ is ON then $B$ should be ON (in isolation). We then graph this concept as $A \to B$. However, it might be possible that another thing $C$ can stop this from happening. To model this, instead of having an intermediate intercepting node with additional rules, $C$ instead connects directly to the edge from $A$ to $B$.
 
@@ -466,7 +466,8 @@ when $f$ is ON. So $x^{s}_n = s_f$ for both signatures: $n$ is trivial for $f$.
 
 \subsubsection{When non-trivial FON sets do exist}
 
-% lean: TODO   (concrete BCG; check states and non-triviality)
+% lean: CausalGraphs.TwoFund.nontrivialFON   (CausalGraphs/Chapter1/Examples.lean)
+% lean: CausalGraphs.nontrivialFON_two_fund_needs_three   (CausalGraphs/Chapter1/Examples.lean)
 \begin{example}[Two fundamental nodes]
 \label{ex:nontrivial-fon-two}
 Let $\mathcal{F} = \{f_1, f_2\}$ and $\mathcal{N} = \{a, b, c\}$ with edges
@@ -498,7 +499,8 @@ $f_1$, $f_2$ or $f_1 \oplus f_2$; two nodes separating the three non-zero rows m
 these, and any two of them include $f_1$ or $f_2$.
 \end{example}
 
-% lean: TODO   (concrete BCG; check states and non-triviality)
+% lean: CausalGraphs.ThreeFund.nontrivialFON   (CausalGraphs/Chapter1/Examples.lean)
+% lean: CausalGraphs.XorFamily.nontrivialFON   (CausalGraphs/Chapter1/Examples.lean)
 \begin{example}[Three or more fundamental nodes]
 \label{ex:nontrivial-fon-xor}
 Write $u \oplus v$ for exclusive or, realized by a node with edges $(u, n)$ inhibited by $v$ and
@@ -518,10 +520,266 @@ $G^{*}$ with a single fundamental node. With inhibitors and $|\mathcal{F}| \geq 
 exist, and \cref{prop:nontrivial-fon-test} decides whether a given $G^{*}$ has one.
 \end{remark}
 
+\section{Characterizing Fundamental Node Probabilities From a Known Wiring}
+\subsection{Wiring}
+Let us formally define wiring as follows.
+
+% lean: CausalGraphs.BCG.wiring   (CausalGraphs/Chapter1/Estimation.lean)
+% lean: CausalGraphs.BCG.wiringOn   (CausalGraphs/Chapter1/Estimation.lean)
+\begin{definition}[Wiring]
+\label{def:wiring}
+The \emph{wiring} of a BCG $G = (\mathcal{F}, \mathcal{N}, \mathcal{O}, \mathcal{E}, \mathcal{I}, p)$
+is
+\[
+  W(G) = (\mathcal{F}, \mathcal{N}, \mathcal{O}, \mathcal{E}, \mathcal{I}),
+\]
+that is, $G$ without $p$. For a set of nodes $S \subseteq \mathcal{V}$, the \emph{wiring on $S$} is
+\[
+  W_S(G) = (\mathcal{F} \cap S,\ \mathcal{N} \cap S,\ \mathcal{O} \cap S,\ \mathcal{E}_S,\ \mathcal{I}_S),
+\]
+where $\mathcal{E}_S = \{(a,b) \in \mathcal{E} : a, b \in S\}$ and
+$\mathcal{I}_S = \{(c,(a,b)) \in \mathcal{I} : a, b, c \in S\}$.
+\end{definition}
+
+% lean: CausalGraphs.BCG.eval_eq_of_wiring_eq   (CausalGraphs/Chapter1/Estimation.lean)
+We say that the wiring of $G$ is \emph{known} if $W(G)$ is known, and that the wiring is known
+on $S$ if $W_S(G)$ is known. Propagation (\cref{def:propagation}) does not use $p$, so the states
+$x^{s}$ and the observation map $\mathrm{obs}_G$ are determined by $W(G)$. In particular, if the
+wiring is known then $\mathrm{obs}_G$ is known, and so is whether $G$ is transparent.
+
+% lean: CausalGraphs.SamplingModel   (CausalGraphs/Chapter1/Estimation.lean)
+\paragraph{Sampling model.} An observation of $G$ is $\mathrm{obs}_G(S)$, where $S$ is a random
+signature with
+\[
+  \Pr(S = s) = w_p(s) = \prod_{f \in \mathcal{F}} p_f^{[s_f = \mathrm{ON}]} (1 - p_f)^{[s_f = \mathrm{OFF}]},
+\]
+so that the states of the fundamental nodes are independent with $\Pr(S_f = \mathrm{ON}) = p_f$.
+We consider $m$ observations $o^{(1)}, \dots, o^{(m)}$, made from independent signatures
+$S^{(1)}, \dots, S^{(m)}$ with this distribution.
+
+Now that we can talk about wiring, let us consider the case where we know the wiring of the BCG and we would like to determine the probabilities of being ON for each fundamental node. Given $m$ observations, we can then estimate $p_f$ by $\hat{p}_m(f)$, defined as follows.
+
+% lean: CausalGraphs.BCG.estimator   (CausalGraphs/Chapter1/Estimation.lean)
+\begin{definition}[Decoding Estimator]
+\label{def:decoding-estimator}
+Let $G$ be transparent, and let $d$ be the inverse of $\mathrm{obs}_G$ on its image, so that
+$d(\mathrm{obs}_G(s)) = s$. For $f \in \mathcal{F}$, the \emph{decoding estimator} is
+\[
+  \hat{p}_m(f) = \frac{1}{m} \, \#\{k \le m : d(o^{(k)})_f = \mathrm{ON}\}.
+\]
+\end{definition}
+
+% lean: CausalGraphs.decoded_bernoulli   (CausalGraphs/Chapter1/Estimation.lean)
+\begin{lemma}
+\label{lem:decoded-bernoulli}
+If $G$ is transparent, then for every $f \in \mathcal{F}$ the indicators
+$[d(o^{(k)})_f = \mathrm{ON}]$, $k = 1, \dots, m$, are independent and each equals $1$ with
+probability $p_f$. Consequently, for $m \ge 1$, $\mathbb{E}[\hat{p}_m(f)] = p_f$ and
+$\mathrm{Var}[\hat{p}_m(f)] = p_f(1 - p_f)/m$.
+\end{lemma}
+
+\begin{proof}
+Since $\mathrm{obs}_G$ is injective, $d(o^{(k)}) = d(\mathrm{obs}_G(S^{(k)})) = S^{(k)}$, so the
+$k$-th indicator is $[S^{(k)}_f = \mathrm{ON}]$. These are independent because the $S^{(k)}$ are,
+and $\Pr(S^{(k)}_f = \mathrm{ON}) = p_f$ by the definition of $w_p$. The expectation and variance
+are those of the mean of $m$ independent Bernoulli($p_f$) variables.
+\end{proof}
+
+We now show that in the limit as $m \to \infty$, these estimates $\hat{p}_m(f)$ equal the actual
+probabilities $p_f$.
+
+% lean: CausalGraphs.decoding_consistent   (CausalGraphs/Chapter1/Estimation.lean)
+% lean: CausalGraphs.decoding_chebyshev   (CausalGraphs/Chapter1/Estimation.lean)
+\begin{theorem}[Consistency of the Decoding Estimator]
+\label{thm:decoding-consistent}
+Let $G$ be transparent and $f \in \mathcal{F}$. Then $\hat{p}_m(f) \to p_f$ almost surely as
+$m \to \infty$. Moreover, for every $\varepsilon > 0$ and every $m \ge 1$,
+\[
+  \Pr\bigl(|\hat{p}_m(f) - p_f| \ge \varepsilon\bigr) \le \frac{p_f(1-p_f)}{m \varepsilon^2}
+  \le \frac{1}{4 m \varepsilon^2}.
+\]
+\end{theorem}
+
+\begin{proof}
+By \cref{lem:decoded-bernoulli}, $\hat{p}_m(f)$ is the mean of $m$ independent Bernoulli($p_f$)
+variables. The strong law of large numbers gives almost sure convergence to $p_f$. The bound is
+Chebyshev's inequality with the variance from \cref{lem:decoded-bernoulli}, and
+$p_f(1-p_f) \le 1/4$.
+\end{proof}
+
+Transparency is what makes this work. Without it, different probability vectors can give the
+same distribution of observations, and then no estimator can recover $p$.
+
+% lean: CausalGraphs.not_identifiable   (CausalGraphs/Chapter1/Estimation.lean)
+\begin{proposition}
+\label{prop:not-identifiable}
+There is a BCG $G$ and two probability vectors $p \ne p'$ such that $G$ with $p$ and $G$ with
+$p'$ give the same distribution of observations.
+\end{proposition}
+
+\begin{proof}
+Let $\mathcal{F} = \{f_1, f_2\}$, $\mathcal{N} = \mathcal{O} = \{n\}$, with edges $(f_1, n)$ and
+$(f_2, n)$ and no inhibitors. Then $x^{s}_n = \mathrm{OFF}$ iff both $f_i$ are OFF, so
+$\Pr(n = \mathrm{OFF}) = (1 - p_{f_1})(1 - p_{f_2})$, and this determines the distribution of the
+single observed node. The vectors $p = (1/2, 0)$ and $p' = (0, 1/2)$ both give
+$\Pr(n = \mathrm{OFF}) = 1/2$.
+\end{proof}
+
+\begin{remark}
+Transparency is sufficient for recovering $p$ but not necessary. Let
+$\mathcal{F} = \{f_1, f_2\}$ and $\mathcal{O} = \{n_1, n_2\}$ with $x_{n_1} = x_{f_1}$ and
+$x_{n_2} = x_{f_1} \vee x_{f_2}$ (edges $(f_1, n_1)$, $(f_1, n_2)$, $(f_2, n_2)$). The signatures
+$(\mathrm{ON}, \mathrm{OFF})$ and $(\mathrm{ON}, \mathrm{ON})$ give the same observation, so $G$ is
+not transparent. Still, $\Pr(n_1 = \mathrm{ON}) = p_{f_1}$ and
+$\Pr(n_2 = \mathrm{OFF}) = (1 - p_{f_1})(1 - p_{f_2})$, so $p_{f_2}$ is determined by the
+distribution of observations whenever $p_{f_1} < 1$.
+\end{remark}
+
+\subsection{Examples}
+
+\begin{example}[Causal chain]
+Let $\mathcal{F} = \{f\}$, $\mathcal{N} = \{n_1, \dots, n_l\}$ with edges $(f, n_1)$ and
+$(n_{i}, n_{i+1})$ for $i < l$, no inhibitors, and $\mathcal{O} = \{n_l\}$. By induction along
+the chain, $x^{s}_{n_i} = s_f$ for all $i$, so $n_l$ is a trivial node for $f$ and $G$ is
+transparent with $d(o)_f = o_{n_l}$. The decoding estimator is the fraction of observations in
+which $n_l$ is ON.
+\end{example}
+
+\begin{example}[Trivial FON set]
+Let $G$ be as in \cref{ex:private-detectors}, with $\mathcal{O} = \{n_f : f \in \mathcal{F}\}$.
+Then $x^{s}_{n_f} = s_f$, so $d(o)_f = o_{n_f}$, and $\hat{p}_m(f)$ is the fraction of
+observations in which $n_f$ is ON.
+\end{example}
+
+\begin{example}[Minimal non-trivial FON set]
+Let $G$ be as in \cref{ex:nontrivial-fon-two}, with $\mathcal{O} = \{a, b, c\}$. From the table
+in that example, the decoding map is
+\[
+  d(o) = \begin{cases}
+    (\mathrm{ON}, \mathrm{OFF}) & \text{if } a \text{ is ON}, \\
+    (\mathrm{OFF}, \mathrm{ON}) & \text{if } b \text{ is ON}, \\
+    (\mathrm{ON}, \mathrm{ON}) & \text{if } c \text{ is ON}, \\
+    (\mathrm{OFF}, \mathrm{OFF}) & \text{if no node is ON},
+  \end{cases}
+\]
+so $\hat{p}_m(f_1)$ is the fraction of observations in which $a$ or $c$ is ON, and
+$\hat{p}_m(f_2)$ the fraction in which $b$ or $c$ is ON. Neither estimate uses a node that copies
+a fundamental node.
+\end{example}
+
+\section{Discovering the Fundamental Nodes}
+We first consider
+
+We consider the following problems: 1) Wanting to find the number of 
+
 
 \section{Discovering the Wiring}
 
 
 
 
-\section{Remarks on Equivalences to other Graphic}
+\section{Remarks on Equivalences to other Graphic Structures}
+
+On the equivalence to boolean networks
+
+In this section we identify ON with $1$ and OFF with $0$, and for a causal edge $e$ we write
+$\mathcal{I}(e) = \{c : (c,e) \in \mathcal{I}\}$ for its set of inhibitors.
+
+% lean: CausalGraphs.BoolNet   (CausalGraphs/Chapter1/BooleanNetwork.lean)
+% lean: CausalGraphs.BoolNet.FixedPoint   (CausalGraphs/Chapter1/BooleanNetwork.lean)
+% lean: CausalGraphs.BoolNet.step   (CausalGraphs/Chapter1/BooleanNetwork.lean)
+\begin{definition}[Acyclic Boolean Network]
+\label{def:boolean-network}
+An \emph{acyclic Boolean network with inputs} is a tuple $B = (V, U, (g_v)_{v \in V \setminus U})$
+where $V$ is a finite set, $U \subseteq V$ is the set of \emph{inputs}, and each
+$g_v : \{0,1\}^V \to \{0,1\}$ depends only on the coordinates in a set
+$\mathrm{pa}(v) \subseteq V$, such that the relation $u \to v \iff u \in \mathrm{pa}(v)$ is
+acyclic. For an input assignment $s : U \to \{0,1\}$, a \emph{fixed point} is a map
+$x : V \to \{0,1\}$ with $x|_U = s$ and $x_v = g_v(x)$ for all $v \in V \setminus U$. The
+\emph{synchronous dynamics} with input $s$ is $x(t+1)_u = s_u$ for $u \in U$ and
+$x(t+1)_v = g_v(x(t))$ for $v \in V \setminus U$.
+\end{definition}
+
+% lean: CausalGraphs.BCG.toBoolNet   (CausalGraphs/Chapter1/BooleanNetwork.lean)
+\begin{definition}[Boolean Network of a BCG]
+\label{def:bn-of-bcg}
+The Boolean network of a BCG $G$ is $B_G = (\mathcal{V}, \mathcal{F}, (g_n)_{n \in \mathcal{N}})$
+with
+\[
+  g_n(x) = \bigvee_{(a,n) \in \mathcal{E}} \Bigl( x_a \wedge \lnot \bigvee_{c \in \mathcal{I}(a,n)} x_c \Bigr).
+\]
+Here $\mathrm{pa}(n)$ is the set of $u$ with $u \prec n$, so the relation of $B_G$ is the
+dependency graph of $G$, which is acyclic.
+\end{definition}
+
+% lean: CausalGraphs.equiv_boolean_networks_bcg   (CausalGraphs/Chapter1/BoolNetToBCG.lean)
+% lean: CausalGraphs.equiv_boolean_networks_bn   (CausalGraphs/Chapter1/BoolNetToBCG.lean)
+\begin{theorem}[Equivalence to Boolean Networks]
+\label{thm:equiv-boolean-networks}
+\leavevmode
+\begin{enumerate}
+  \item Let $G$ be a BCG and $s$ a signature. A state $x$ is consistent and extends $s$ iff it is
+        a fixed point of $B_G$ for $s$. In particular $x^{s}$ is the unique fixed point.
+        Moreover, from every initial state, the synchronous dynamics of $B_G$ with input $s$
+        equals $x^{s}$ from step $d+1$ on, where $d$ is the length of the longest path in the
+        dependency graph.
+  \item Let $B = (V, U, (g_v))$ be an acyclic Boolean network. There is a BCG $G$ with
+        $\mathcal{F} = U \cup \{\top\}$, $p_\top = 1$ and $V \setminus U \subseteq \mathcal{N}$
+        such that for every input assignment $s$, the state $x^{s'}$ of $G$, where $s'$ extends
+        $s$ by $s'_\top = 1$, restricted to $V$ is the fixed point of $B$ for $s$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) By definition, $g_n(x) = 1$ iff some $(a,n) \in \mathcal{E}$ has $x_a = 1$ and $x_c = 0$ for
+all $c \in \mathcal{I}(a,n)$, that is, iff some incoming causal edge of $n$ is active in $x$. So
+$x_n = g_n(x)$ for all $n \in \mathcal{N}$ is the consistency condition, and uniqueness is
+\cref{thm:well-defined}.
+
+For the dynamics, let $\delta(v)$ be the length of the longest dependency path ending at $v$. We
+show by induction on $k$ that for $t \ge k+1$, every $v$ with $\delta(v) \le k$ has
+$x(t)_v = x^{s}_v$. If $\delta(v) = 0$, then $v$ has no dependencies; since every node of
+$\mathcal{N}$ has an incoming edge, $v \in \mathcal{F}$, and $x(t)_v = s_v$ for $t \ge 1$. If
+$\delta(v) = k > 0$, then every $u \in \mathrm{pa}(v)$ has $\delta(u) < k$, so for $t \ge k+1$
+the states $x(t-1)$ and $x^{s}$ agree on $\mathrm{pa}(v)$, and
+$x(t)_v = g_v(x(t-1)) = g_v(x^{s}) = x^{s}_v$. Taking $k = d$ gives the claim.
+
+(2) For each $u \in V$, add a node $\bar u \in \mathcal{N}$ with the causal edge $(\top, \bar u)$
+inhibited by $u$. In a consistent state with $x_\top = 1$ we have $x_{\bar u} = \lnot x_u$.
+
+For $v \in V \setminus U$, write $g_v$ in disjunctive normal form over $\mathrm{pa}(v)$,
+\[
+  g_v = \bigvee_{j} T_j, \qquad T_j = \bigwedge_{u \in P_j} x_u \wedge \bigwedge_{u \in Q_j} \lnot x_u .
+\]
+For each term add a node $t_{v,j} \in \mathcal{N}$ with the causal edge $(\top, t_{v,j})$,
+inhibited by $\{\bar u : u \in P_j\} \cup Q_j$, and add the causal edges $(t_{v,j}, v)$. Then
+\[
+  x_{t_{v,j}} = \lnot \Bigl( \bigvee_{u \in P_j} \lnot x_u \vee \bigvee_{u \in Q_j} x_u \Bigr) = T_j(x),
+  \qquad x_v = \bigvee_j x_{t_{v,j}} = g_v(x).
+\]
+If the normal form is empty ($g_v \equiv 0$), add instead the causal edge $(\top, v)$ inhibited by
+$\top$, so that $x_v = 0$.
+
+Every node of $\mathcal{N}$ has an incoming causal edge. For acyclicity, let $\delta$ be the
+longest-path depth in $B$ and put $r(\top) = -1$, $r(u) = 3\delta(u)$, $r(\bar u) = 3\delta(u) + 1$
+and $r(t_{v,j}) = 3\delta(v) - 1$. The dependency arcs of $G$ are $\top \to w$, $u \to \bar u$,
+$u \to t_{v,j}$ and $\bar u \to t_{v,j}$ with $u \in \mathrm{pa}(v)$ (so
+$\delta(v) \ge \delta(u) + 1$), and $t_{v,j} \to v$. Each of them strictly increases $r$, so the
+dependency graph is acyclic.
+
+By the displayed equalities, the restriction of $x^{s'}$ to $V$ is a fixed point of $B$ for $s$.
+Fixed points of $B$ are unique, by the same induction on $\delta$ as in (1), so it is the fixed
+point.
+\end{proof}
+
+\begin{remark}
+Part (2) needs the auxiliary nodes and $\top$. On the same set of nodes, the functions $g_n$ of
+\cref{def:bn-of-bcg} form a proper subclass of Boolean functions: each term has exactly one
+positive literal. For example $x_a \wedge x_b$ is not of this form over the inputs $\{a,b\}$: a term
+$x_u \wedge \lnot \bigvee_{c \in C} x_c$ with $u \in C$ is constantly $0$, and one with
+$u \notin C$ equals $1$ at the input where only $u$ is ON. So a function of this form that is not
+constantly $0$ equals $1$ at the input $(1,0)$ or at $(0,1)$, while $x_a \wedge x_b$ is $0$ at
+both. Without $\top$, a BCG only computes functions that are $0$ when
+all fundamental nodes are OFF (\cref{lem:all-off}).
+\end{remark}
+
