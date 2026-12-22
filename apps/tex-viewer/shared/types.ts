@@ -33,3 +33,8 @@ export type SessionEvent = { readonly status: SessionStatus };
 
 /** UI state persisted on the server, so it survives reloads and devices. */
 export type UiState = { readonly lastFile: string | null };
+
+/** Result of copying the compiled PDF to the repository root. */
+export type ExportResult =
+  | { readonly ok: true; readonly path: string }
+  | { readonly ok: false; readonly error: string };

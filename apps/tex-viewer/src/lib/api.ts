@@ -1,4 +1,4 @@
-import type { CompileResult, FileNode, FileOpResult, PdfBox, PdfLocation, SourceLocation, SyncResult, UiState } from "../../shared/types.ts";
+import type { CompileResult, FileNode, FileOpResult, PdfBox, PdfLocation, SourceLocation, SyncResult, UiState, ExportResult } from "../../shared/types.ts";
 
 const expectOk = (r: Response): Response => {
   if (!r.ok) throw new Error(`${r.status} ${r.statusText}`);
@@ -53,3 +53,5 @@ export const saveUiState = (state: UiState): Promise<void> =>
 
 export const claimSession = (id: string): Promise<void> =>
   postJson<unknown>("/api/session/claim", { id }).catch(() => undefined).then(() => undefined);
+
+export const exportPdf = (): Promise<ExportResult> => postJson("/api/export", {});

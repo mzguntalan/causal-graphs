@@ -1,7 +1,7 @@
 import * as pdfjs from "pdfjs-dist";
 import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { useEffect, useRef, useState } from "react";
-import { DownloadIcon, PrintIcon } from "./Icons.tsx";
+import { DownloadIcon, ExportIcon, PrintIcon } from "./Icons.tsx";
 import { printPdf } from "../lib/print.ts";
 import type { PdfBox, PdfLocation } from "../../shared/types.ts";
 
@@ -92,12 +92,14 @@ export type PdfHighlight = PdfBox & { readonly nonce: number; readonly flash: bo
 type Props = {
   readonly url: string;
   readonly highlight: PdfHighlight | null;
+  /** Copy the compiled PDF to the repository root. */
+  readonly onExport: () => void;
   readonly onDoubleClick: (loc: PdfLocation) => void;
 };
 
 const HIGHLIGHT_MS = 1600;
 
-const PdfViewer = ({ url, highlight, onDoubleClick }: Props) => {
+const PdfViewer = ({ url, highlight, onDoubleClick, onExport }: Props) => {
   const scroller = useRef<HTMLDivElement>(null);
   const pagesEl = useRef<HTMLDivElement>(null);
   const [doc, setDoc] = useState<pdfjs.PDFDocumentProxy | null>(null);
@@ -189,6 +191,7 @@ const PdfViewer = ({ url, highlight, onDoubleClick }: Props) => {
         <button className={zoom.kind === "fit-page" ? "active" : ""} onClick={() => setZoom({ kind: "fit-page" })}>Fit page</button>
         <button className={zoom.kind === "fit-width" ? "active" : ""} onClick={() => setZoom({ kind: "fit-width" })}>Fit width</button>
         <span className="pdf-toolbar-spacer" />
+        <button className="icon-button" onClick={onExport} title="Export" aria-label="Export"><ExportIcon /></button>
         <a className="icon-button" href={url} download="main.pdf" title="Download PDF" aria-label="Download PDF"><DownloadIcon /></a>
         <button className="icon-button" onClick={() => printPdf(url)} title="Print" aria-label="Print"><PrintIcon /></button>
       </div>

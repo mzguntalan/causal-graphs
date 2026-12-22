@@ -99,6 +99,11 @@ const App = () => {
     await runCompile();
   }, [openFile, refreshTree, runCompile, showToast]);
 
+  const exportPdf = useCallback(async () => {
+    const r = await api.exportPdf().catch((e: unknown) => ({ ok: false as const, error: String(e) }));
+    r.ok ? showToast("success", `Exported to ${r.path}`) : showToast("error", `Export failed: ${r.error}`);
+  }, [showToast]);
+
   const pdfToSource = useCallback(async (loc: PdfLocation) => {
     const r = await api.syncToSource(loc);
     if (!r.ok) { showToast("error", r.error); return; }
@@ -128,7 +133,8 @@ const App = () => {
           <Toast toast={toast} />
         </section>
         <section className="pane pane-right">
-          <PdfViewer url={api.pdfUrl(pdfVersion)} highlight={highlight} onDoubleClick={(l) => void pdfToSource(l)} />
+          <PdfViewer url={api.pdfUrl(pdfVersion)} highlight={highlight} onDoubleClick={(l) => void pdfToSource(l)}
+                     onExport={() => void exportPdf()} />
         </section>
       </main>
       <StatusBar />

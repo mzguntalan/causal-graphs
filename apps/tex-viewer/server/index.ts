@@ -1,11 +1,11 @@
 import express, { type Request, type Response } from "express";
 import { existsSync } from "node:fs";
-import { readFile, writeFile } from "node:fs/promises";
+import { copyFile, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import makeCompiler, { pdfPath } from "./compile.ts";
 import { buildTree, safeResolve } from "./fsTree.ts";
-import type { NewChapterRequest, RenameRequest, SaveRequest } from "../shared/types.ts";
+import type { ExportResult, NewChapterRequest, RenameRequest, SaveRequest } from "../shared/types.ts";
 import { newChapter, renameFile } from "./fileOps.ts";
 import { pdfToSource, sourceToPdf } from "./synctex.ts";
 import makeSessions from "./session.ts";
@@ -20,6 +20,8 @@ const isProd = process.env.NODE_ENV === "production";
 const compile = makeCompiler(FILES_DIR);
 const sessions = makeSessions();
 const UI_STATE_FILE = path.join(APP_DIR, ".ui-state.json");
+const REPO_DIR = path.resolve(APP_DIR, "../..");
+const EXPORT_PATH = path.join(REPO_DIR, "main.pdf");
 const app = express();
 app.use(express.json({ limit: "10mb" }));
 
@@ -89,6 +91,16 @@ app.put("/api/ui-state", async (req, res) => {
   isUiState(body) ? (await saveUiState(UI_STATE_FILE, body), res.sendStatus(204)) : res.status(400).send("bad request");
 });
 app.post("/api/compile", async (_req, res) => { res.json(await compile()); });
+
+/** Copy the latest compiled PDF (files/build/main.pdf) to <repo>/main.pdf, replacing it. */
+app.post("/api/export", async (_req, res) => {
+  const result: ExportResult = existsSync(pdfPath(FILES_DIR))
+    ? await copyFile(pdfPath(FILES_DIR), EXPORT_PATH).then(
+        (): ExportResult => ({ ok: true, path: path.relative(REPO_DIR, EXPORT_PATH) }),
+        (e: unknown): ExportResult => ({ ok: false, error: String(e) }))
+    : { ok: false, error: "No compiled PDF yet: compile first." };
+  res.json(result);
+});
 app.get("/", (_req, res) => res.redirect("/edit"));
 
 if (isProd) {

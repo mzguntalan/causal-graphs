@@ -21,3 +21,8 @@ export const PrintIcon = (p: IconProps) => (
     <path d="M4.5 9.5h7v4h-7z" />
   </Svg>
 );
+
+/** Triangle (export). */
+export const ExportIcon = (p: IconProps) => (
+  <Svg {...p}><path d="M8 2.5 14 13H2z" /></Svg>
+);
