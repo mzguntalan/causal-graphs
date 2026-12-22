@@ -1,44 +1,17 @@
 \chapter{Binary Causal Graphs}
 \label{ch:bcg}
 
+\begin{chapterabstract}
+Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
+\end{chapterabstract}
+
 \section{Introduction}
 
 We begin with a graph with easy to understand dynamics. \Cref{fig:bcg-example} shows an example.
 
 
 
-% lean: CausalGraphs.BCG   (CausalGraphs/Chapter1/Basic.lean)
-\begin{definition}[Binary Causal Graph]
-\label{def:binary-causal-graph}
-A \emph{binary causal graph} (BCG) is a tuple
-\[
-  G = (\mathcal{F}, \mathcal{N}, \mathcal{O}, \mathcal{E}, \mathcal{I}, p)
-\]
-where
-\begin{itemize}
-  \item $\mathcal{F}$ (\emph{fundamental nodes}) and $\mathcal{N}$
-        (\emph{non-fundamental nodes}) are disjoint finite sets;
-        write $\mathcal{V} = \mathcal{F} \cup \mathcal{N}$;
-  \item $\mathcal{O} \subseteq \mathcal{N}$ are the \emph{observable nodes};
-  \item $\mathcal{E} \subseteq \mathcal{V} \times \mathcal{N}$ are the
-        \emph{causal edges};
-  \item $\mathcal{I} \subseteq \mathcal{V} \times \mathcal{E}$ are the
-        \emph{inhibitor edges}; $(c, e) \in \mathcal{I}$ means $c$ inhibits $e$;
-  \item $p : \mathcal{F} \to [0,1]$ assigns each fundamental node its
-        probability of being ON, independently;
-\end{itemize}
-such that
-\begin{enumerate}
-  \item every $n \in \mathcal{N}$ has at least one incoming causal edge;
-  \item the \emph{dependency graph} on $\mathcal{V}$, with an arc $a \to b$
-        for each $(a,b) \in \mathcal{E}$ and an arc $c \to b$ for each
-        $(c,(a,b)) \in \mathcal{I}$, is acyclic.
-\end{enumerate}
-We say $G$ is \emph{fully observable} if $\mathcal{O} = \mathcal{N}$.
-% lean: CausalGraphs.BCG.FullyObservable   (CausalGraphs/Chapter1/Basic.lean)
-\end{definition}
-
-\begin{figure}[ht]
+\begin{figure}[!ht]
 \centering
 \begin{tikzpicture}[lab/.style={font=\footnotesize, text=black!70}]
   % regions: F is the central ball, O is outside the dotted circle, N is everything outside the ball
@@ -74,6 +47,38 @@ $(f_1,h)$, $(f_2,h)$, $(h,a)$, $(f_2,b)$, $(f_3,b)$, $(f_3,c)$. The inhibitor ed
 is drawn as a bar ending on the edge $(f_2,b)$.}
 \label{fig:bcg-example}
 \end{figure}
+
+% lean: CausalGraphs.BCG   (CausalGraphs/Chapter1/Basic.lean)
+\begin{definition}[Binary Causal Graph]
+\label{def:binary-causal-graph}
+A \emph{binary causal graph} (BCG) is a tuple
+\[
+  G = (\mathcal{F}, \mathcal{N}, \mathcal{O}, \mathcal{E}, \mathcal{I}, p)
+\]
+where
+\begin{itemize}
+  \item $\mathcal{F}$ (\emph{fundamental nodes}) and $\mathcal{N}$
+        (\emph{non-fundamental nodes}) are disjoint finite sets;
+        write $\mathcal{V} = \mathcal{F} \cup \mathcal{N}$;
+  \item $\mathcal{O} \subseteq \mathcal{N}$ are the \emph{observable nodes};
+  \item $\mathcal{E} \subseteq \mathcal{V} \times \mathcal{N}$ are the
+        \emph{causal edges};
+  \item $\mathcal{I} \subseteq \mathcal{V} \times \mathcal{E}$ are the
+        \emph{inhibitor edges}; $(c, e) \in \mathcal{I}$ means $c$ inhibits $e$;
+  \item $p : \mathcal{F} \to [0,1]$ assigns each fundamental node its
+        probability of being ON, independently;
+\end{itemize}
+such that
+\begin{enumerate}
+  \item every $n \in \mathcal{N}$ has at least one incoming causal edge;
+  \item the \emph{dependency graph} on $\mathcal{V}$, with an arc $a \to b$
+        for each $(a,b) \in \mathcal{E}$ and an arc $c \to b$ for each
+        $(c,(a,b)) \in \mathcal{I}$, is acyclic.
+\end{enumerate}
+We say $G$ is \emph{fully observable} if $\mathcal{O} = \mathcal{N}$.
+% lean: CausalGraphs.BCG.FullyObservable   (CausalGraphs/Chapter1/Basic.lean)
+\end{definition}
+
 
 % lean: CausalGraphs.BCG.Consistent   (CausalGraphs/Chapter1/Basic.lean)
 \begin{definition}[Propagation]
