@@ -54,3 +54,8 @@ button:disabled { opacity: .6; cursor: default; }
 @keyframes pdf-flash { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
 .gate { height: 100%; display: flex; align-items: center; justify-content: center; }
 .gate-box { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 24px 32px; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; }
+
+.pdf-toolbar-spacer { flex: 1; }
+.icon-button { display: inline-flex; align-items: center; justify-content: center; padding: 3px 6px; color: inherit; }
+a.icon-button { text-decoration: none; background: #33363b; color: var(--fg); border: 1px solid var(--border); border-radius: 4px; }
+a.icon-button:hover { background: #3d4046; }

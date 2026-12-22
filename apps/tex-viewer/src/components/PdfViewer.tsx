@@ -1,6 +1,8 @@
 import * as pdfjs from "pdfjs-dist";
 import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { useEffect, useRef, useState } from "react";
+import { DownloadIcon, PrintIcon } from "./Icons.tsx";
+import { printPdf } from "../lib/print.ts";
 import type { PdfBox, PdfLocation } from "../../shared/types.ts";
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
@@ -186,6 +188,9 @@ const PdfViewer = ({ url, highlight, onDoubleClick }: Props) => {
         <button onClick={() => setZoom({ kind: "scale", value: scale * ZOOM_STEP })}>+</button>
         <button className={zoom.kind === "fit-page" ? "active" : ""} onClick={() => setZoom({ kind: "fit-page" })}>Fit page</button>
         <button className={zoom.kind === "fit-width" ? "active" : ""} onClick={() => setZoom({ kind: "fit-width" })}>Fit width</button>
+        <span className="pdf-toolbar-spacer" />
+        <a className="icon-button" href={url} download="main.pdf" title="Download PDF" aria-label="Download PDF"><DownloadIcon /></a>
+        <button className="icon-button" onClick={() => printPdf(url)} title="Print" aria-label="Print"><PrintIcon /></button>
       </div>
       <div className="pdf-scroll" ref={scroller}>
         {error ? <div className="muted pad">No PDF yet — compile first.</div> : <div className="pdf-pages" ref={pagesEl} onDoubleClick={handleDoubleClick} />}
