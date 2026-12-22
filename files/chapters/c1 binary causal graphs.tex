@@ -622,8 +622,39 @@ Let $\mathcal{F} = \{f_1, f_2\}$, $\mathcal{N} = \mathcal{O} = \{n\}$, with edge
 $(f_2, n)$ and no inhibitors. Then $x^{s}_n = \mathrm{OFF}$ iff both $f_i$ are OFF, so
 $\Pr(n = \mathrm{OFF}) = (1 - p_{f_1})(1 - p_{f_2})$, and this determines the distribution of the
 single observed node. The vectors $p = (1/2, 0)$ and $p' = (0, 1/2)$ both give
-$\Pr(n = \mathrm{OFF}) = 1/2$.
+$\Pr(n = \mathrm{OFF}) = 1/2$ (\cref{fig:not-identifiable}).
 \end{proof}
+
+\begin{figure}[!ht]
+\centering
+\begin{minipage}[b]{0.4\textwidth}\centering
+\begin{tikzpicture}
+  \node[fund] (f1) at (0,0) {$f_1$};
+  \node[fund] (f2) at (2,0) {$f_2$};
+  \node[var] (n) at (1,-1.5) {$n$};
+  \draw[edge] (f1) -- (n);
+  \draw[edge] (f2) -- (n);
+  \node[above=1mm of f1] {\small $p_{f_1} = 1/2$};
+  \node[above=1mm of f2] {\small $p_{f_2} = 0$};
+\end{tikzpicture}\\[1mm]
+{\small (a) $p = (1/2, 0)$}
+\end{minipage}
+\begin{minipage}[b]{0.4\textwidth}\centering
+\begin{tikzpicture}
+  \node[fund] (f1) at (0,0) {$f_1$};
+  \node[fund] (f2) at (2,0) {$f_2$};
+  \node[var] (n) at (1,-1.5) {$n$};
+  \draw[edge] (f1) -- (n);
+  \draw[edge] (f2) -- (n);
+  \node[above=1mm of f1] {\small $p'_{f_1} = 0$};
+  \node[above=1mm of f2] {\small $p'_{f_2} = 1/2$};
+\end{tikzpicture}\\[1mm]
+{\small (b) $p' = (0, 1/2)$}
+\end{minipage}
+\caption{The BCG in the proof of \cref{prop:not-identifiable} with the two probability
+vectors. In both, $\Pr(n = \mathrm{OFF}) = 1/2$.}
+\label{fig:not-identifiable}
+\end{figure}
 
 \begin{remark}
 Transparency is sufficient for recovering $p$ but not necessary. Let
@@ -667,10 +698,138 @@ $\hat{p}_m(f_2)$ the fraction in which $b$ or $c$ is ON. Neither estimate uses a
 a fundamental node.
 \end{example}
 
-\section{Discovering the Fundamental Nodes}
-We first consider
+\section{Tools for Uncovering BCG}
+In this section we will now discuss tools so that we may slowly hide parts of a BCG and learn how much can we recover and how. 
 
-We consider the following problems: 1) Wanting to find the number of 
+\subsection{Observationally Equivalent BCGs}
+We first begin by discussion equivalence by observation. 
+
+Throughout, observations are drawn as in the sampling model of the previous section: a signature
+$S$ with $\Pr(S = s) = w_p(s)$, observed through $\mathrm{obs}_G$.
+
+% lean: TODO
+\begin{definition}[Observation Distribution]
+\label{def:observation-distribution}
+The \emph{observation distribution} of a BCG $G$ is the probability distribution of
+$\mathrm{obs}_G(S)$: for $o \in \{\mathrm{ON}, \mathrm{OFF}\}^{\mathcal{O}}$,
+\[
+  P_G(o) = \Pr\bigl(\mathrm{obs}_G(S) = o\bigr) = \sum_{s \,:\, \mathrm{obs}_G(s) = o} w_p(s).
+\]
+Its \emph{support} is $\operatorname{supp} P_G = \{ o : P_G(o) > 0 \}$.
+\end{definition}
+
+% lean: TODO
+\begin{definition}[Observationally Equivalent]
+\label{def:observationally-equivalent}
+Let $G$ and $G'$ be BCGs with the same set of observable nodes $\mathcal{O}$. They are
+\emph{observationally equivalent}, written $G \simeq_{\mathrm{obs}} G'$, if $P_G = P_{G'}$.
+\end{definition}
+
+The fundamental nodes, the other non-fundamental nodes, the edges, the inhibitors and the
+probabilities of $G$ and $G'$ may all differ; only the observable nodes are shared. Since the
+definition compares two distributions for equality, $\simeq_{\mathrm{obs}}$ is an equivalence
+relation on BCGs with observable set $\mathcal{O}$.
+
+Observationally equivalent BCGs cannot be told apart by any number of observations. Whatever
+can be recovered from observations alone is therefore a property shared by every BCG in an
+equivalence class. The examples below show several ways in which equivalent BCGs differ.
+
+\begin{example}[Renaming]
+\label{ex:obs-equiv-renaming}
+If $G'$ is obtained from $G$ by renaming the fundamental nodes and the non-observable
+non-fundamental nodes, then $G \simeq_{\mathrm{obs}} G'$. The names of the hidden nodes are
+never recoverable.
+\end{example}
+
+\begin{example}[Same Wiring, Different Probabilities]
+\label{ex:obs-equiv-probabilities}
+In \cref{prop:not-identifiable} the two BCGs have the same wiring and different probability
+vectors, and are observationally equivalent.
+\end{example}
+
+\begin{example}[Degenerate Fundamental Nodes]
+\label{ex:obs-equiv-degenerate}
+Let $G'$ be obtained from $G$ by adding a fundamental node $g$ with $p_g = 0$ and an edge
+$(g, n)$ to some non-fundamental node $n$. In every consistent state $g$ is OFF, so the new
+edge is never active and every node has the same state as in $G$. Hence
+$G \simeq_{\mathrm{obs}} G'$, and $G'$ has one more fundamental node than $G$. The same holds
+for $p_g = 1$ if $n$ is already ON in every consistent state of $G$.
+
+A fundamental node $f$ is \emph{degenerate} if $p_f \in \{0, 1\}$. This example shows that
+the number of degenerate fundamental nodes cannot be recovered from observations.
+\end{example}
+
+\begin{example}[Exchanging Fundamental Nodes]
+\label{ex:obs-equiv-xor}
+Let $\mathcal{O} = \{a, b, c\}$ and write $\oplus$ for exclusive or, realized with inhibitors
+as in \cref{ex:nontrivial-fon-xor}. Let $G$ have fundamental nodes $f_1, f_2$ with
+$p_{f_1} = p_{f_2} = 1/2$, wired so that
+\[
+  a = f_1, \qquad b = f_2, \qquad c = f_1 \oplus f_2 .
+\]
+Let $G'$ have fundamental nodes $g_1, g_2$ with $p_{g_1} = p_{g_2} = 1/2$, wired so that
+\[
+  a = g_1, \qquad c = g_2, \qquad b = a \oplus c .
+\]
+In both, the observation $(a, b, c)$ is uniformly distributed on the four vectors $(u, v, w)$
+with $w = u \oplus v$, so $G \simeq_{\mathrm{obs}} G'$. In $G$ the nodes $a, b$ are trivial
+nodes and $c$ is not; in $G'$ the nodes $a, c$ are trivial nodes and $b$ is not. Observations
+alone therefore do not tell which observable nodes are trivial.
+
+The equivalence uses $p = 1/2$. If $p_{f_2} \ne 1/2$ and $0 < p_{f_1} < 1$, then in $G$
+\[
+  \Pr(a = c = \mathrm{ON}) = p_{f_1}(1 - p_{f_2}) \ne \Pr(a = \mathrm{ON}) \Pr(c = \mathrm{ON}),
+\]
+so $a$ and $c$ are not independent, while in $G'$ they are. Then $G'$ is not equivalent to
+$G$ for any choice of $p_{g_1}, p_{g_2}$.
+\end{example}
+
+Although the fundamental nodes themselves cannot be recovered, their number can be when the
+observation is transparent and no fundamental node is degenerate.
+
+% lean: TODO
+\begin{proposition}[Counting Fundamental Nodes]
+\label{prop:count-fundamental}
+Let $G$ be transparent with $0 < p_f < 1$ for every $f \in \mathcal{F}$. Then
+\[
+  |\operatorname{supp} P_G| = 2^{|\mathcal{F}|}.
+\]
+Consequently, if $G \simeq_{\mathrm{obs}} G'$ and both satisfy these conditions, then
+$|\mathcal{F}| = |\mathcal{F}'|$. Without transparency, $|\operatorname{supp} P_G| \le
+2^{|\mathcal{F}|}$.
+\end{proposition}
+
+\begin{proof}
+Since $0 < p_f < 1$ for every $f$, $w_p(s) > 0$ for every signature $s$. Hence
+$o \in \operatorname{supp} P_G$ iff $o = \mathrm{obs}_G(s)$ for some $s$, so
+$\operatorname{supp} P_G$ is the image of $\mathrm{obs}_G$. Transparency makes $\mathrm{obs}_G$
+injective, so the image has $2^{|\mathcal{F}|}$ elements. If $G \simeq_{\mathrm{obs}} G'$, the
+supports are equal, so $2^{|\mathcal{F}|} = 2^{|\mathcal{F}'|}$.
+
+Without transparency, the support is contained in the image of $\mathrm{obs}_G$, which has at
+most $2^{|\mathcal{F}|}$ elements.
+\end{proof}
+
+In \cref{ex:obs-equiv-degenerate} the larger BCG has a degenerate fundamental node, and in
+\cref{ex:obs-equiv-probabilities} the observation is not transparent, so neither contradicts
+\cref{prop:count-fundamental}.
+
+\subsection{Structural Regions}
+...
+
+
+
+\section{Discovering the Fundamental Nodes}
+While previously we looked at find the associated probabilities of each fundamental node when we knew the graph structure, here we take a look at what happens when we don't know the wiring of the fundamental nodes nor do we know how many fundamental nodes are there. 
+
+Before that, we now introduce more notations. $G^+$ means that the BCG's observable nodes form a non-trivial FON.
+
+We now, look at the case of $G^*$ and then after, $G^+$.
+
+For a fully observable BCG $G^*$, we further categorize based on the number of trivial nodes it has. One when the number of trivial nodes is at least the number of fundamental nodes and each fundamental node has an observable trivial node. The other case is when we have less.
+
+% do
+
 
 
 \section{Discovering the Wiring}
