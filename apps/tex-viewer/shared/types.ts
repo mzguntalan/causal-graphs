@@ -38,3 +38,8 @@ export type UiState = { readonly lastFile: string | null };
 export type ExportResult =
   | { readonly ok: true; readonly path: string }
   | { readonly ok: false; readonly error: string };
+
+/** The committed (HEAD) version of a file, for change marks in the editor. */
+export type GitBase =
+  | { readonly kind: "tracked"; readonly content: string }
+  | { readonly kind: "untracked" };

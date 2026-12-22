@@ -8,6 +8,7 @@ import { buildTree, safeResolve } from "./fsTree.ts";
 import type { ExportResult, NewChapterRequest, RenameRequest, SaveRequest } from "../shared/types.ts";
 import { newChapter, renameFile } from "./fileOps.ts";
 import { pdfToSource, sourceToPdf } from "./synctex.ts";
+import { headVersion } from "./git.ts";
 import makeSessions from "./session.ts";
 import { isUiState, loadUiState, saveUiState } from "./uiState.ts";
 
@@ -42,6 +43,10 @@ app.get("/api/tree", async (_req, res) => { res.json(await buildTree(FILES_DIR))
 app.get("/api/file", async (req, res) => {
   const abs = safeResolve(FILES_DIR, String(req.query.path ?? ""));
   abs ? res.type("text/plain").send(await readFile(abs, "utf8")) : res.status(400).send("bad path");
+});
+app.get("/api/git-base", async (req, res) => {
+  const abs = safeResolve(FILES_DIR, String(req.query.path ?? ""));
+  abs ? res.json(await headVersion(REPO_DIR, abs)) : res.status(400).send("bad path");
 });
 app.put("/api/file", async (req, res) => {
   const body: unknown = req.body;

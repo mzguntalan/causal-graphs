@@ -59,3 +59,9 @@ button:disabled { opacity: .6; cursor: default; }
 .icon-button { display: inline-flex; align-items: center; justify-content: center; padding: 3px 6px; color: inherit; }
 a.icon-button { text-decoration: none; background: #33363b; color: var(--fg); border: 1px solid var(--border); border-radius: 4px; }
 a.icon-button:hover { background: #3d4046; }
+
+.cm-change-gutter { width: 4px; }
+.change-mark { width: 3px; height: 100%; }
+.change-mark-added { background: #3fb950; }
+.change-mark-modified { background: #d29922; }
+.change-mark-deleted { height: 0; border-top: 4px solid transparent; border-bottom: 4px solid transparent; border-left: 5px solid #f85149; width: 0; transform: translateY(-4px); }

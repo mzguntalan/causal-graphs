@@ -1,4 +1,4 @@
-import type { CompileResult, FileNode, FileOpResult, PdfBox, PdfLocation, SourceLocation, SyncResult, UiState, ExportResult } from "../../shared/types.ts";
+import type { CompileResult, FileNode, FileOpResult, PdfBox, PdfLocation, SourceLocation, SyncResult, UiState, ExportResult, GitBase } from "../../shared/types.ts";
 
 const expectOk = (r: Response): Response => {
   if (!r.ok) throw new Error(`${r.status} ${r.statusText}`);
@@ -10,6 +10,9 @@ export const fetchTree = (): Promise<readonly FileNode[]> =>
 
 export const fetchFile = (path: string): Promise<string> =>
   fetch(`/api/file?path=${encodeURIComponent(path)}`).then(expectOk).then((r) => r.text());
+
+export const fetchGitBase = (path: string): Promise<GitBase> =>
+  fetch(`/api/git-base?path=${encodeURIComponent(path)}`).then(expectOk).then((r) => r.json() as Promise<GitBase>);
 
 export const saveFile = (path: string, content: string): Promise<void> =>
   fetch("/api/file", {

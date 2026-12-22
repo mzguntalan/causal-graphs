@@ -33,16 +33,23 @@ const App = () => {
   const [pdfVersion, setPdfVersion] = useState(Date.now());
   const [toast, showToast] = useToast();
   const editor = useRef<EditorHandle>(null);
+  const [gitBase, setGitBase] = useState<string | null>(null);
   const [highlight, setHighlight] = useState<PdfHighlight | null>(null);
 
   const refreshTree = useCallback(() => api.fetchTree().then(setTree), []);
+
+  const loadGitBase = useCallback(async (path: string) => {
+    const base = await api.fetchGitBase(path).catch(() => null);
+    setGitBase(base === null ? null : base.kind === "tracked" ? base.content : "");
+  }, []);
 
   const openFile = useCallback(async (path: string, placement?: Placement) => {
     const content = await api.fetchFile(path);
     setFile({ path, initial: content, loadedAt: Date.now(), placement });
     setText(content);
+    void loadGitBase(path);
     void api.saveUiState({ lastFile: path });
-  }, []);
+  }, [loadGitBase]);
 
   /** Restore the last open file and scroll the viewer to its beginning. */
   useEffect(() => {
@@ -140,7 +147,7 @@ const App = () => {
         </aside>
         <section className="pane pane-middle">
           {file && <Editor ref={editor} docKey={`${file.path}@${file.loadedAt}`} initial={file.initial} onChange={setText} onSave={(c) => void save(c)}
-              initialPlacement={file.placement} onDoubleClick={(l, c) => void sourceToPdf(l, c)} />}
+              initialPlacement={file.placement} baseText={gitBase} onDoubleClick={(l, c) => void sourceToPdf(l, c)} />}
           <Toast toast={toast} />
         </section>
         <section className="pane pane-right">
