@@ -6,6 +6,7 @@ Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor i
 \end{chapterabstract}
 
 \section{Intuition}
+\subsection{Graph Structure}
 Cause and effect relationships are of interest to many fields and there exist many ways to graphically model these. For this manuscript, we explore one particular way to graph them inspired by processes that happen in biology/chemistry and also motivated by simplicity. In many ways the following concept is inspired by my study on petri nets(expressive) and boolean networks(simple). 
 
 \emph{$A$ causes $B$}. In this case when $A$ is ON then $B$ should be ON (in isolation). We then graph this concept as $A \to B$. However, it might be possible that another thing $C$ can stop this from happening. To model this, instead of having an intermediate intercepting node with additional rules, $C$ instead connects directly to the edge from $A$ to $B$.
@@ -72,6 +73,8 @@ structural equation.}
 \end{figure}
 More of this in \cref{ch:scratch-comparisons}.
 
+\subsection{Observability}
+Just like in reality, there might be/are nodes (events) that is unobservable. We can intuitively think of two kinds, one of which is fundamental nodes which represent the core truths that are in-accessible, and another one are non-fundamental but also unobservable (maybe by lack of technology or practicality). In the introduction that follows, we formalize these.
 
 
 \clearpage
@@ -516,4 +519,9 @@ exist, and \cref{prop:nontrivial-fon-test} decides whether a given $G^{*}$ has o
 \end{remark}
 
 
-\section{Discovering the Fundamental Nodes}
+\section{Discovering the Wiring}
+
+
+
+
+\section{Remarks on Equivalences to other Graphic}
