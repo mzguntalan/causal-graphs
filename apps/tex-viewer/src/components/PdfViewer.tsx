@@ -151,7 +151,6 @@ const PdfViewer = ({ url, highlight, onDoubleClick }: Props) => {
     if (!doc || !el) return;
     let cancelled = false;
     const draw = async () => {
-      const top = el.scrollTop;
       const first = await doc.getPage(1);
       const s = resolveScale(zoom, first, { width: el.clientWidth, height: el.clientHeight });
       const pages = await Promise.all(Array.from({ length: doc.numPages }, (_, i) => doc.getPage(i + 1)));
@@ -164,6 +163,9 @@ const PdfViewer = ({ url, highlight, onDoubleClick }: Props) => {
       };
       const rendered = await Promise.all(pages.map((p) => renderPage(p, s, navigate)));
       if (cancelled || !pagesEl.current) return;
+      // Read the position now, not when the draw started: draws overlap (mount + ResizeObserver),
+      // and an earlier one may have scrolled to a pending highlight in the meantime.
+      const top = el.scrollTop;
       pagesEl.current.replaceChildren(...rendered);
       el.scrollTop = top;
       scaleRef.current = s;
