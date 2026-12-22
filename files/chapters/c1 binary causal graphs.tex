@@ -359,7 +359,7 @@ for both $f$ and $g$, so $g = f$ by \cref{prop:trivial-node-unique-f}, and $n = 
 \begin{example}
 In general the trivial FON set is not unique. In the chain $f \to n_1 \to n_2$ without
 inhibitors (with $\mathcal{F} = \{f\}$), both $n_1$ and $n_2$ are trivial for $f$, so
-$\{n_1\}$ and $\{n_2\}$ are two different trivial FON sets.
+$\{n_1\}$ and $\{n_2\}$ are two different trivial FON sets (\cref{fig:trivial-fon}(a)).
 \end{example}
 
 % lean: CausalGraphs.privateDetectors_isTrivialFON   (CausalGraphs/Chapter1/FON.lean)
@@ -368,12 +368,44 @@ $\{n_1\}$ and $\{n_2\}$ are two different trivial FON sets.
 Let $G^{*}$ be such that for each fundamental node $f$ there is a non-fundamental node $n_f$
 whose only incoming causal edge is $(f, n_f)$, and that edge has no inhibitors. Then
 $\{n_f\}_{f \in \mathcal{F}}$ is a trivial FON set; in particular it determines the signature,
-and the observation of $s$ on it is $s$ itself.
+and the observation of $s$ on it is $s$ itself. \Cref{fig:trivial-fon}(b) shows the case
+$|\mathcal{F}| = 3$.
 
 Indeed, by consistency $x^{s}_{n_f} = \mathrm{ON}$ iff some incoming edge of $n_f$ is active; the
 only one is $(f, n_f)$, which has no inhibitors, so it is active iff $s_f = \mathrm{ON}$. Hence
 $x^{s}_{n_f} = s_f$, i.e.\ $n_f$ is trivial for $f$, and \cref{prop:trivial-fon-is-fon} applies.
 \end{example}
+
+\begin{figure}[!ht]
+\centering
+\begin{minipage}[b]{0.45\textwidth}\centering
+\begin{tikzpicture}
+  \node[fund] (f) at (0,0) {$f$};
+  \node[var] (n1) at (1.6,0) {$n_1$};
+  \node[var] (n2) at (3.2,0) {$n_2$};
+  \draw[edge] (f) -- (n1);
+  \draw[edge] (n1) -- (n2);
+\end{tikzpicture}\\[1mm]
+{\small (a) A chain}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.45\textwidth}\centering
+\begin{tikzpicture}
+  \node[fund] (f1) at (0.0,0) {$f_1$};
+  \node[var] (n1) at (0.0,-1.5) {$n_{f_1}$};
+  \draw[edge] (f1) -- (n1);
+  \node[fund] (f2) at (1.6,0) {$f_2$};
+  \node[var] (n2) at (1.6,-1.5) {$n_{f_2}$};
+  \draw[edge] (f2) -- (n2);
+  \node[fund] (f3) at (3.2,0) {$f_3$};
+  \node[var] (n3) at (3.2,-1.5) {$n_{f_3}$};
+  \draw[edge] (f3) -- (n3);
+\end{tikzpicture}\\[1mm]
+{\small (b) Private detectors}
+\end{minipage}
+\caption{Two BCGs with trivial FON sets. In (a), $\{n_1\}$ and $\{n_2\}$ are trivial FON sets. In (b),
+$\{n_{f_1}, n_{f_2}, n_{f_3}\}$ is a trivial FON set.}
+\label{fig:trivial-fon}
+\end{figure}
 
 
 \subsection{Existence of Non-trivial FON Sets}
@@ -410,6 +442,7 @@ dependency graph, so $a$ is OFF by the induction hypothesis. Hence $n$ is OFF.
 
 % lean: CausalGraphs.BCG.InhibitorFree   (CausalGraphs/Chapter1/NonTrivialFON.lean)
 \begin{definition}[Inhibitor-free]
+\label{def:inhibitor-free}
 A BCG is \emph{inhibitor-free} if $\mathcal{I} = \emptyset$. For a node $v$, its
 \emph{fundamental ancestors} $F(v) \subseteq \mathcal{F}$ are the fundamental nodes with a path
 to $v$ in the dependency graph (including $v$ itself if $v \in \mathcal{F}$).
@@ -471,7 +504,8 @@ when $f$ is ON. So $x^{s}_n = s_f$ for both signatures: $n$ is trivial for $f$.
 \begin{example}[Two fundamental nodes]
 \label{ex:nontrivial-fon-two}
 Let $\mathcal{F} = \{f_1, f_2\}$ and $\mathcal{N} = \{a, b, c\}$ with edges
-$(f_1, a)$ inhibited by $f_2$, $(f_2, b)$ inhibited by $f_1$, and $(f_1, c)$ inhibited by $a$.
+$(f_1, a)$ inhibited by $f_2$, $(f_2, b)$ inhibited by $f_1$, and $(f_1, c)$ inhibited by $a$
+(\cref{fig:nontrivial-fon-two}).
 Then
 \[
   x_a = f_1 \wedge \lnot f_2, \qquad x_b = f_2 \wedge \lnot f_1, \qquad
@@ -499,20 +533,76 @@ $f_1$, $f_2$ or $f_1 \oplus f_2$; two nodes separating the three non-zero rows m
 these, and any two of them include $f_1$ or $f_2$.
 \end{example}
 
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+  \node[fund] (f1) at (0,0) {$f_1$};
+  \node[fund] (f2) at (3,0) {$f_2$};
+  \node[var] (c) at (-3,-2.2) {$c$};
+  \node[var] (a) at (0,-2.2) {$a$};
+  \node[var] (b) at (3,-2.2) {$b$};
+  \draw[edge] (f1) -- coordinate[pos=0.5] (f1a) (a);
+  \draw[edge] (f2) -- coordinate[pos=0.5] (f2b) (b);
+  \draw[edge] (f1) -- coordinate[pos=0.5] (f1c) (c);
+  \draw[inhib] (f2) -- (f1a);
+  \draw[inhib] (f1) -- (f2b);
+  \draw[inhib] (a) -- (f1c);
+\end{tikzpicture}
+\caption{The BCG of \cref{ex:nontrivial-fon-two}. The set $\{a, b, c\}$ is a non-trivial FON set.}
+\label{fig:nontrivial-fon-two}
+\end{figure}
+
 % lean: CausalGraphs.ThreeFund.nontrivialFON   (CausalGraphs/Chapter1/Examples.lean)
 % lean: CausalGraphs.XorFamily.nontrivialFON   (CausalGraphs/Chapter1/Examples.lean)
 \begin{example}[Three or more fundamental nodes]
 \label{ex:nontrivial-fon-xor}
 Write $u \oplus v$ for exclusive or, realized by a node with edges $(u, n)$ inhibited by $v$ and
-$(v, n)$ inhibited by $u$. For $\mathcal{F} = \{f_1, f_2, f_3\}$, the nodes
+$(v, n)$ inhibited by $u$ (\cref{fig:nontrivial-fon-xor}(a)). For $\mathcal{F} = \{f_1, f_2, f_3\}$, the nodes
 \[
   p = f_1 \oplus f_2, \qquad q = f_2 \oplus f_3, \qquad r = p \oplus f_3 = f_1 \oplus f_2 \oplus f_3
 \]
-form a non-trivial FON set of size $|\mathcal{F}|$: the signature is recovered by
+(\cref{fig:nontrivial-fon-xor}(b)) form a non-trivial FON set of size $|\mathcal{F}|$: the signature is recovered by
 $f_1 = r \oplus q$, $f_3 = r \oplus p$, $f_2 = p \oplus f_1$, and none of $p, q, r$ always
 equals a single $f_i$. The same construction (an invertible system of exclusive-ors with no
 single-term row) gives a non-trivial FON set for every $|\mathcal{F}| \geq 3$.
 \end{example}
+
+\begin{figure}[!ht]
+\centering
+\begin{minipage}[b]{0.45\textwidth}\centering
+\begin{tikzpicture}
+  \node[var] (u) at (0,0) {$u$};
+  \node[var] (v) at (3,0) {$v$};
+  \node[var] (n) at (1.5,-2.2) {$n$};
+  \draw[edge] (u) -- coordinate[pos=0.5] (m1) (n);
+  \draw[edge] (v) -- coordinate[pos=0.5] (m2) (n);
+  \draw[inhib] (v) -- (m1);
+  \draw[inhib] (u) -- (m2);
+\end{tikzpicture}\\[1mm]
+{\small (a) $n = u \oplus v$}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.45\textwidth}\centering
+\begin{tikzpicture}
+  \node[fund] (f1) at (0,0) {$f_1$};
+  \node[fund] (f2) at (2,0) {$f_2$};
+  \node[fund] (f3) at (4,0) {$f_3$};
+  \node[var] (q) at (3,1.4) {$q$};
+  \node[var] (p) at (1,-1.4) {$p$};
+  \node[var] (r) at (2.5,-2.6) {$r$};
+  \draw[edge] (f1) -- (p);
+  \draw[edge] (f2) -- (p);
+  \draw[edge] (f2) -- (q);
+  \draw[edge] (f3) -- (q);
+  \draw[edge] (p) -- (r);
+  \draw[edge] (f3) -- (r);
+\end{tikzpicture}\\[1mm]
+{\small (b) The nodes $p, q, r$}
+\end{minipage}
+\caption{The BCG of \cref{ex:nontrivial-fon-xor}. (a) Exclusive or as two edges, each inhibited by the source of the other.
+(b) The nodes $p, q, r$. Each pair of edges into a node is wired as in (a); the inhibitors are
+omitted from the drawing.}
+\label{fig:nontrivial-fon-xor}
+\end{figure}
 
 \begin{remark}
 In summary, an inhibitor-free $G^{*}$ has no non-trivial FON set, and neither does any
@@ -659,12 +749,29 @@ vectors. In both, $\Pr(n = \mathrm{OFF}) = 1/2$.}
 \begin{remark}
 Transparency is sufficient for recovering $p$ but not necessary. Let
 $\mathcal{F} = \{f_1, f_2\}$ and $\mathcal{O} = \{n_1, n_2\}$ with $x_{n_1} = x_{f_1}$ and
-$x_{n_2} = x_{f_1} \vee x_{f_2}$ (edges $(f_1, n_1)$, $(f_1, n_2)$, $(f_2, n_2)$). The signatures
+$x_{n_2} = x_{f_1} \vee x_{f_2}$ (edges $(f_1, n_1)$, $(f_1, n_2)$, $(f_2, n_2)$; see
+\cref{fig:not-transparent-identifiable}). The signatures
 $(\mathrm{ON}, \mathrm{OFF})$ and $(\mathrm{ON}, \mathrm{ON})$ give the same observation, so $G$ is
 not transparent. Still, $\Pr(n_1 = \mathrm{ON}) = p_{f_1}$ and
 $\Pr(n_2 = \mathrm{OFF}) = (1 - p_{f_1})(1 - p_{f_2})$, so $p_{f_2}$ is determined by the
 distribution of observations whenever $p_{f_1} < 1$.
 \end{remark}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+  \node[fund] (f1) at (0,0) {$f_1$};
+  \node[fund] (f2) at (2.4,0) {$f_2$};
+  \node[var] (n1) at (0,-1.6) {$n_1$};
+  \node[var] (n2) at (2.4,-1.6) {$n_2$};
+  \draw[edge] (f1) -- (n1);
+  \draw[edge] (f1) -- (n2);
+  \draw[edge] (f2) -- (n2);
+\end{tikzpicture}
+\caption{A BCG that is not transparent and in which $p$ is determined by the distribution of
+observations when $p_{f_1} < 1$.}
+\label{fig:not-transparent-identifiable}
+\end{figure}
 
 \subsection{Examples}
 
@@ -749,7 +856,7 @@ vectors, and are observationally equivalent.
 \begin{example}[Degenerate Fundamental Nodes]
 \label{ex:obs-equiv-degenerate}
 Let $G'$ be obtained from $G$ by adding a fundamental node $g$ with $p_g = 0$ and an edge
-$(g, n)$ to some non-fundamental node $n$. In every consistent state $g$ is OFF, so the new
+$(g, n)$ to some non-fundamental node $n$ (\cref{fig:obs-equiv-degenerate}). In every consistent state $g$ is OFF, so the new
 edge is never active and every node has the same state as in $G$. Hence
 $G \simeq_{\mathrm{obs}} G'$, and $G'$ has one more fundamental node than $G$. The same holds
 for $p_g = 1$ if $n$ is already ON in every consistent state of $G$.
@@ -757,6 +864,34 @@ for $p_g = 1$ if $n$ is already ON in every consistent state of $G$.
 A fundamental node $f$ is \emph{degenerate} if $p_f \in \{0, 1\}$. This example shows that
 the number of degenerate fundamental nodes cannot be recovered from observations.
 \end{example}
+
+\begin{figure}[!ht]
+\centering
+\begin{minipage}[b]{0.4\textwidth}\centering
+\begin{tikzpicture}
+  \node[fund] (f) at (0,0) {$f$};
+  \node[var] (n) at (1.2,-1.5) {$n$};
+  \draw[edge] (f) -- (n);
+  \node[above=1mm of f] {\small $p_f$};
+\end{tikzpicture}\\[1mm]
+{\small (a) $G$}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.4\textwidth}\centering
+\begin{tikzpicture}
+  \node[fund] (f) at (0,0) {$f$};
+  \node[var] (n) at (1.2,-1.5) {$n$};
+  \draw[edge] (f) -- (n);
+  \node[above=1mm of f] {\small $p_f$};
+  \node[fund] (g) at (2.4,0) {$g$};
+  \draw[edge] (g) -- (n);
+  \node[above=1mm of g] {\small $p_g = 0$};
+\end{tikzpicture}\\[1mm]
+{\small (b) $G'$}
+\end{minipage}
+\caption{An instance of \cref{ex:obs-equiv-degenerate} with one fundamental node $f$ in $G$. The node
+$g$ is OFF in every observation.}
+\label{fig:obs-equiv-degenerate}
+\end{figure}
 
 \begin{example}[Exchanging Fundamental Nodes]
 \label{ex:obs-equiv-xor}
@@ -770,7 +905,7 @@ Let $G'$ have fundamental nodes $g_1, g_2$ with $p_{g_1} = p_{g_2} = 1/2$, wired
 \[
   a = g_1, \qquad c = g_2, \qquad b = a \oplus c .
 \]
-In both, the observation $(a, b, c)$ is uniformly distributed on the four vectors $(u, v, w)$
+The two BCGs are drawn in \cref{fig:obs-equiv-xor}. In both, the observation $(a, b, c)$ is uniformly distributed on the four vectors $(u, v, w)$
 with $w = u \oplus v$, so $G \simeq_{\mathrm{obs}} G'$. In $G$ the nodes $a, b$ are trivial
 nodes and $c$ is not; in $G'$ the nodes $a, c$ are trivial nodes and $b$ is not. Hence the
 observation distribution does not determine which observable nodes are trivial.
@@ -782,6 +917,45 @@ The equivalence uses $p = 1/2$. If $p_{f_2} \ne 1/2$ and $0 < p_{f_1} < 1$, then
 so $a$ and $c$ are not independent, while in $G'$ they are. Then $G'$ is not equivalent to
 $G$ for any choice of $p_{g_1}, p_{g_2}$.
 \end{example}
+
+\begin{figure}[!ht]
+\centering
+\begin{minipage}[b]{0.47\textwidth}\centering
+\begin{tikzpicture}
+  \node[fund] (f1) at (0,0) {$f_1$};
+  \node[fund] (f2) at (3,0) {$f_2$};
+  \node[var] (a) at (-1,-2.2) {$a$};
+  \node[var] (b) at (4,-2.2) {$b$};
+  \node[var] (c) at (1.5,-2.2) {$c$};
+  \draw[edge] (f1) -- (a);
+  \draw[edge] (f2) -- (b);
+  \draw[edge] (f1) -- coordinate[pos=0.5] (m1) (c);
+  \draw[edge] (f2) -- coordinate[pos=0.5] (m2) (c);
+  \draw[inhib] (f2) -- (m1);
+  \draw[inhib] (f1) -- (m2);
+\end{tikzpicture}\\[1mm]
+{\small (a) $G$}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.47\textwidth}\centering
+\begin{tikzpicture}
+  \node[fund] (g1) at (0,1.5) {$g_1$};
+  \node[fund] (g2) at (3,1.5) {$g_2$};
+  \node[var] (a) at (0,0) {$a$};
+  \node[var] (c) at (3,0) {$c$};
+  \node[var] (b) at (1.5,-2.2) {$b$};
+  \draw[edge] (g1) -- (a);
+  \draw[edge] (g2) -- (c);
+  \draw[edge] (a) -- coordinate[pos=0.5] (m1) (b);
+  \draw[edge] (c) -- coordinate[pos=0.5] (m2) (b);
+  \draw[inhib] (c) -- (m1);
+  \draw[inhib] (a) -- (m2);
+\end{tikzpicture}\\[1mm]
+{\small (b) $G'$}
+\end{minipage}
+\caption{The two BCGs of \cref{ex:obs-equiv-xor}. They are observationally equivalent when all
+probabilities are $1/2$.}
+\label{fig:obs-equiv-xor}
+\end{figure}
 
 The number of fundamental nodes can be recovered when the observation is transparent and no
 fundamental node is degenerate.
@@ -813,8 +987,267 @@ In \cref{ex:obs-equiv-degenerate} the larger BCG has a degenerate fundamental no
 \cref{ex:obs-equiv-probabilities} the observation is not transparent, so neither contradicts
 \cref{prop:count-fundamental}.
 
-\subsection{Structural Regions}
-...
+\subsection{Independence of Nodes and Sets of Nodes}
+To further be able to study BCGs and prepare to lose information abouts its structure (nodes and edges), we now 
+look at the independence of two set of nodes $A$ and $B$. In essence, if we care about the set of nodes $A$, we must also take into account nodes that affect it. In this sense, testing and knowing independence is useful.
+
+First we define them.
+
+For a set of nodes $A \subseteq \mathcal{V}$ and a signature $s$, write
+$x^{s}_A = (x^{s}_v)_{v \in A}$. For $f \in \mathcal{F}$, write $s^{f}$ for the signature obtained
+from $s$ by switching the state of $f$.
+
+% lean: TODO
+\begin{definition}[Dependency Set]
+\label{def:dependency-set}
+A set $A \subseteq \mathcal{V}$ \emph{depends on} $f \in \mathcal{F}$ if
+$x^{s}_A \neq x^{s^{f}}_A$ for some signature $s$. The \emph{dependency set} of $A$ is
+\[
+  D(A) = \{ f \in \mathcal{F} : A \text{ depends on } f \}.
+\]
+For a single node we write $D(v) = D(\{v\})$.
+\end{definition}
+
+From the definition, $D(A) = \bigcup_{v \in A} D(v)$, and $D(S) = S$ for $S \subseteq \mathcal{F}$.
+
+% lean: TODO
+\begin{definition}[Separated and Independent Sets]
+\label{def:independent-sets}
+Let $A, B \subseteq \mathcal{V}$, and let $S$ be a random signature as in the sampling model.
+\begin{enumerate}
+  \item $A$ and $B$ are \emph{separated} if $D(A) \cap D(B) = \emptyset$.
+  \item $A$ and $B$ are \emph{independent under $p$}, written $A \indep_p B$, if the random
+        vectors $x^{S}_A$ and $x^{S}_B$ are independent, i.e.\ for all $\alpha$, $\beta$,
+        \[
+          \Pr(x^{S}_A = \alpha,\ x^{S}_B = \beta)
+            = \Pr(x^{S}_A = \alpha)\, \Pr(x^{S}_B = \beta).
+        \]
+\end{enumerate}
+\end{definition}
+
+The dependency sets, and hence separation, are determined by $W(G)$. Independence under $p$ is
+determined by $W(G)$ and $p$.
+
+% lean: TODO
+\begin{lemma}
+\label{lem:dependency-set}
+Let $A \subseteq \mathcal{V}$.
+\begin{enumerate}
+  \item If two signatures $s, t$ agree on $D(A)$, then $x^{s}_A = x^{t}_A$.
+  \item $D(v) \subseteq F(v)$ for every node $v$, where $F(v)$ is the set of fundamental
+        ancestors of $v$ (\cref{def:inhibitor-free}). If $G$ is inhibitor-free, then
+        $D(v) = F(v)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Change $s$ into $t$ by switching, one at a time, the fundamental nodes on which they differ.
+None of these is in $D(A)$, so no step changes the states of $A$.
+
+(2) By induction along the dependency graph, $x^{s}_v$ is determined by the states in $s$ of the
+fundamental ancestors of $v$, so switching a fundamental node outside $F(v)$ does not change it.
+Now let $G$ be inhibitor-free and $f \in F(v)$. By \cref{lem:inhibitor-free-or}, $v$ is OFF when
+every fundamental node is OFF, and ON when only $f$ is ON. Hence $f \in D(v)$.
+\end{proof}
+
+With inhibitors, $D(v)$ can be smaller than $F(v)$. For example, if the only incoming edge of $n$
+is $(f, n)$ and it is inhibited by $f$, then $n$ is OFF in every consistent state, so
+$D(n) = \emptyset$ and $F(n) = \{f\}$.
+
+% lean: TODO
+\begin{theorem}[Separation and Independence]
+\label{thm:separation-independence}
+Let $A, B \subseteq \mathcal{V}$. The following are equivalent.
+\begin{enumerate}
+  \item $A$ and $B$ are separated.
+  \item $A \indep_p B$ for every $p \in [0,1]^{\mathcal{F}}$.
+  \item $A \indep_p B$ for every $p$ in some non-empty open subset of $(0,1)^{\mathcal{F}}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1 $\Rightarrow$ 2) By \cref{lem:dependency-set}, $x^{S}_A$ is a function of
+$(S_f)_{f \in D(A)}$ and $x^{S}_B$ is a function of $(S_f)_{f \in D(B)}$. These are disjoint
+families of independent variables, so $x^{S}_A$ and $x^{S}_B$ are independent.
+
+(2 $\Rightarrow$ 3) Take the subset to be $(0,1)^{\mathcal{F}}$.
+
+(3 $\Rightarrow$ 1) Suppose $f \in D(A) \cap D(B)$. Choose signatures $s, t$ with
+$x^{s}_A \neq x^{s^{f}}_A$ and $x^{t}_B \neq x^{t^{f}}_B$, and put $\alpha = x^{s}_A$,
+$\beta = x^{t}_B$. Consider, as functions of $p$,
+\[
+  a(p) = \Pr(x^{S}_A = \alpha), \qquad b(p) = \Pr(x^{S}_B = \beta), \qquad
+  c(p) = \Pr(x^{S}_A = \alpha,\ x^{S}_B = \beta).
+\]
+Each is a sum of weights $w_p(\cdot)$, so it is a polynomial in $(p_g)_{g \in \mathcal{F}}$ of
+degree at most $1$ in each variable. By (3), $c = ab$ on a non-empty open set, so $c = ab$ as
+polynomials.
+
+The polynomial $a$ has degree $1$ in $p_f$. To see this, evaluate it at the points
+$p \in \{0,1\}^{\mathcal{F}}$ corresponding to $s$ and $s^{f}$, where $S$ is equal to $s$ and to
+$s^{f}$ with probability $1$. The values are $1$ and $0$, and the two points differ only in
+$p_f$. In the same way, $b$ has degree $1$ in $p_f$. Hence $ab$ has degree $2$ in $p_f$, while
+$c$ has degree at most $1$, a contradiction.
+\end{proof}
+
+The table lists the combinations of separation and independence under a given $p$, for
+$A = \{a\}$ and $B = \{b\}$.
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+ & independent under $p$ & dependent under $p$ \\
+\midrule
+separated & \cref{ex:separated-independent} & impossible (\cref{thm:separation-independence}) \\
+not separated & \cref{ex:not-separated-independent} & \cref{ex:not-separated-dependent} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[!ht]
+\centering
+\begin{minipage}[b]{0.31\textwidth}\centering
+\begin{tikzpicture}
+  \node[fund] (f1) at (0,0) {$f_1$};
+  \node[fund] (f2) at (1.6,0) {$f_2$};
+  \node[fund] (f3) at (3.2,0) {$f_3$};
+  \node[var] (a) at (0.8,-2) {$a$};
+  \node[var] (b) at (3.2,-2) {$b$};
+  \draw[edge] (f1) -- (a);
+  \draw[edge] (f2) -- (a);
+  \draw[edge] (f3) -- (b);
+\end{tikzpicture}\\[1mm]
+{\small (a) Separated, independent}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.31\textwidth}\centering
+\begin{tikzpicture}
+  \node[fund] (f1) at (0,0) {$f_1$};
+  \node[fund] (f2) at (2.4,0) {$f_2$};
+  \node[var] (a) at (-1,-2) {$a$};
+  \node[var] (b) at (1.2,-2) {$b$};
+  \draw[edge] (f1) -- (a);
+  \draw[edge] (f1) -- coordinate[pos=0.5] (m1) (b);
+  \draw[edge] (f2) -- coordinate[pos=0.5] (m2) (b);
+  \draw[inhib] (f2) -- (m1);
+  \draw[inhib] (f1) -- (m2);
+  \node[above=1mm of f2] {\small $p_{f_2} = 1/2$};
+\end{tikzpicture}\\[1mm]
+{\small (b) Not separated, independent}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.31\textwidth}\centering
+\begin{tikzpicture}
+  \node[fund] (f1) at (0,0) {$f_1$};
+  \node[fund] (f2) at (1.6,0) {$f_2$};
+  \node[fund] (f3) at (3.2,0) {$f_3$};
+  \node[var] (a) at (0.8,-2) {$a$};
+  \node[var] (b) at (2.4,-2) {$b$};
+  \draw[edge] (f1) -- (a);
+  \draw[edge] (f2) -- (a);
+  \draw[edge] (f2) -- (b);
+  \draw[edge] (f3) -- (b);
+\end{tikzpicture}\\[1mm]
+{\small (c) Not separated, dependent}
+\end{minipage}
+\caption{The BCGs of \cref{ex:separated-independent,ex:not-separated-independent,ex:not-separated-dependent},
+with $A = \{a\}$ and $B = \{b\}$.}
+\label{fig:separation-independence}
+\end{figure}
+
+\begin{example}[Separated and Independent]
+\label{ex:separated-independent}
+In \cref{fig:separation-independence}(a), $x_a = f_1 \vee f_2$ and $x_b = f_3$. Then
+$D(a) = \{f_1, f_2\}$ and $D(b) = \{f_3\}$ are disjoint, so $\{a\}$ and $\{b\}$ are separated. By
+\cref{thm:separation-independence}, they are independent under every $p$.
+\end{example}
+
+\begin{example}[Not Separated and Independent]
+\label{ex:not-separated-independent}
+In \cref{fig:separation-independence}(b), $x_a = f_1$ and $x_b = f_1 \oplus f_2$. Then
+$D(a) \cap D(b) = \{f_1\}$, so $\{a\}$ and $\{b\}$ are not separated. Given $a$ ON, $b$ is ON iff
+$f_2$ is OFF; given $a$ OFF, $b$ is ON iff $f_2$ is ON. For $0 < p_{f_1} < 1$,
+\[
+  \Pr(b = \mathrm{ON} \mid a = \mathrm{ON}) = 1 - p_{f_2}, \qquad
+  \Pr(b = \mathrm{ON} \mid a = \mathrm{OFF}) = p_{f_2},
+\]
+so $\{a\} \indep_p \{b\}$ iff $p_{f_2} = 1/2$.
+\end{example}
+
+\begin{example}[Not Separated and Dependent]
+\label{ex:not-separated-dependent}
+In \cref{fig:separation-independence}(c), $x_a = f_1 \vee f_2$ and $x_b = f_2 \vee f_3$. Then
+$D(a) \cap D(b) = \{f_2\}$, so $\{a\}$ and $\{b\}$ are not separated. Writing
+$q_i = 1 - p_{f_i}$,
+\[
+  \Pr(a = b = \mathrm{OFF}) = q_1 q_2 q_3, \qquad
+  \Pr(a = \mathrm{OFF})\, \Pr(b = \mathrm{OFF}) = q_1 q_2^2 q_3 .
+\]
+If $0 < p_f < 1$ for every $f$, these differ, so $\{a\}$ and $\{b\}$ are dependent under $p$. If
+$p_{f_2} \in \{0, 1\}$, then $f_2$ has a constant state and $\{a\} \indep_p \{b\}$.
+\end{example}
+
+\begin{example}[Independence from Each Node of a Set]
+\label{ex:independent-pairwise}
+In \cref{fig:separation-independence}(b), let $p_{f_1} = p_{f_2} = 1/2$. Then
+$\{b\} \indep_p \{f_1\}$ and $\{b\} \indep_p \{f_2\}$. The set $\{b\}$ is not independent of
+$\{f_1, f_2\}$, since the states of $f_1$ and $f_2$ together determine the state of $b$, and $b$
+is ON with probability $1/2$.
+\end{example}
+
+We then take a look at the dependence or independence of any set of non-fundamental nodes $N \subseteq \mathcal{N}$ and the set of fundamental nodes $\mathcal{F}$.
+
+% lean: TODO
+\begin{theorem}[Independence from the Fundamental Nodes]
+\label{thm:independence-from-fundamental}
+Let $N \subseteq \mathcal{N}$ and suppose $0 < p_f < 1$ for every $f \in \mathcal{F}$. The
+following are equivalent.
+\begin{enumerate}
+  \item $N \indep_p \mathcal{F}$.
+  \item $N$ and $\mathcal{F}$ are separated, i.e.\ $D(N) = \emptyset$.
+  \item Every node of $N$ is OFF in every consistent state.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1 $\Rightarrow$ 3) Let $s$ be a signature and $\alpha = x^{s}_N$. Since $S = s$ implies
+$x^{S}_N = \alpha$, independence gives
+\[
+  \Pr(S = s) = \Pr(x^{S}_N = \alpha,\ S = s) = \Pr(x^{S}_N = \alpha)\, \Pr(S = s).
+\]
+As $\Pr(S = s) = w_p(s) > 0$, we get $\Pr(x^{S}_N = \alpha) = 1$. Every signature has positive
+probability, so $x^{t}_N = \alpha$ for every signature $t$. Taking $t$ to be the signature with
+every fundamental node OFF, \cref{lem:all-off} shows that every entry of $\alpha$ is OFF.
+
+(3 $\Rightarrow$ 2) If $x^{s}_N$ is the same for every $s$, then $N$ depends on no $f$.
+
+(2 $\Rightarrow$ 1) Since $D(\mathcal{F}) = \mathcal{F}$, separation from $\mathcal{F}$ means
+$D(N) = \emptyset$, and \cref{thm:separation-independence} applies.
+\end{proof}
+
+% lean: TODO
+\begin{corollary}
+\label{cor:inhibitor-free-dependent}
+Let $G$ be inhibitor-free with $0 < p_f < 1$ for every $f \in \mathcal{F}$. Then every non-empty
+$N \subseteq \mathcal{N}$ is dependent on $\mathcal{F}$, i.e.\ $N \indep_p \mathcal{F}$ does not
+hold.
+\end{corollary}
+
+\begin{proof}
+Let $n \in N$. Following incoming edges back from $n$ reaches a fundamental node, so
+$F(n) \neq \emptyset$. By \cref{lem:dependency-set}, $D(n) = F(n)$, so $D(N) \neq \emptyset$.
+\end{proof}
+
+% lean: TODO
+\begin{proposition}
+\label{prop:determines-dependency}
+If $N \subseteq \mathcal{N}$ determines the signature, then $D(N) = \mathcal{F}$.
+\end{proposition}
+
+\begin{proof}
+For every $f$ and $s$ we have $s \neq s^{f}$, so $x^{s}_N \neq x^{s^{f}}_N$ and $f \in D(N)$.
+\end{proof}
+
+The converse does not hold. For the BCG in the proof of \cref{prop:not-identifiable},
+$D(n) = \{f_1, f_2\} = \mathcal{F}$, and $\{n\}$ does not determine the signature.
 
 
 
@@ -938,6 +1371,32 @@ $x_u \wedge \lnot \bigvee_{c \in C} x_c$ with $u \in C$ is constantly $0$, and o
 $u \notin C$ equals $1$ at the input where only $u$ is ON. So a function of this form that is not
 constantly $0$ equals $1$ at the input $(1,0)$ or at $(0,1)$, while $x_a \wedge x_b$ is $0$ at
 both. Without $\top$, a BCG only computes functions that are $0$ when
-all fundamental nodes are OFF (\cref{lem:all-off}).
+all fundamental nodes are OFF (\cref{lem:all-off}). \Cref{fig:boolean-and} shows the construction
+of part (2) for $x_a \wedge x_b$.
 \end{remark}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+  \node[fund] (T) at (0,0) {$\top$};
+  \node[fund] (a) at (0,2.2) {$a$};
+  \node[fund] (b) at (0,-2.2) {$b$};
+  \node[var] (na) at (2.4,1.8) {$\bar a$};
+  \node[var] (nb) at (2.4,-1.8) {$\bar b$};
+  \node[var] (t) at (4.8,0) {$t$};
+  \node[var] (v) at (6.6,0) {$v$};
+  \draw[edge] (T) -- coordinate[pos=0.5] (Ta) (na);
+  \draw[edge] (T) -- coordinate[pos=0.5] (Tb) (nb);
+  \draw[edge] (T) -- coordinate[pos=0.45] (t1) coordinate[pos=0.55] (t2) (t);
+  \draw[edge] (t) -- (v);
+  \draw[inhib] (a) -- (Ta);
+  \draw[inhib] (b) -- (Tb);
+  \draw[inhib] (na) -- (t1);
+  \draw[inhib] (nb) -- (t2);
+\end{tikzpicture}
+\caption{The construction of part (2) of \cref{thm:equiv-boolean-networks} for
+$g_v = x_a \wedge x_b$, with inputs $a, b$ and one term $t$. The
+node $\bar v$ is omitted, since no edge uses it.}
+\label{fig:boolean-and}
+\end{figure}
 
