@@ -20,8 +20,9 @@
 \RequirePackage{booktabs}
 \RequirePackage[shortlabels]{enumitem}
 \RequirePackage{xcolor}
+\RequirePackage{array}
 \RequirePackage{tikz}
-\usetikzlibrary{arrows.meta, positioning, shapes.geometric, calc}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, calc, fit}
 
 % ---------- Links & references (hyperref, then cleveref, last) ----------
 \definecolor{linkblue}{RGB}{30, 70, 150}
@@ -85,4 +86,11 @@
   latent/.style={var, dashed},
   edge/.style={-{Stealth[length=2.5mm]}, thick},
   biedge/.style={{Stealth[length=2.5mm]}-{Stealth[length=2.5mm]}, dashed, bend left=30},
+  inhib/.style={-{Bar[width=3.5mm]}, thick, red!60!black},
+  fund/.style={var, fill=gray!15},
+  place/.style={circle, draw, thick, minimum size=7mm, inner sep=0pt},
+  transition/.style={rectangle, draw, thick, fill=black!80, minimum width=1.5mm, minimum height=6mm, inner sep=0pt},
+  pninhib/.style={-{Circle[open, length=2mm]}, thick, red!60!black},
+  readarc/.style={{Stealth[length=2mm]}-{Stealth[length=2mm]}, thick},
+  process/.style={rectangle, draw, thick, minimum size=4mm, inner sep=0pt},
 }
