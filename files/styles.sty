@@ -94,3 +94,10 @@
   readarc/.style={{Stealth[length=2mm]}-{Stealth[length=2mm]}, thick},
   process/.style={rectangle, draw, thick, minimum size=4mm, inner sep=0pt},
 }
+
+% ---------- Chapter abstract ----------
+% Narrower text block on the chapter's first page; the first section starts on the next page.
+\newenvironment{chapterabstract}
+  {\begin{list}{}{\leftmargin=2.5cm \rightmargin=2.5cm \listparindent=1.5em \parsep=0pt}
+   \item\relax\small}
+  {\end{list}\clearpage}
