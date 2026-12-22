@@ -7,9 +7,9 @@ Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor i
 
 \section{Intuition}
 \subsection{Graph Structure}
-Cause and effect relationships are of interest to many fields and there exist many ways to graphically model these. For this manuscript, we explore one particular way to graph them inspired by processes that happen in biology/chemistry and also motivated by simplicity. In many ways, the following concept is inspired by my study on petri nets(expressive) and boolean networks(simple). 
+Cause-and-effect relationships are of interest to many fields, and there exist many ways to graphically model these. In this manuscript, we explore one particular way to graph them, inspired by processes that happen in biology/chemistry and also motivated by simplicity. In many ways, the following concept is inspired by my study of Petri nets (expressive) and Boolean networks (simple). 
 
-\emph{$A$ causes $B$}. In this case when $A$ is ON then $B$ should be ON (in isolation). We then graph this concept as $A \to B$. However, it might be possible that another thing $C$ can stop this from happening. To model this, instead of having an intermediate intercepting node with additional rules, $C$ instead connects directly to the edge from $A$ to $B$.
+\emph{$A$ causes $B$}. In this case, when $A$ is ON, $B$ should be ON (in isolation). We then graph this concept as $A \to B$. However, it might be possible that another thing $C$ can stop this from happening. To model this, instead of having an intermediate intercepting node with additional rules, $C$ instead connects directly to the edge from $A$ to $B$.
 
 \begin{figure}[!ht]
 \centering
@@ -24,7 +24,7 @@ Cause and effect relationships are of interest to many fields and there exist ma
 \label{fig:intuition-bcg}
 \end{figure}
 
-Comparing to other similar graphical casual diagrams, we see that \cref{fig:intuition-bcg} is more concise (\cref{fig:intuition-others}) and interpretable. 
+Compared to other similar graphical causal diagrams, we see that \cref{fig:intuition-bcg} is more concise (\cref{fig:intuition-others}) and interpretable. 
 
 \begin{figure}[!ht]
 \centering
@@ -71,16 +71,16 @@ transition from $A$ to $B$; the double arrow is a read arc, so $A$ is not consum
 structural equation.}
 \label{fig:intuition-others}
 \end{figure}
-More of this in \cref{ch:scratch-comparisons}.
+There is more on this in \cref{ch:scratch-comparisons}.
 
 \subsection{Observability}
-Just like in reality, there might be/are nodes (events) that is unobservable. We can intuitively think of two kinds, one of which is fundamental nodes which represent the core truths that are in-accessible, and another one are non-fundamental but also unobservable (maybe by lack of technology or practicality). In the introduction that follows, we formalize these.
+Just like in reality, there might be/are nodes (events) that are unobservable. We can intuitively think of two kinds: fundamental nodes, which represent the core truths that are inaccessible, and nodes that are non-fundamental but also unobservable (maybe due to a lack of technology or practicality). In the introduction that follows, we formalize these.
 
 
 \clearpage
 \section{Introduction}
 
-\Cref{fig:bcg-example} shows an example figure to aid in the definition. Please note that the dashed circles are disjoint and does not represent inclusivity. It is draw this way to to emphasize that observability lies in between two unobservable ``spaces'' (the set of of fundamental nodes and the set of unobservable non-fundamental nodes). 
+\Cref{fig:bcg-example} shows an example figure to aid in the definition. Please note that the dashed circles are disjoint and do not represent inclusion. The figure is drawn this way to emphasize that observability lies in between two unobservable ``spaces'' (the set of fundamental nodes and the set of unobservable non-fundamental nodes). 
 
 
 
@@ -187,8 +187,7 @@ $\prec$-minimal element, and we may define functions and prove statements by rec
     && (n \in \mathcal{N}) \\
   &\phantom{\iff} \text{ and } x_c = \mathrm{OFF} \text{ for every inhibitor } c \text{ of } (a,n).
 \end{align*}
-This is a valid recursive definition, since $x_n$ only refers to $x_a$ and $x_c$ with
-$a, c \prec n$. By construction $x$ extends $s$, and the defining clause for $x_n$ is exactly
+The definition of $x_n$ refers to $x_a$ and $x_c$ with $a, c \prec n$, so the recursion is valid. By construction $x$ extends $s$, and the defining clause for $x_n$ is exactly
 the consistency condition, so $x$ is consistent.
 
 \emph{Step 3: uniqueness.} Let $x, y$ be consistent and extend $s$. We show $x_v = y_v$ for
@@ -804,11 +803,11 @@ so $\hat{p}_m(f_1)$ is the fraction of observations in which $a$ or $c$ is ON, a
 $\hat{p}_m(f_2)$ the fraction in which $b$ or $c$ is ON. Neither estimate uses a trivial node.
 \end{example}
 
-\section{Tools for Uncovering BCG}
-In this section we will now discuss tools so that we may slowly hide parts of a BCG and learn how much can we recover and how. 
+\section{Tools for Uncovering BCGs}
+In this section, we discuss tools so that we may slowly hide parts of a BCG and learn how much we can recover and how. 
 
 \subsection{Observationally Equivalent BCGs}
-We first begin by discussion equivalence by observation. 
+We begin by discussing equivalence by observation. 
 
 Throughout, observations are drawn as in the sampling model of the previous section: a signature
 $S$ with $\Pr(S = s) = w_p(s)$, observed through $\mathrm{obs}_G$.
@@ -988,8 +987,8 @@ In \cref{ex:obs-equiv-degenerate} the larger BCG has a degenerate fundamental no
 \cref{prop:count-fundamental}.
 
 \subsection{Independence of Nodes and Sets of Nodes}
-To further be able to study BCGs and prepare to lose information abouts its structure (nodes and edges), we now 
-look at the independence of two set of nodes $A$ and $B$. In essence, if we care about the set of nodes $A$, we must also take into account nodes that affect it. In this sense, testing and knowing independence is useful.
+To be able to study BCGs further and prepare to lose information about their structure (nodes and edges), we now
+look at the independence of two sets of nodes $A$ and $B$. In essence, if we care about the set of nodes $A$, we must also take into account the nodes that affect it. In this sense, testing and knowing independence is useful.
 
 First we define them.
 
@@ -1188,12 +1187,12 @@ $p_{f_2} \in \{0, 1\}$, then $f_2$ has a constant state and $\{a\} \indep_p \{b\
 \begin{example}[Independence from Each Node of a Set]
 \label{ex:independent-pairwise}
 In \cref{fig:separation-independence}(b), let $p_{f_1} = p_{f_2} = 1/2$. Then
-$\{b\} \indep_p \{f_1\}$ and $\{b\} \indep_p \{f_2\}$. The set $\{b\}$ is not independent of
-$\{f_1, f_2\}$, since the states of $f_1$ and $f_2$ together determine the state of $b$, and $b$
-is ON with probability $1/2$.
+$\{b\} \indep_p \{f_1\}$ and $\{b\} \indep_p \{f_2\}$. The states of $f_1$ and $f_2$ together
+determine the state of $b$, and $b$ is ON with probability $1/2$, so $\{b\}$ is not independent
+of $\{f_1, f_2\}$.
 \end{example}
 
-We then take a look at the dependence or independence of any set of non-fundamental nodes $N \subseteq \mathcal{N}$ and the set of fundamental nodes $\mathcal{F}$.
+We then take a look at the dependence or independence between any set of non-fundamental nodes $N \subseteq \mathcal{N}$ and the set of fundamental nodes $\mathcal{F}$.
 
 % lean: TODO
 \begin{theorem}[Independence from the Fundamental Nodes]
@@ -1252,13 +1251,13 @@ $D(n) = \{f_1, f_2\} = \mathcal{F}$, and $\{n\}$ does not determine the signatur
 
 
 \section{Discovering the Fundamental Nodes}
-While previously we looked at find the associated probabilities of each fundamental node when we knew the graph structure, here we take a look at what happens when we don't know the wiring of the fundamental nodes nor do we know how many fundamental nodes are there. 
+While previously we looked at finding the associated probability of each fundamental node when we knew the graph structure, here we take a look at what happens when we know neither the wiring of the fundamental nodes nor how many fundamental nodes there are. 
 
-Before that, we now introduce more notations. $G^+$ means that the BCG's observable nodes form a non-trivial FON.
+Before that, we introduce more notation. $G^+$ means that the BCG's observable nodes form a non-trivial FON.
 
-We now, look at the case of $G^*$ and then after, $G^+$.
+We now look at the case of $G^*$ and, after that, $G^+$.
 
-For a fully observable BCG $G^*$, we further categorize based on the number of trivial nodes it has. One when the number of trivial nodes is at least the number of fundamental nodes and each fundamental node has an observable trivial node. The other case is when we have less.
+For a fully observable BCG $G^*$, we further categorize based on the number of trivial nodes it has. One case is when the number of trivial nodes is at least the number of fundamental nodes and each fundamental node has an observable trivial node. The other case is when we have fewer.
 
 % do
 
@@ -1269,9 +1268,9 @@ For a fully observable BCG $G^*$, we further categorize based on the number of t
 
 
 
-\section{Remarks on Equivalences to other Graphic Structures}
+\section{Remarks on Equivalences to Other Graphical Structures}
 
-On the equivalence to boolean networks
+We look at the equivalence to Boolean networks.
 
 In this section we identify ON with $1$ and OFF with $0$, and for a causal edge $e$ we write
 $\mathcal{I}(e) = \{c : (c,e) \in \mathcal{I}\}$ for its set of inhibitors.
@@ -1395,8 +1394,8 @@ of part (2) for $x_a \wedge x_b$.
   \draw[inhib] (nb) -- (t2);
 \end{tikzpicture}
 \caption{The construction of part (2) of \cref{thm:equiv-boolean-networks} for
-$g_v = x_a \wedge x_b$, with inputs $a, b$ and one term $t$. The
-node $\bar v$ is omitted, since no edge uses it.}
+$g_v = x_a \wedge x_b$, with inputs $a, b$ and one term $t$. The node $\bar v$ is omitted
+because it has no outgoing edges and inhibits no edge.}
 \label{fig:boolean-and}
 \end{figure}
 
