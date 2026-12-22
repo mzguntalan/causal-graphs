@@ -9,8 +9,10 @@ Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor i
 \subsection{Graph Structure}
 Cause-and-effect relationships are of interest to many fields, and there exist many ways to graphically model these. In this manuscript, we explore one particular way to graph them, inspired by processes that happen in biology/chemistry and also motivated by simplicity. In many ways, the following concept is inspired by my study of Petri nets (expressive) and Boolean networks (simple). 
 
+% might change because of major definition change [wording]: inhibits -> blocks; an edge may have several sources
 \emph{$A$ causes $B$}. In this case, when $A$ is ON, $B$ should be ON (in isolation). We then graph this concept as $A \to B$. However, it might be possible that another thing $C$ can stop this from happening. To model this, instead of having an intermediate intercepting node with additional rules, $C$ instead connects directly to the edge from $A$ to $B$.
 
+% might change because of major definition change [wording]: caption: inhibits -> blocks
 \begin{figure}[!ht]
 \centering
 \begin{tikzpicture}
@@ -27,6 +29,7 @@ Cause-and-effect relationships are of interest to many fields, and there exist m
 Compared to other similar graphical causal diagrams, we see that \cref{fig:intuition-bcg} is more concise (\cref{fig:intuition-others}) and interpretable. We call the concept demonstrated in \cref{fig:intuition-bcg}
 a \emph{binary causal graph} (BCG).
 
+% might change because of major definition change [likely unchanged]: the other formalisms are not affected; caption refers to the BCG figure
 \begin{figure}[!ht]
 \centering
 \begin{minipage}[b]{0.31\textwidth}\centering
@@ -75,6 +78,7 @@ There is more on this in \cref{ch:scratch-comparisons}.
 \subsection{Comparison to Boolean Networks}
 We go back to the previous example of the Boolean network and the binary causal graph, now shown side by side in \cref{fig:bcg-bn-one-cause}.
 
+% might change because of major definition change [wording]: inhibits -> blocks for the BCG
 \begin{figure}[!ht]
 \centering
 \begin{minipage}[b]{0.45\textwidth}\centering
@@ -107,6 +111,7 @@ $C$'s inhibiting edge should take priority (aside from the rules). On the other 
 To further demonstrate the difference in simplicity, say we introduce a new node $D$ that also causes $B$. \Cref{fig:bcg-bn-two-causes}
 shows that while the binary causal graph handles this well by adding the edge $D \to B$, the Boolean network needs a further change. If $C$ still inhibits the node $B$, then $C$ also stops $D$ from causing $B$ (\cref{fig:bcg-bn-two-causes}(b)). For $C$ to stop only the effect of $A$, we add a node $X$ between $A$ and $B$, and let $C$ inhibit $X$ (\cref{fig:bcg-bn-two-causes}(c)). The node $X$ represents the event $A \to B$, which is already an edge in the binary causal graph.
 
+% might change because of major definition change [wording]: inhibits -> blocks for the BCG
 \begin{figure}[!ht]
 \centering
 \begin{minipage}[b]{0.31\textwidth}\centering
@@ -167,6 +172,7 @@ Just like in reality, there might be/are nodes (events) that are unobservable. W
 
 
 
+% might change because of major definition change [statement]: rename the inhibitor edge to a blocking edge, write edges with source sets; could show a joint edge
 \begin{figure}[!ht]
 \centering
 \begin{tikzpicture}[lab/.style={font=\footnotesize, text=black!70}]
@@ -204,6 +210,7 @@ is drawn as a bar ending on the edge $(f_2,b)$.}
 \label{fig:bcg-example}
 \end{figure}
 
+% might change because of major definition change [statement]: the definition itself: causal edges (S, b), blocking edges (K, e), new condition (3), dependency arcs from all of S and K
 % lean: CausalGraphs.BCG   (CausalGraphs/Chapter1/Basic.lean)
 \begin{definition}[Binary Causal Graph]
 \label{def:binary-causal-graph}
@@ -236,10 +243,12 @@ We say $G$ is \emph{fully observable} if $\mathcal{O} = \mathcal{N}$.
 % lean: CausalGraphs.BCG.FullyObservable   (CausalGraphs/Chapter1/Basic.lean)
 \end{definition}
 
+% might change because of major definition change [statement]: note on condition (2): state it for blocking edges (K, (S, b)) with b in K
 % lean: CausalGraphs.BCG.inhib_ne_target   (CausalGraphs/Chapter1/Basic.lean)
 By condition (2), a node also does not inhibit an edge into itself: an inhibitor $(b,(a,b))$ gives
 the arc $b \to b$, which is a cycle in the dependency graph.
 
+% might change because of major definition change [statement]: active: all sources ON and no blocking edge on it has all its sources ON
 % lean: CausalGraphs.BCG.Consistent   (CausalGraphs/Chapter1/Basic.lean)
 \begin{definition}[Propagation]
 \label{def:propagation}
@@ -249,6 +258,7 @@ and no inhibitor $c$ of $(a,b)$ is ON. The state $x$ is \emph{consistent} if eve
 $n \in \mathcal{N}$ is ON exactly when at least one of its incoming causal edges is active.
 \end{definition}
 
+% might change because of major definition change [proof]: statement holds; the recursion uses the new activity rule
 % lean: CausalGraphs.well_defined   (CausalGraphs/Chapter1/WellDefined.lean)
 \begin{theorem}[Well-definedness]
 \label{thm:well-defined}
@@ -288,6 +298,7 @@ From now on, for a signature $s$ we write $x^{s}$ for this unique consistent sta
 
 \subsection{Observation and Transparency}
 
+% might change because of major definition change [likely unchanged]
 % lean: CausalGraphs.BCG.obs   (CausalGraphs/Chapter1/Transparency.lean)
 \begin{definition}[Observation]
 \label{def:observation}
@@ -297,6 +308,7 @@ $\mathrm{obs}_O$ is injective. The \emph{observation} of $G$ is
 $\mathrm{obs}_G = \mathrm{obs}_{\mathcal{O}}$.
 \end{definition}
 
+% might change because of major definition change [likely unchanged]
 % lean: CausalGraphs.BCG.Transparent   (CausalGraphs/Chapter1/Transparency.lean)
 % lean: CausalGraphs.BCG.PossiblyTransparent   (CausalGraphs/Chapter1/Transparency.lean)
 \begin{definition}[Transparency]
@@ -311,6 +323,7 @@ Note that $\mathrm{obs}_G$ need not be a bijection: it maps the $2^{|\mathcal{F}
 into $2^{|\mathcal{O}|}$ possible observations. Transparency is about whether two different
 signatures give the same observation.
 
+% might change because of major definition change [likely unchanged]
 % lean: CausalGraphs.BCG.Determines.mono   (CausalGraphs/Chapter1/Transparency.lean)
 \begin{lemma}[Observing more does not hurt]
 \label{lem:observation-monotone}
@@ -323,6 +336,7 @@ $O \subseteq O'$ gives $\mathrm{obs}_{O}(s) = \mathrm{obs}_{O}(t)$, so $s = t$ s
 determines the signature.
 \end{proof}
 
+% might change because of major definition change [likely unchanged]
 % lean: CausalGraphs.possiblyTransparent_iff   (CausalGraphs/Chapter1/Transparency.lean)
 \begin{theorem}
 \label{thm:possibly-transparent}
@@ -343,10 +357,12 @@ $\mathcal{N}$ by \cref{lem:observation-monotone}.
 
 \subsection{Fundamental Observation Node Sets}
 
+% might change because of major definition change [likely unchanged]
 \begin{notation}
 We write $G^{*}$ for a fully observable BCG, i.e.\ one with $\mathcal{O} = \mathcal{N}$.
 \end{notation}
 
+% might change because of major definition change [likely unchanged]
 % lean: CausalGraphs.BCG.IsFON   (CausalGraphs/Chapter1/FON.lean)
 % lean: CausalGraphs.BCG.fonFamily   (CausalGraphs/Chapter1/FON.lean)
 \begin{definition}[FON Set, FON Family]
@@ -364,6 +380,7 @@ By \cref{lem:observation-monotone}, the FON family is closed under supersets, an
 \cref{thm:possibly-transparent} it is non-empty iff $G^{*}$ is transparent (iff
 $\mathcal{O} = \mathcal{N} \in \mathfrak{F}(G^{*})$).
 
+% might change because of major definition change [likely unchanged]
 % lean: CausalGraphs.BCG.IsTrivialFor   (CausalGraphs/Chapter1/FON.lean)
 % lean: CausalGraphs.BCG.IsTrivial   (CausalGraphs/Chapter1/FON.lean)
 \begin{definition}[Trivial Node]
@@ -377,6 +394,7 @@ Triviality pertains to the behaviour rather than to the wiring: the nodes $n_f$ 
 are trivial, but so is, e.g., every node of a chain $f \to n_1 \to n_2 \to \dots$ without
 inhibitors.
 
+% might change because of major definition change [likely unchanged]
 % lean: CausalGraphs.BCG.IsTrivialFor.unique   (CausalGraphs/Chapter1/FON.lean)
 \begin{proposition}
 \label{prop:trivial-node-unique-f}
@@ -388,6 +406,7 @@ Suppose $n$ is trivial for $f$ and for $g$, and take the signature $s$ with only
 $\mathrm{ON} = s_f = x^{s}_n = s_g$, so $g = f$.
 \end{proof}
 
+% might change because of major definition change [likely unchanged]
 % lean: CausalGraphs.BCG.IsTrivialFON   (CausalGraphs/Chapter1/FON.lean)
 % lean: CausalGraphs.BCG.IsNonTrivialFON   (CausalGraphs/Chapter1/FON.lean)
 \begin{definition}[Trivial and Non-trivial FON Sets]
@@ -401,6 +420,7 @@ By \cref{prop:trivial-node-unique-f}, the $n_f$ in a trivial FON set are distinc
 exactly $|\mathcal{F}|$ elements. Some FON sets are neither trivial nor non-trivial, for instance
 a trivial FON set with any extra node added.
 
+% might change because of major definition change [likely unchanged]
 % lean: CausalGraphs.BCG.IsTrivialFON.isFON   (CausalGraphs/Chapter1/FON.lean)
 \begin{proposition}
 \label{prop:trivial-fon-is-fon}
@@ -412,6 +432,7 @@ For a trivial FON set $\{n_f\}$, the observation of $s$ is $(x^{s}_{n_f})_f = (s
 different signatures give different observations.
 \end{proof}
 
+% might change because of major definition change [likely unchanged]
 % lean: CausalGraphs.trivialFON_exists_iff   (CausalGraphs/Chapter1/FON.lean)
 \begin{theorem}[Existence of the Trivial FON Set]
 \label{thm:trivial-fon-exists}
@@ -424,6 +445,7 @@ $G^{*}$ has a trivial FON set if and only if every fundamental node has a trivia
 trivial FON set.
 \end{proof}
 
+% might change because of major definition change [likely unchanged]
 % lean: CausalGraphs.trivialFON_unique_iff   (CausalGraphs/Chapter1/FON.lean)
 \begin{theorem}[Uniqueness of the Trivial FON Set]
 \label{thm:trivial-fon-unique}
@@ -442,12 +464,14 @@ FON set, which by uniqueness equals $\{n_g\}_g$; so $n = n_g$ for some $g$. Then
 for both $f$ and $g$, so $g = f$ by \cref{prop:trivial-node-unique-f}, and $n = n_f$.
 \end{proof}
 
+% might change because of major definition change [wording]: inhibitors -> blocking edges
 \begin{example}
 In general the trivial FON set is not unique. In the chain $f \to n_1 \to n_2$ without
 inhibitors (with $\mathcal{F} = \{f\}$), both $n_1$ and $n_2$ are trivial for $f$, so
 $\{n_1\}$ and $\{n_2\}$ are two different trivial FON sets (\cref{fig:trivial-fon}(a)).
 \end{example}
 
+% might change because of major definition change [wording]: edge (f, n_f) becomes ({f}, n_f); inhibitors -> blocking edges
 % lean: CausalGraphs.privateDetectors_isTrivialFON   (CausalGraphs/Chapter1/FON.lean)
 \begin{example}[Private detectors]
 \label{ex:private-detectors}
@@ -462,6 +486,7 @@ only one is $(f, n_f)$, which has no inhibitors, so it is active iff $s_f = \mat
 $x^{s}_{n_f} = s_f$, i.e.\ $n_f$ is trivial for $f$, and \cref{prop:trivial-fon-is-fon} applies.
 \end{example}
 
+% might change because of major definition change [likely unchanged]
 \begin{figure}[!ht]
 \centering
 \begin{minipage}[b]{0.45\textwidth}\centering
@@ -496,6 +521,7 @@ $\{n_{f_1}, n_{f_2}, n_{f_3}\}$ is a trivial FON set.}
 
 \subsection{Existence of Non-trivial FON Sets}
 
+% might change because of major definition change [likely unchanged]
 % lean: CausalGraphs.nontrivialFON_exists_iff   (CausalGraphs/Chapter1/NonTrivialFON.lean)
 \begin{proposition}[Test for non-trivial FON sets]
 \label{prop:nontrivial-fon-test}
@@ -514,6 +540,7 @@ the observation map of $\mathcal{N} \setminus T$ is injective.
 
 \subsubsection{Two tools}
 
+% might change because of major definition change [proof]: statement holds because source sets are non-empty; proof uses the new activity rule
 % lean: CausalGraphs.BCG.eval_allOff   (CausalGraphs/Chapter1/NonTrivialFON.lean)
 \begin{lemma}[All OFF]
 \label{lem:all-off}
@@ -526,6 +553,7 @@ that is ON needs an active incoming edge $(a, n)$, so $a$ is ON; but $a$ comes b
 dependency graph, so $a$ is OFF by the induction hypothesis. Hence $n$ is OFF.
 \end{proof}
 
+% might change because of major definition change [statement]: rename to blocking-free; decide whether joint causal edges are also excluded
 % lean: CausalGraphs.BCG.InhibitorFree   (CausalGraphs/Chapter1/NonTrivialFON.lean)
 \begin{definition}[Inhibitor-free]
 \label{def:inhibitor-free}
@@ -534,6 +562,7 @@ A BCG is \emph{inhibitor-free} if $\mathcal{I} = \emptyset$. For a node $v$, its
 to $v$ in the dependency graph (including $v$ itself if $v \in \mathcal{F}$).
 \end{definition}
 
+% might change because of major definition change [becomes false]: with joint edges a blocking-free node is an OR of ANDs; true if joint causal edges are excluded
 % lean: CausalGraphs.BCG.eval_inhibitorFree   (CausalGraphs/Chapter1/NonTrivialFON.lean)
 \begin{lemma}[Inhibitor-free nodes are ORs]
 \label{lem:inhibitor-free-or}
@@ -550,6 +579,7 @@ fundamental ancestors of $n$ are exactly those of its parents, which gives the c
 
 \subsubsection{When non-trivial FON sets cannot exist}
 
+% might change because of major definition change [becomes false]: with joint edges and |F| = 3, the pairwise ORs and pairwise ANDs form a non-trivial FON set without blocking; true if joint causal edges are excluded
 % lean: CausalGraphs.inhibitorFree_fon_has_trivial   (CausalGraphs/Chapter1/NonTrivialFON.lean)
 % lean: CausalGraphs.inhibitorFree_no_nontrivialFON   (CausalGraphs/Chapter1/NonTrivialFON.lean)
 \begin{theorem}[Inhibitor-free graphs]
@@ -571,6 +601,7 @@ $s$, $F(n) \subseteq \{f\}$, and as $F(n) \neq \emptyset$, $F(n) = \{f\}$. By
 for $f$.
 \end{proof}
 
+% might change because of major definition change [wording]: statement and proof hold; inhibitors -> blocking edges
 % lean: CausalGraphs.single_fundamental_no_nontrivialFON   (CausalGraphs/Chapter1/NonTrivialFON.lean)
 \begin{theorem}[A single fundamental node]
 \label{thm:single-fundamental}
@@ -585,6 +616,7 @@ when $f$ is ON. So $x^{s}_n = s_f$ for both signatures: $n$ is trivial for $f$.
 
 \subsubsection{When non-trivial FON sets do exist}
 
+% might change because of major definition change [statement]: still valid; c can be written with one joint edge {f_1, f_2} -> c; three nodes are still needed
 % lean: CausalGraphs.TwoFund.nontrivialFON   (CausalGraphs/Chapter1/Examples.lean)
 % lean: CausalGraphs.nontrivialFON_two_fund_needs_three   (CausalGraphs/Chapter1/Examples.lean)
 \begin{example}[Two fundamental nodes]
@@ -619,6 +651,7 @@ $f_1$, $f_2$ or $f_1 \oplus f_2$; two nodes separating the three non-zero rows m
 these, and any two of them include $f_1$ or $f_2$.
 \end{example}
 
+% might change because of major definition change [statement]: follows the example above
 \begin{figure}[!ht]
 \centering
 \begin{tikzpicture}
@@ -638,6 +671,7 @@ these, and any two of them include $f_1$ or $f_2$.
 \label{fig:nontrivial-fon-two}
 \end{figure}
 
+% might change because of major definition change [wording]: still valid with single-source edges; inhibited -> blocked
 % lean: CausalGraphs.ThreeFund.nontrivialFON   (CausalGraphs/Chapter1/Examples.lean)
 % lean: CausalGraphs.XorFamily.nontrivialFON   (CausalGraphs/Chapter1/Examples.lean)
 \begin{example}[Three or more fundamental nodes]
@@ -653,6 +687,7 @@ equals a single $f_i$. The same construction (an invertible system of exclusive-
 single-term row) gives a non-trivial FON set for every $|\mathcal{F}| \geq 3$.
 \end{example}
 
+% might change because of major definition change [wording]: caption: inhibited -> blocked
 \begin{figure}[!ht]
 \centering
 \begin{minipage}[b]{0.45\textwidth}\centering
@@ -690,6 +725,7 @@ omitted from the drawing.}
 \label{fig:nontrivial-fon-xor}
 \end{figure}
 
+% might change because of major definition change [becomes false]: the summary for inhibitor-free graphs fails with joint edges, see thm:inhibitor-free-no-nontrivial
 \begin{remark}
 In summary, an inhibitor-free $G^{*}$ has no non-trivial FON set, and neither does any
 $G^{*}$ with a single fundamental node. With inhibitors and $|\mathcal{F}| \geq 2$ they can
@@ -700,6 +736,7 @@ exist, and \cref{prop:nontrivial-fon-test} decides whether a given $G^{*}$ has o
 \subsection{Wiring}
 Let us formally define wiring as follows.
 
+% might change because of major definition change [statement]: replace I by B; an edge is in the wiring on S when its target and all its sources are in S
 % lean: CausalGraphs.BCG.wiring   (CausalGraphs/Chapter1/Estimation.lean)
 % lean: CausalGraphs.BCG.wiringOn   (CausalGraphs/Chapter1/Estimation.lean)
 \begin{definition}[Wiring]
@@ -735,6 +772,7 @@ $S^{(1)}, \dots, S^{(m)}$ with this distribution.
 
 Now that we can talk about wiring, let us consider the case where we know the wiring of the BCG and we would like to determine the probabilities of being ON for each fundamental node. Given $m$ observations, we can then estimate $p_f$ by $\hat{p}_m(f)$, defined as follows.
 
+% might change because of major definition change [likely unchanged]
 % lean: CausalGraphs.BCG.estimator   (CausalGraphs/Chapter1/Estimation.lean)
 \begin{definition}[Decoding Estimator]
 \label{def:decoding-estimator}
@@ -745,6 +783,7 @@ $d(\mathrm{obs}_G(s)) = s$. For $f \in \mathcal{F}$, the \emph{decoding estimato
 \]
 \end{definition}
 
+% might change because of major definition change [likely unchanged]
 % lean: CausalGraphs.decoded_bernoulli   (CausalGraphs/Chapter1/Estimation.lean)
 \begin{lemma}
 \label{lem:decoded-bernoulli}
@@ -764,6 +803,7 @@ are those of the mean of $m$ independent Bernoulli($p_f$) variables.
 We now show that in the limit as $m \to \infty$, these estimates $\hat{p}_m(f)$ equal the actual
 probabilities $p_f$.
 
+% might change because of major definition change [likely unchanged]
 % lean: CausalGraphs.decoding_consistent   (CausalGraphs/Chapter1/Estimation.lean)
 % lean: CausalGraphs.decoding_chebyshev   (CausalGraphs/Chapter1/Estimation.lean)
 \begin{theorem}[Consistency of the Decoding Estimator]
@@ -786,6 +826,7 @@ $p_f(1-p_f) \le 1/4$.
 Transparency enables the decoding estimator. Without it, different probability vectors can give the
 same distribution of observations, and then no estimator can recover $p$.
 
+% might change because of major definition change [wording]: statement holds; edges in the proof become ({f_i}, n)
 % lean: CausalGraphs.not_identifiable   (CausalGraphs/Chapter1/Estimation.lean)
 \begin{proposition}
 \label{prop:not-identifiable}
@@ -801,6 +842,7 @@ single observed node. The vectors $p = (1/2, 0)$ and $p' = (0, 1/2)$ both give
 $\Pr(n = \mathrm{OFF}) = 1/2$ (\cref{fig:not-identifiable}).
 \end{proof}
 
+% might change because of major definition change [likely unchanged]
 \begin{figure}[!ht]
 \centering
 \begin{minipage}[b]{0.4\textwidth}\centering
@@ -832,6 +874,7 @@ vectors. In both, $\Pr(n = \mathrm{OFF}) = 1/2$.}
 \label{fig:not-identifiable}
 \end{figure}
 
+% might change because of major definition change [wording]: edges become ({f_i}, n_j)
 \begin{remark}
 Transparency is sufficient for recovering $p$ but not necessary. Let
 $\mathcal{F} = \{f_1, f_2\}$ and $\mathcal{O} = \{n_1, n_2\}$ with $x_{n_1} = x_{f_1}$ and
@@ -843,6 +886,7 @@ $\Pr(n_2 = \mathrm{OFF}) = (1 - p_{f_1})(1 - p_{f_2})$, so $p_{f_2}$ is determin
 distribution of observations whenever $p_{f_1} < 1$.
 \end{remark}
 
+% might change because of major definition change [likely unchanged]
 \begin{figure}[!ht]
 \centering
 \begin{tikzpicture}
@@ -861,6 +905,7 @@ observations when $p_{f_1} < 1$.}
 
 \subsection{Examples}
 
+% might change because of major definition change [wording]: edges become ({n_i}, n_{i+1}); inhibitors -> blocking edges
 \begin{example}[Causal chain]
 Let $\mathcal{F} = \{f\}$, $\mathcal{N} = \{n_1, \dots, n_l\}$ with edges $(f, n_1)$ and
 $(n_{i}, n_{i+1})$ for $i < l$, no inhibitors, and $\mathcal{O} = \{n_l\}$. By induction along
@@ -869,12 +914,14 @@ transparent with $d(o)_f = o_{n_l}$. The decoding estimator is the fraction of o
 which $n_l$ is ON.
 \end{example}
 
+% might change because of major definition change [likely unchanged]
 \begin{example}[Trivial FON set]
 Let $G$ be as in \cref{ex:private-detectors}, with $\mathcal{O} = \{n_f : f \in \mathcal{F}\}$.
 Then $x^{s}_{n_f} = s_f$, so $d(o)_f = o_{n_f}$, and $\hat{p}_m(f)$ is the fraction of
 observations in which $n_f$ is ON.
 \end{example}
 
+% might change because of major definition change [likely unchanged]: uses only the table of ex:nontrivial-fon-two
 \begin{example}[Minimal non-trivial FON set]
 Let $G$ be as in \cref{ex:nontrivial-fon-two}, with $\mathcal{O} = \{a, b, c\}$. From the table
 in that example, the decoding map is
@@ -899,6 +946,7 @@ We begin by discussing equivalence by observation.
 Throughout, observations are drawn as in the sampling model of the previous section: a signature
 $S$ with $\Pr(S = s) = w_p(s)$, observed through $\mathrm{obs}_G$.
 
+% might change because of major definition change [likely unchanged]
 % lean: CausalGraphs.BCG.obsProb   (CausalGraphs/Chapter1/Estimation.lean)
 % lean: CausalGraphs.BCG.obsSupport   (CausalGraphs/Chapter1/Independence.lean)
 \begin{definition}[Observation Distribution]
@@ -911,6 +959,7 @@ $\mathrm{obs}_G(S)$: for $o \in \{\mathrm{ON}, \mathrm{OFF}\}^{\mathcal{O}}$,
 Its \emph{support} is $\operatorname{supp} P_G = \{ o : P_G(o) > 0 \}$.
 \end{definition}
 
+% might change because of major definition change [likely unchanged]: the paragraph after it says inhibitors
 % lean: CausalGraphs.BCG.ObsEquiv   (CausalGraphs/Chapter1/Independence.lean)
 \begin{definition}[Observationally Equivalent]
 \label{def:observationally-equivalent}
@@ -927,6 +976,7 @@ Observations do not distinguish observationally equivalent BCGs. Whatever
 can be recovered from observations alone is therefore a property shared by every BCG in an
 equivalence class. The examples below show several ways in which equivalent BCGs differ.
 
+% might change because of major definition change [likely unchanged]
 \begin{example}[Renaming]
 \label{ex:obs-equiv-renaming}
 If $G'$ is obtained from $G$ by renaming the fundamental nodes and the non-observable
@@ -934,12 +984,14 @@ non-fundamental nodes, then $G \simeq_{\mathrm{obs}} G'$. The names of the hidde
 unrecoverable.
 \end{example}
 
+% might change because of major definition change [likely unchanged]
 \begin{example}[Same Wiring, Different Probabilities]
 \label{ex:obs-equiv-probabilities}
 In \cref{prop:not-identifiable} the two BCGs have the same wiring and different probability
 vectors, and are observationally equivalent.
 \end{example}
 
+% might change because of major definition change [wording]: edge (g, n) becomes ({g}, n)
 \begin{example}[Degenerate Fundamental Nodes]
 \label{ex:obs-equiv-degenerate}
 Let $G'$ be obtained from $G$ by adding a fundamental node $g$ with $p_g = 0$ and an edge
@@ -952,6 +1004,7 @@ A fundamental node $f$ is \emph{degenerate} if $p_f \in \{0, 1\}$. This example 
 the number of degenerate fundamental nodes cannot be recovered from observations.
 \end{example}
 
+% might change because of major definition change [likely unchanged]
 \begin{figure}[!ht]
 \centering
 \begin{minipage}[b]{0.4\textwidth}\centering
@@ -980,6 +1033,7 @@ $g$ is OFF in every observation.}
 \label{fig:obs-equiv-degenerate}
 \end{figure}
 
+% might change because of major definition change [wording]: inhibitors -> blocking edges
 \begin{example}[Exchanging Fundamental Nodes]
 \label{ex:obs-equiv-xor}
 Let $\mathcal{O} = \{a, b, c\}$ and write $\oplus$ for exclusive or, realized with inhibitors
@@ -1005,6 +1059,7 @@ so $a$ and $c$ are not independent, while in $G'$ they are. Then $G'$ is not equ
 $G$ for any choice of $p_{g_1}, p_{g_2}$.
 \end{example}
 
+% might change because of major definition change [likely unchanged]: drawing only: blocking edges
 \begin{figure}[!ht]
 \centering
 \begin{minipage}[b]{0.47\textwidth}\centering
@@ -1047,6 +1102,7 @@ probabilities are $1/2$.}
 The number of fundamental nodes can be recovered when the observation is transparent and no
 fundamental node is degenerate.
 
+% might change because of major definition change [likely unchanged]
 % lean: CausalGraphs.card_obsSupport   (CausalGraphs/Chapter1/Independence.lean)
 % lean: CausalGraphs.card_fundamental_eq_of_obsEquiv   (CausalGraphs/Chapter1/Independence.lean)
 % lean: CausalGraphs.card_obsSupport_le   (CausalGraphs/Chapter1/Independence.lean)
@@ -1086,6 +1142,7 @@ For a set of nodes $A \subseteq \mathcal{V}$ and a signature $s$, write
 $x^{s}_A = (x^{s}_v)_{v \in A}$. For $f \in \mathcal{F}$, write $s^{f}$ for the signature obtained
 from $s$ by switching the state of $f$.
 
+% might change because of major definition change [likely unchanged]
 % lean: CausalGraphs.BCG.depSet   (CausalGraphs/Chapter1/Independence.lean)
 \begin{definition}[Dependency Set]
 \label{def:dependency-set}
@@ -1099,6 +1156,7 @@ For a single node we write $D(v) = D(\{v\})$.
 
 From the definition, $D(A) = \bigcup_{v \in A} D(v)$, and $D(S) = S$ for $S \subseteq \mathcal{F}$.
 
+% might change because of major definition change [likely unchanged]
 % lean: CausalGraphs.BCG.Separated   (CausalGraphs/Chapter1/Independence.lean)
 % lean: CausalGraphs.BCG.IndepUnder   (CausalGraphs/Chapter1/Independence.lean)
 \begin{definition}[Separated and Independent Sets]
@@ -1118,6 +1176,7 @@ Let $A, B \subseteq \mathcal{V}$, and let $S$ be a random signature as in the sa
 The dependency sets, and hence separation, are determined by $W(G)$. Independence under $p$ is
 determined by $W(G)$ and $p$.
 
+% might change because of major definition change [becomes false]: part (2), D(v) = F(v) without inhibitors, fails: f_1 -> n and {f_1, f_2} -> n give D(n) = {f_1}; true if joint causal edges are excluded. Part (1) and D(v) in F(v) hold
 % lean: CausalGraphs.BCG.stateOn_congr   (CausalGraphs/Chapter1/Independence.lean)
 % lean: CausalGraphs.BCG.depSet_subset_fundAnc   (CausalGraphs/Chapter1/Independence.lean)
 % lean: CausalGraphs.BCG.depSet_eq_fundAnc   (CausalGraphs/Chapter1/Independence.lean)
@@ -1142,11 +1201,13 @@ Now let $G$ be inhibitor-free and $f \in F(v)$. By \cref{lem:inhibitor-free-or},
 every fundamental node is OFF, and ON when only $f$ is ON. Hence $f \in D(v)$.
 \end{proof}
 
+% might change because of major definition change [wording]: the example after the lemma: inhibited -> blocked
 With inhibitors, $D(v)$ can be smaller than $F(v)$. For example, let $h$ and $n$ have the
 single incoming edges $(f, h)$ and $(f, n)$, where $(f, n)$ is inhibited by $h$ and $(f, h)$ has no
 inhibitors. Then $h$ has the state of $f$, so $(f, n)$ is not active in any consistent state. Hence
 $n$ is OFF in every consistent state, $D(n) = \emptyset$ and $F(n) = \{f\}$.
 
+% might change because of major definition change [likely unchanged]
 % lean: CausalGraphs.separation_independence   (CausalGraphs/Chapter1/Independence.lean)
 \begin{theorem}[Separation and Independence]
 \label{thm:separation-independence}
@@ -1197,6 +1258,7 @@ not separated & \cref{ex:not-separated-independent} & \cref{ex:not-separated-dep
 \end{tabular}
 \end{center}
 
+% might change because of major definition change [likely unchanged]: drawing only: blocking edges
 \begin{figure}[!ht]
 \centering
 \begin{minipage}[b]{0.31\textwidth}\centering
@@ -1246,6 +1308,7 @@ with $A = \{a\}$ and $B = \{b\}$.}
 \label{fig:separation-independence}
 \end{figure}
 
+% might change because of major definition change [likely unchanged]
 \begin{example}[Separated and Independent]
 \label{ex:separated-independent}
 In \cref{fig:separation-independence}(a), $x_a = f_1 \vee f_2$ and $x_b = f_3$. Then
@@ -1253,6 +1316,7 @@ $D(a) = \{f_1, f_2\}$ and $D(b) = \{f_3\}$ are disjoint, so $\{a\}$ and $\{b\}$ 
 \cref{thm:separation-independence}, they are independent under every $p$.
 \end{example}
 
+% might change because of major definition change [likely unchanged]
 \begin{example}[Not Separated and Independent]
 \label{ex:not-separated-independent}
 In \cref{fig:separation-independence}(b), $x_a = f_1$ and $x_b = f_1 \oplus f_2$. Then
@@ -1265,6 +1329,7 @@ $f_2$ is OFF; given $a$ OFF, $b$ is ON iff $f_2$ is ON. For $0 < p_{f_1} < 1$,
 so $\{a\} \indep_p \{b\}$ iff $p_{f_2} = 1/2$.
 \end{example}
 
+% might change because of major definition change [likely unchanged]
 \begin{example}[Not Separated and Dependent]
 \label{ex:not-separated-dependent}
 In \cref{fig:separation-independence}(c), $x_a = f_1 \vee f_2$ and $x_b = f_2 \vee f_3$. Then
@@ -1278,6 +1343,7 @@ If $0 < p_f < 1$ for every $f$, these differ, so $\{a\}$ and $\{b\}$ are depende
 $p_{f_2} \in \{0, 1\}$, then $f_2$ has a constant state and $\{a\} \indep_p \{b\}$.
 \end{example}
 
+% might change because of major definition change [likely unchanged]
 \begin{example}[Independence from Each Node of a Set]
 \label{ex:independent-pairwise}
 In \cref{fig:separation-independence}(b), let $p_{f_1} = p_{f_2} = 1/2$. Then
@@ -1288,6 +1354,7 @@ of $\{f_1, f_2\}$.
 
 We then take a look at the dependence or independence between any set of non-fundamental nodes $N \subseteq \mathcal{N}$ and the set of fundamental nodes $\mathcal{F}$.
 
+% might change because of major definition change [likely unchanged]
 % lean: CausalGraphs.independence_from_fundamental   (CausalGraphs/Chapter1/Independence.lean)
 \begin{theorem}[Independence from the Fundamental Nodes]
 \label{thm:independence-from-fundamental}
@@ -1316,6 +1383,7 @@ every fundamental node OFF, \cref{lem:all-off} shows that every entry of $\alpha
 $D(N) = \emptyset$, and \cref{thm:separation-independence} applies.
 \end{proof}
 
+% might change because of major definition change [proof]: statement holds; new proof: without blocking, all fundamental nodes ON gives every node ON
 % lean: CausalGraphs.inhibitorFree_not_indep_fundamental   (CausalGraphs/Chapter1/Independence.lean)
 \begin{corollary}
 \label{cor:inhibitor-free-dependent}
@@ -1329,6 +1397,7 @@ Let $n \in N$. Following incoming edges back from $n$ reaches a fundamental node
 $F(n) \neq \emptyset$. By \cref{lem:dependency-set}, $D(n) = F(n)$, so $D(N) \neq \emptyset$.
 \end{proof}
 
+% might change because of major definition change [likely unchanged]
 % lean: CausalGraphs.depSet_eq_univ_of_determines   (CausalGraphs/Chapter1/Independence.lean)
 \begin{proposition}
 \label{prop:determines-dependency}
@@ -1369,6 +1438,7 @@ We look at the equivalence to Boolean networks.
 In this section we identify ON with $1$ and OFF with $0$, and for a causal edge $e$ we write
 $\mathcal{I}(e) = \{c : (c,e) \in \mathcal{I}\}$ for its set of inhibitors.
 
+% might change because of major definition change [likely unchanged]
 % lean: CausalGraphs.BoolNet   (CausalGraphs/Chapter1/BooleanNetwork.lean)
 % lean: CausalGraphs.BoolNet.FixedPoint   (CausalGraphs/Chapter1/BooleanNetwork.lean)
 % lean: CausalGraphs.BoolNet.step   (CausalGraphs/Chapter1/BooleanNetwork.lean)
@@ -1384,6 +1454,7 @@ $x : V \to \{0,1\}$ with $x|_U = s$ and $x_v = g_v(x)$ for all $v \in V \setminu
 $x(t+1)_v = g_v(x(t))$ for $v \in V \setminus U$.
 \end{definition}
 
+% might change because of major definition change [statement]: g_n becomes the OR over edges (S, n) of the AND of S and not (AND of K) for each blocking edge
 % lean: CausalGraphs.BCG.toBoolNet   (CausalGraphs/Chapter1/BooleanNetwork.lean)
 \begin{definition}[Boolean Network of a BCG]
 \label{def:bn-of-bcg}
@@ -1396,6 +1467,7 @@ Here $\mathrm{pa}(n)$ is the set of $u$ with $u \prec n$, so the relation of $B_
 dependency graph of $G$, which is acyclic.
 \end{definition}
 
+% might change because of major definition change [statement]: part (2) can be stronger: no extra nodes when g_v is 0 at the all-OFF input, otherwise only the constant node is added
 % lean: CausalGraphs.equiv_boolean_networks_bcg   (CausalGraphs/Chapter1/BoolNetToBCG.lean)
 % lean: CausalGraphs.equiv_boolean_networks_bn   (CausalGraphs/Chapter1/BoolNetToBCG.lean)
 \begin{theorem}[Equivalence to Boolean Networks]
@@ -1459,6 +1531,7 @@ Fixed points of $B$ are unique, by the same induction on $\delta$ as in (1), so 
 point.
 \end{proof}
 
+% might change because of major definition change [becomes false]: x_a AND x_b becomes one joint edge, so this remark no longer applies
 \begin{remark}
 Part (2) uses the auxiliary nodes and $\top$ for the following reason. On the same set of nodes, the functions $g_n$ of
 \cref{def:bn-of-bcg} form a proper subclass of Boolean functions: each term has exactly one
@@ -1471,6 +1544,7 @@ all fundamental nodes are OFF (\cref{lem:all-off}). \Cref{fig:boolean-and} shows
 of part (2) for $x_a \wedge x_b$.
 \end{remark}
 
+% might change because of major definition change [becomes false]: the construction is no longer needed for x_a AND x_b
 \begin{figure}[!ht]
 \centering
 \begin{tikzpicture}

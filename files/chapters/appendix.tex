@@ -7,6 +7,7 @@ These are working notes that compare BCGs with related formalisms. One example i
 formalism. Please note that these are not proven.
 \end{intuition}
 
+% might change because of major definition change [likely unchanged]
 \section*{Running example: a receptor antagonist}
 
 A hormone $H$ and a second ligand $L$ can each activate a receptor $R$. A drug $D$ blocks the
@@ -15,6 +16,7 @@ binding of $H$ to $R$ and has no effect on the binding of $L$. As a Boolean func
   R = (H \wedge \lnot D) \vee L .
 \]
 
+% might change because of major definition change [statement]: BCG row: joint edges, blocking
 \section*{Comparison table}
 
 {\small
@@ -39,6 +41,7 @@ binding of $H$ to $R$ and has no effect on the binding of $L$. As a Boolean func
 
 \medskip
 \noindent
+% might change because of major definition change [statement]: compare interventions on joint and blocking edges
 Further differences:
 \begin{itemize}
   \item \textbf{Consumption.} In a Petri net, firing a transition removes tokens from its input
@@ -53,6 +56,7 @@ Further differences:
 
 \section*{The example in each formalism}
 
+% might change because of major definition change [wording]: inhibitor -> blocking edge
 \subsection*{Binary Causal Graph}
 
 \begin{center}
@@ -69,6 +73,7 @@ Further differences:
 Edges $(H,R)$ and $(L,R)$, and one inhibitor $(D,(H,R))$, drawn as a bar ending on the edge
 $(H,R)$. Fundamental nodes are shaded.
 
+% might change because of major definition change [likely unchanged]
 \subsection*{Structural causal model / causal DAG}
 
 \begin{center}
@@ -87,6 +92,7 @@ The graph has an arrow from each of $H$, $L$, $D$ to $R$. The equation specifies
 that $D$ acts on the contribution of $H$. The graph does not determine the equation: for example,
 $R := (H \vee L) \wedge \lnot D$ has the same graph.
 
+% might change because of major definition change [likely unchanged]
 \subsection*{Bayesian network}
 
 \begin{center}
@@ -110,6 +116,7 @@ The graph is the same as for the SCM, and $R$ is specified by an 8-row table. Wh
 the value of $D$ has no effect on $R$. This is a context-specific independence; it is read from the
 table rather than from the graph.
 
+% might change because of major definition change [statement]: corresponds to a BCG without blocking and without joint edges
 \subsection*{Noisy-OR network}
 
 \begin{center}
@@ -125,6 +132,7 @@ table rather than from the graph.
 The diagram shows the noiseless case, in which each node is the OR of its parents. The inhibition
 by $D$ is not represented. This case corresponds to an inhibitor-free BCG.
 
+% might change because of major definition change [likely unchanged]
 \subsection*{Boolean gene network (node-level inhibition)}
 
 \begin{center}
@@ -145,6 +153,7 @@ activation by $L$. One way to model
 the example is to add a node $B$ for the event ``$H$ is bound to $R$'', with $H \to B$,
 $D \dashv B$ and $B \to R$.
 
+% might change because of major definition change [statement]: a transition with several inputs corresponds to a joint causal edge
 \subsection*{Petri net with inhibitor arcs}
 
 \begin{center}
@@ -169,6 +178,7 @@ Transitions $t_1$, $t_2$ correspond to the BCG edges $(H,R)$, $(L,R)$, and the i
 the tokens in $H$ and $L$. The order of firing is nondeterministic, so a net has a set of possible
 runs, while a BCG has one consistent state for each signature.
 
+% might change because of major definition change [statement]: a causal edge with its blocking edges now corresponds to reactions with several reactants
 \subsection*{Reaction system}
 
 Reaction systems are usually written as sets rather than drawn. A reaction is a triple of
@@ -180,6 +190,7 @@ A reaction is enabled iff all its reactants are present and none of its inhibito
 edge together with its inhibitors corresponds to a reaction with one reactant. Reaction systems
 also allow several reactants, and their semantics is a sequence of states in discrete time.
 
+% might change because of major definition change [wording]: process corresponds to a causal edge
 \subsection*{SBGN (process description)}
 
 \begin{center}
@@ -201,6 +212,7 @@ SBGN is a notation for diagrams and does not specify a rule for computing states
 squares, and an inhibition arc ends on a process. The diagram has the same shape as the Petri
 net, and each process corresponds to a BCG edge.
 
+% might change because of major definition change [statement]: single-source edges and no multi-reactant reactions are no longer true
 \section*{Summary}
 
 \begin{itemize}
