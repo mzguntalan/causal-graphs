@@ -26,6 +26,8 @@ layout, refactoring, and LEAN verification.
 - Type annotations everywhere; strict TS. Enforce structure via types — discriminated unions
   (e.g. `Zoom`, `FileNode`, `CompileResult`) with exhaustive `switch`, not loose flags.
 - Clean code: small modules, pure logic in `lib/`, UI in `components/`.
+- Avoid line comments and prefer clear functions and variable names, unless it helps with readability
+- Ask on adding dependencies
 
 ## Lean (`lean/`)
 
