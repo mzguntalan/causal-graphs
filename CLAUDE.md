@@ -1,9 +1,11 @@
 # CLAUDE.md
 
 ## Purpose
+
 A LaTeX book on causal graphs, written by the user to learn, study and think. Plus helper apps.
 
 ## Layout
+
 - `files/` — the book. Entry point `files/main.tex`; build output goes to `files/build/` (gitignored).
 - `apps/tex-viewer/` — React + Vite client, Express server (run with `tsx`), one process.
   - `npm run dev` → http://0.0.0.0:5173 (`PORT` env overrides). `npm run build && npm start` for prod.
@@ -16,15 +18,17 @@ A LaTeX book on causal graphs, written by the user to learn, study and think. Pl
   - Check with `npx tsc --noEmit`.
 
 ## Coding style (user preference)
+
 - Functional programming: pure functions, immutable data (`readonly`), no classes.
 - Type annotations everywhere; strict TS. Enforce structure via types — discriminated unions
   (e.g. `Zoom`, `FileNode`, `CompileResult`) with exhaustive `switch`, not loose flags.
 - Clean code: small modules, pure logic in `lib/`, UI in `components/`.
 
 ## Lean (`lean/`)
+
 - Lake project `CausalGraphs` with Mathlib. Toolchain via elan (`~/.elan/bin`). Build: `cd lean && lake build`.
 - **The TeX is the source of truth** for definitions and statements; Lean must say the same thing.
-  The user directs what to prove; Claude writes the Lean.
+  The user directs what and how to prove; Claude writes the Lean.
 - One module per chapter topic: `lean/CausalGraphs/Chapter1/*.lean`; each file's docstring names its TeX label.
 - Every definition/theorem in the TeX gets a comment on the line above:
   `% lean: <Fully.Qualified.Name>   (<path>)` or `% lean: TODO`.
