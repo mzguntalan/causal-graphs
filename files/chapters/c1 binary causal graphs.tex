@@ -24,19 +24,18 @@ Cause-and-effect relationships are of interest to many fields, and there exist m
 \label{fig:intuition-bcg}
 \end{figure}
 
-Compared to other similar graphical causal diagrams, we see that \cref{fig:intuition-bcg} is more concise (\cref{fig:intuition-others}) and interpretable. 
+Compared to other similar graphical causal diagrams, we see that \cref{fig:intuition-bcg} is more concise (\cref{fig:intuition-others}) and interpretable. We call the concept demonstrated in \cref{fig:intuition-bcg}
+a \emph{binary causal graph} (BCG).
 
 \begin{figure}[!ht]
 \centering
 \begin{minipage}[b]{0.31\textwidth}\centering
 \begin{tikzpicture}
   \node[var] (A) at (0,0) {$A$};
-  \node[latent] (X) at (1.4,0) {$X$};
   \node[var] (B) at (2.8,0) {$B$};
   \node[var] (C) at (1.4,1.4) {$C$};
-  \draw[edge] (A) -- (X);
-  \draw[edge] (X) -- (B);
-  \draw[inhib] (C) -- (X);
+  \draw[edge] (A) -- (B);
+  \draw[inhib] (C) -- (B);
 \end{tikzpicture}\\[1mm]
 {\small (a) Boolean network}
 \end{minipage}\hfill
@@ -64,8 +63,8 @@ Compared to other similar graphical causal diagrams, we see that \cref{fig:intui
 {\small (c) Causal DAG with a structural equation}
 \end{minipage}
 \caption{The situation of \cref{fig:intuition-bcg} in three other formalisms.
-(a) A Boolean network with node-level inhibition needs an auxiliary node $X$ for the event
-``$A$ is acting on $B$''. (b) In a Petri net, $C$ is an inhibitor arc (open circle) on the
+(a) In a Boolean network with node-level inhibition, $C$ inhibits the node $B$, and $B$ is ON when
+$A$ is ON and $C$ is OFF. (b) In a Petri net, an inhibitor arc (open circle) goes from $C$ to the
 transition from $A$ to $B$; the double arrow is a read arc, so $A$ is not consumed.
 (c) In a causal DAG, $A$ and $C$ are both parents of $B$, and the role of $C$ is given by the
 structural equation.}
@@ -73,8 +72,92 @@ structural equation.}
 \end{figure}
 There is more on this in \cref{ch:scratch-comparisons}.
 
+\subsection{Comparison to Boolean Networks}
+We go back to the previous example of the Boolean network and the binary causal graph, now shown side by side in \cref{fig:bcg-bn-one-cause}.
+
+\begin{figure}[!ht]
+\centering
+\begin{minipage}[b]{0.45\textwidth}\centering
+\begin{tikzpicture}
+  \node[var] (A) at (0,0) {$A$};
+  \node[var] (B) at (2.8,0) {$B$};
+  \node[var] (C) at (1.4,1.4) {$C$};
+  \draw[edge] (A) -- coordinate[pos=0.5] (m) (B);
+  \draw[inhib] (C) -- (m);
+\end{tikzpicture}\\[1mm]
+{\small (a) Binary causal graph}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.45\textwidth}\centering
+\begin{tikzpicture}
+  \node[var] (A) at (0,0) {$A$};
+  \node[var] (B) at (2.8,0) {$B$};
+  \node[var] (C) at (1.4,1.4) {$C$};
+  \draw[edge] (A) -- (B);
+  \draw[inhib] (C) -- (B);
+\end{tikzpicture}\\[1mm]
+{\small (b) Boolean network}
+\end{minipage}
+\caption{$A$ causes $B$, and $C$ stops this from happening. In both, $B$ is ON when $A$ is ON and $C$ is OFF.}
+\label{fig:bcg-bn-one-cause}
+\end{figure}
+
+While the Boolean network in \cref{fig:bcg-bn-one-cause}(b) is as simple as the binary causal graph, the interpretation is more complicated because it is unclear why
+$C$'s inhibiting edge should take priority (aside from the rules). On the other hand, in the binary causal graph, it is clear that the reason is that $C$ blocks the event $A \to B$ from happening in the first place.
+
+To further demonstrate the difference in simplicity, say we introduce a new node $D$ that also causes $B$. \Cref{fig:bcg-bn-two-causes}
+shows that while the binary causal graph handles this well by adding the edge $D \to B$, the Boolean network needs a further change. If $C$ still inhibits the node $B$, then $C$ also stops $D$ from causing $B$ (\cref{fig:bcg-bn-two-causes}(b)). For $C$ to stop only the effect of $A$, we add a node $X$ between $A$ and $B$, and let $C$ inhibit $X$ (\cref{fig:bcg-bn-two-causes}(c)). The node $X$ represents the event $A \to B$, which is already an edge in the binary causal graph.
+
+\begin{figure}[!ht]
+\centering
+\begin{minipage}[b]{0.31\textwidth}\centering
+\begin{tikzpicture}
+  \node[var] (A) at (0,0) {$A$};
+  \node[var] (B) at (2.8,0) {$B$};
+  \node[var] (C) at (1.4,1.4) {$C$};
+  \node[var] (D) at (1.4,-1.4) {$D$};
+  \draw[edge] (A) -- coordinate[pos=0.5] (m) (B);
+  \draw[inhib] (C) -- (m);
+  \draw[edge] (D) -- (B);
+\end{tikzpicture}\\[1mm]
+{\small (a) Binary causal graph}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.31\textwidth}\centering
+\begin{tikzpicture}
+  \node[var] (A) at (0,0) {$A$};
+  \node[var] (B) at (2.8,0) {$B$};
+  \node[var] (C) at (1.4,1.4) {$C$};
+  \node[var] (D) at (1.4,-1.4) {$D$};
+  \draw[edge] (A) -- (B);
+  \draw[inhib] (C) -- (B);
+  \draw[edge] (D) -- (B);
+\end{tikzpicture}\\[1mm]
+{\small (b) Boolean network, $C$ inhibits $B$}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.31\textwidth}\centering
+\begin{tikzpicture}
+  \node[var] (A) at (0,0) {$A$};
+  \node[var] (B) at (2.8,0) {$B$};
+  \node[var] (C) at (1.4,1.4) {$C$};
+  \node[var] (D) at (1.4,-1.4) {$D$};
+  \node[latent] (X) at (1.4,0) {$X$};
+  \draw[edge] (A) -- (X);
+  \draw[edge] (X) -- (B);
+  \draw[inhib] (C) -- (X);
+  \draw[edge] (D) -- (B);
+\end{tikzpicture}\\[1mm]
+{\small (c) Boolean network with $X$}
+\end{minipage}
+\caption{The situation of \cref{fig:bcg-bn-one-cause} with a second cause $D$ of $B$. In (a) and (c), $B$ is ON when
+$D$ is ON, or when $A$ is ON and $C$ is OFF. In (b), $B$ is OFF whenever $C$ is ON.}
+\label{fig:bcg-bn-two-causes}
+\end{figure}
+
+\Cref{fig:bcg-bn-two-causes}(c) shows the Boolean network in which $C$ blocks the event $A \to B$. It is very similar to the binary causal graph in \cref{fig:bcg-bn-two-causes}(a), with the node $X$ in place of the edge $A \to B$. We prove in \cref{thm:equiv-boolean-networks} that every BCG is equivalent to a Boolean network. Nonetheless, BCGs differ from Boolean networks in general, because Boolean networks may contain cycles and BCGs do not.
+
 \subsection{Observability}
 Just like in reality, there might be/are nodes (events) that are unobservable. We can intuitively think of two kinds: fundamental nodes, which represent the core truths that are inaccessible, and nodes that are non-fundamental but also unobservable (maybe due to a lack of technology or practicality). In the introduction that follows, we formalize these.
+
+
 
 
 \clearpage
