@@ -93,7 +93,8 @@ theorem trivialFON_unique_iff (G : BCG F N) :
     have : ψ = φ := funext fun f => huniq f (ψ f) (hψ f)
     rw [this]
 
-/-- TeX `ex:private-detectors`: nodes whose only incoming edge is an uninhibited edge from `f`
+/-- TeX `ex:private-detectors`: nodes whose only incoming causal edge is an edge from `f` that is not
+blocked
 are trivial for `f`, and together they form a trivial FON set. -/
 theorem privateDetectors_isTrivialFON (G : BCG F N) {det : F → N}
     (h : PrivateDetectors G det) : G.IsTrivialFON (Set.range det) :=

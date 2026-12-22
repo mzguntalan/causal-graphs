@@ -10,11 +10,11 @@ namespace CausalGraphs
 
 variable {F N : Type*} [Fintype F] [Fintype N]
 
-/-- `det f` is a *private detector* of `f`: its only incoming edge is from `f`,
-and that edge is not inhibited. (Having no outgoing edges is not needed.) -/
+/-- `det f` is a *private detector* of `f`: its only incoming causal edge
+is `({f}, det f)`, and there is no blocking edge on it. -/
 structure PrivateDetectors (G : BCG F N) (det : F → N) : Prop where
-  only_parent : ∀ f a, G.edge a (det f) ↔ a = .inl f
-  not_inhibited : ∀ f c, ¬ G.inhib c (.inl f) (det f)
+  only_parent : ∀ f S, G.edge S (det f) ↔ S = {.inl f}
+  not_blocked : ∀ f K, ¬ G.block K {.inl f} (det f)
 
 /-- In any consistent state, a private detector copies its fundamental node. -/
 theorem detector_eq (G : BCG F N) {det : F → N} (h : PrivateDetectors G det)
@@ -23,18 +23,20 @@ theorem detector_eq (G : BCG F N) {det : F → N} (h : PrivateDetectors G det)
   have key : x (.inr (det f)) = true ↔ x (.inl f) = true := by
     rw [hx]
     constructor
-    · rintro ⟨a, he, ha, -⟩
-      rwa [(h.only_parent f a).1 he] at ha
+    · rintro ⟨S, he, ha, -⟩
+      rw [(h.only_parent f S).1 he] at ha
+      exact ha _ (Finset.mem_singleton_self _)
     · intro hf
-      exact ⟨.inl f, (h.only_parent f _).2 rfl, hf, fun c hc => (h.not_inhibited f c hc).elim⟩
+      exact ⟨{.inl f}, (h.only_parent f _).2 rfl, by simpa using hf,
+        fun K hK => (h.not_blocked f K hK).elim⟩
   cases h1 : x (.inr (det f)) <;> cases h2 : x (.inl f) <;> simp_all
 
 /-- Private detectors are distinct for distinct fundamental nodes. -/
 theorem detector_injective (G : BCG F N) {det : F → N} (h : PrivateDetectors G det) :
     Function.Injective det := by
   intro f g hfg
-  have h1 : G.edge (.inl f) (det g) := hfg ▸ (h.only_parent f _).2 rfl
-  simpa using (h.only_parent g (.inl f)).1 h1
+  have h1 : G.edge {.inl f} (det g) := hfg ▸ (h.only_parent f _).2 rfl
+  simpa using (h.only_parent g {.inl f}).1 h1
 
 /-- **Trivial Determination.** The observation map `s ↦ (state of det f)_f`, taking a signature
 to the observed states of the detectors in its (unique, `well_defined`) consistent state, is a

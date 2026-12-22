@@ -3,8 +3,9 @@ import CausalGraphs.Chapter1.FON
 /-!
 # Existence of non-trivial FON sets
 
-TeX (`files/chapters/c1 binary causal graphs.tex`): `lem:all-off`, `lem:inhibitor-free-or`,
-`prop:nontrivial-fon-test`, `thm:inhibitor-free-no-nontrivial`, `thm:single-fundamental`.
+TeX (`files/chapters/c1 binary causal graphs.tex`): `lem:all-off`, `lem:all-on`,
+`def:blocking-free`, `lem:blocking-free-or`, `prop:nontrivial-fon-test`,
+`thm:blocking-free-no-nontrivial`, `thm:single-fundamental`.
 -/
 
 namespace CausalGraphs
@@ -19,19 +20,36 @@ theorem BCG.eval_allOff (G : BCG F N) (v : Node F N) : G.eval (fun _ => false) v
     | inl f => exact G.eval_inl _ f
     | inr n =>
       by_contra h
-      obtain ⟨a, he, ha, -⟩ := (G.eval_inr _ n).1 (Bool.not_eq_false _ ▸ h)
-      exact absurd ha (by rw [IH a (Or.inl he)]; simp)
+      obtain ⟨S, he, hS, -⟩ := (G.eval_inr _ n).1 (Bool.not_eq_false _ ▸ h)
+      obtain ⟨a, ha⟩ := G.edge_nonempty S n he
+      exact absurd (hS a ha) (by rw [IH a (Or.inl ⟨S, he, ha⟩)]; simp)
 
-/-- No inhibitor edges. -/
-def BCG.InhibitorFree (G : BCG F N) : Prop := ∀ c a b, ¬ G.inhib c a b
+/-- TeX `def:blocking-free`: no blocking edges. -/
+def BCG.BlockingFree (G : BCG F N) : Prop := ∀ K S b, ¬ G.block K S b
+
+/-- TeX `def:blocking-free`: every causal edge has exactly one source. -/
+def BCG.JointFree (G : BCG F N) : Prop := ∀ S b, G.edge S b → ∃ a, S = {a}
+
+/-- TeX `lem:all-on`: without blocking edges, if every fundamental node is ON, every node is
+ON. -/
+theorem BCG.eval_allOn (G : BCG F N) (hB : G.BlockingFree) (v : Node F N) :
+    G.eval (fun _ => true) v = true := by
+  induction v using G.dep_wf.induction with
+  | _ v IH =>
+    cases v with
+    | inl f => exact G.eval_inl _ f
+    | inr n =>
+      obtain ⟨S, hS⟩ := G.has_parent n
+      exact (G.eval_inr _ n).2 ⟨S, hS, fun a ha => IH a (Or.inl ⟨S, hS, ha⟩),
+        fun K hK => (hB _ _ _ hK).elim⟩
 
 /-- `g` is a fundamental ancestor of `v` (or `v` itself). -/
 def BCG.FundAnc (G : BCG F N) (g : F) (v : Node F N) : Prop :=
-  Relation.ReflTransGen (dep G.edge G.inhib) (.inl g) v
+  Relation.ReflTransGen (dep G.edge G.block) (.inl g) v
 
-/-- TeX `lem:inhibitor-free-or`: without inhibitors, a node is ON iff one of its fundamental
-ancestors is ON. -/
-theorem BCG.eval_inhibitorFree (G : BCG F N) (hI : G.InhibitorFree) (s : Signature F)
+/-- TeX `lem:blocking-free-or`: without blocking edges and joint edges, a node is ON iff one of
+its fundamental ancestors is ON. -/
+theorem BCG.eval_or (G : BCG F N) (hB : G.BlockingFree) (hJ : G.JointFree) (s : Signature F)
     (v : Node F N) : G.eval s v = true ↔ ∃ g, G.FundAnc g v ∧ s g = true := by
   induction v using G.dep_wf.induction with
   | _ v IH =>
@@ -47,14 +65,20 @@ theorem BCG.eval_inhibitorFree (G : BCG F N) (hI : G.InhibitorFree) (s : Signatu
     | inr n =>
       rw [G.eval_inr]
       constructor
-      · rintro ⟨a, he, ha, -⟩
-        obtain ⟨g, hg, hs⟩ := (IH a (Or.inl he)).1 ha
-        exact ⟨g, hg.tail (Or.inl he), hs⟩
+      · rintro ⟨S, he, hS, -⟩
+        obtain ⟨a, ha⟩ := G.edge_nonempty S n he
+        have hd : dep G.edge G.block a (.inr n) := Or.inl ⟨S, he, ha⟩
+        obtain ⟨g, hg, hs⟩ := (IH a hd).1 (hS a ha)
+        exact ⟨g, hg.tail hd, hs⟩
       · rintro ⟨g, hg, hs⟩
-        rcases Relation.ReflTransGen.cases_tail hg with h | ⟨b, hgb, hb⟩
+        rcases Relation.ReflTransGen.cases_tail hg with h | ⟨a, hga, hd⟩
         · cases h
-        · have he : G.edge b n := hb.resolve_right fun ⟨a', hi⟩ => hI _ _ _ hi
-          exact ⟨b, he, (IH b (Or.inl he)).2 ⟨g, hgb, hs⟩, fun c hc => (hI _ _ _ hc).elim⟩
+        · obtain ⟨S, he, ha⟩ := hd.resolve_right fun ⟨_, _, hK, _⟩ => hB _ _ _ hK
+          obtain ⟨a', rfl⟩ := hJ S n he
+          refine ⟨{a'}, he, fun c hc => ?_, fun K hK => (hB _ _ _ hK).elim⟩
+          rw [Finset.mem_singleton] at hc ha
+          rw [hc, ← ha]
+          exact (IH a hd).2 ⟨g, hga, hs⟩
 
 /-- TeX `prop:nontrivial-fon-test`: a non-trivial FON set exists iff the set of all non-trivial
 nodes is a FON set. -/
@@ -73,13 +97,16 @@ theorem BCG.exists_fundAnc (G : BCG F N) (v : Node F N) : ∃ g, G.FundAnc g v :
     cases v with
     | inl g => exact ⟨g, .refl⟩
     | inr n =>
-      obtain ⟨a, ha⟩ := G.has_parent n
-      obtain ⟨g, hg⟩ := IH a (Or.inl ha)
-      exact ⟨g, hg.tail (Or.inl ha)⟩
+      obtain ⟨S, hS⟩ := G.has_parent n
+      obtain ⟨a, ha⟩ := G.edge_nonempty S n hS
+      have hd : dep G.edge G.block a (.inr n) := Or.inl ⟨S, hS, ha⟩
+      obtain ⟨g, hg⟩ := IH a hd
+      exact ⟨g, hg.tail hd⟩
 
-/-- TeX `thm:inhibitor-free-no-nontrivial`: without inhibitors, every FON set contains a trivial
-node for every fundamental node. -/
-theorem inhibitorFree_fon_has_trivial (G : BCG F N) (hI : G.InhibitorFree) {O : Set N}
+/-- TeX `thm:blocking-free-no-nontrivial`: without blocking edges and joint edges, every FON set
+contains a trivial node for every fundamental node. -/
+theorem blockingFree_fon_has_trivial (G : BCG F N) (hB : G.BlockingFree) (hJ : G.JointFree)
+    {O : Set N}
     (hO : G.IsFON O) (f : F) : ∃ n ∈ O, G.IsTrivialFor n f := by
   classical
   let s : Signature F := fun g => decide (g ≠ f)
@@ -91,30 +118,30 @@ theorem inhibitorFree_fon_has_trivial (G : BCG F N) (hI : G.InhibitorFree) {O : 
     exact hst (hO (funext hc))
   -- under `t` every node is ON
   obtain ⟨g₀, hg₀⟩ := G.exists_fundAnc (.inr n)
-  have ht : G.eval t (.inr n) = true := (G.eval_inhibitorFree hI t _).2 ⟨g₀, hg₀, rfl⟩
+  have ht : G.eval t (.inr n) = true := (G.eval_or hB hJ t _).2 ⟨g₀, hg₀, rfl⟩
   have hs : G.eval s (.inr n) = false := by
     cases h : G.eval s (.inr n) <;> simp_all
   -- so every fundamental ancestor of `n` is `f`
   have hanc : ∀ g, G.FundAnc g (.inr n) → g = f := by
     intro g hg
     by_contra hne
-    have := (G.eval_inhibitorFree hI s _).2 ⟨g, hg, by simp [s, hne]⟩
+    have := (G.eval_or hB hJ s _).2 ⟨g, hg, by simp [s, hne]⟩
     simp_all
   refine ⟨n, hn, fun u => ?_⟩
   have hf : G.FundAnc f (.inr n) := hanc g₀ hg₀ ▸ hg₀
   cases hu : u f with
-  | true => exact (G.eval_inhibitorFree hI u _).2 ⟨f, hf, hu⟩
+  | true => exact (G.eval_or hB hJ u _).2 ⟨f, hf, hu⟩
   | false =>
     by_contra h
-    obtain ⟨g, hg, hug⟩ := (G.eval_inhibitorFree hI u _).1 (Bool.not_eq_false _ ▸ h)
+    obtain ⟨g, hg, hug⟩ := (G.eval_or hB hJ u _).1 (Bool.not_eq_false _ ▸ h)
     rw [hanc g hg] at hug
     simp_all
 
-/-- TeX `thm:inhibitor-free-no-nontrivial`: hence no non-trivial FON set (if `𝓕 ≠ ∅`). -/
-theorem inhibitorFree_no_nontrivialFON (G : BCG F N) [Nonempty F] (hI : G.InhibitorFree)
-    (O : Set N) : ¬ G.IsNonTrivialFON O := by
+/-- TeX `thm:blocking-free-no-nontrivial`: hence no non-trivial FON set (if `𝓕 ≠ ∅`). -/
+theorem blockingFree_no_nontrivialFON (G : BCG F N) [Nonempty F] (hB : G.BlockingFree)
+    (hJ : G.JointFree) (O : Set N) : ¬ G.IsNonTrivialFON O := by
   rintro ⟨hO, hnt⟩
-  obtain ⟨n, hn, htriv⟩ := inhibitorFree_fon_has_trivial G hI hO (Classical.arbitrary F)
+  obtain ⟨n, hn, htriv⟩ := blockingFree_fon_has_trivial G hB hJ hO (Classical.arbitrary F)
   exact hnt n hn ⟨_, htriv⟩
 
 /-- TeX `thm:single-fundamental`: with exactly one fundamental node, every FON set contains a

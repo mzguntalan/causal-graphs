@@ -1,10 +1,11 @@
 import CausalGraphs.Chapter1.NonTrivialFON
+import CausalGraphs.Chapter1.Wires
 
 /-!
 # Examples of non-trivial FON sets
 
 TeX (`files/chapters/c1 binary causal graphs.tex`): `ex:nontrivial-fon-two`,
-`ex:nontrivial-fon-xor`.
+`ex:nontrivial-fon-xor`, `ex:nontrivial-fon-joint`.
 -/
 
 namespace CausalGraphs
@@ -13,18 +14,6 @@ namespace CausalGraphs
 -- instances exceed the default search size.
 set_option synthInstance.maxSize 4096
 
-/-- A BCG is acyclic if some rank strictly increases along every dependency arc. -/
-theorem acyclic_of_rank {F N : Type*} {edge : Node F N → N → Prop}
-    {inhib : Node F N → Node F N → N → Prop} (r : Node F N → ℕ)
-    (h : ∀ u v, dep edge inhib u v → r u < r v) (v : Node F N) :
-    ¬ Relation.TransGen (dep edge inhib) v v := by
-  have : ∀ a b, Relation.TransGen (dep edge inhib) a b → r a < r b := by
-    intro a b hab
-    induction hab with
-    | single hab => exact h _ _ hab
-    | tail _ hab ih => exact ih.trans (h _ _ hab)
-  exact fun hv => lt_irrefl _ (this v v hv)
-
 /-! ## Two fundamental nodes -/
 
 namespace TwoFund
@@ -32,31 +21,19 @@ namespace TwoFund
 /-- Nodes: `f₁ = inl 0`, `f₂ = inl 1`, `a = inr 0`, `b = inr 1`, `c = inr 2`. -/
 abbrev Nd := Node (Fin 2) (Fin 3)
 
-/-- Edges `(f₁, a)`, `(f₂, b)`, `(f₁, c)`. -/
-def edges : Finset (Nd × Fin 3) := {(.inl 0, 0), (.inl 1, 1), (.inl 0, 2)}
-
-/-- `f₂` inhibits `(f₁, a)`, `f₁` inhibits `(f₂, b)`, `a` inhibits `(f₁, c)`. -/
-def inhibs : Finset (Nd × Nd × Fin 3) :=
-  {(.inl 1, .inl 0, 0), (.inl 0, .inl 1, 1), (.inr 0, .inl 0, 2)}
+/-- `{f₁} → a` blocked by `{f₂}`, `{f₂} → b` blocked by `{f₁}`, `{f₁, f₂} → c`. -/
+def wires : Fin 3 → List (Wire (Fin 2) (Fin 3))
+  | 0 => [({.inl 0}, [{.inl 1}])]
+  | 1 => [({.inl 1}, [{.inl 0}])]
+  | 2 => [({.inl 0, .inl 1}, [])]
 
 def rank : Nd → ℕ
   | .inl _ => 0
-  | .inr 2 => 2
   | .inr _ => 1
 
 /-- TeX `ex:nontrivial-fon-two`: the BCG of the example. -/
-def G : BCG (Fin 2) (Fin 3) where
-  edge a b := (a, b) ∈ edges
-  inhib c a b := (c, a, b) ∈ inhibs
-  inhib_edge := by decide
-  inhib_ne_source := by decide
-  obsv := Set.univ
-  p _ := 1
-  has_parent := by decide
-  acyclic := acyclic_of_rank rank (by
-    rintro u (_ | b) h
-    · exact h.elim
-    · rcases h with h | ⟨a', h⟩ <;> decide +revert)
+def G : BCG (Fin 2) (Fin 3) :=
+  .ofWires wires rank Set.univ (fun _ => 1) (by decide) (by decide)
 
 /-- The states listed in the table of the example. -/
 def table (s : Signature (Fin 2)) : State (Fin 2) (Fin 3)
@@ -66,9 +43,8 @@ def table (s : Signature (Fin 2)) : State (Fin 2) (Fin 3)
   | .inr 2 => s 0 && s 1
 
 theorem table_consistent (s : Signature (Fin 2)) : G.Consistent (table s) := by
-  unfold BCG.Consistent BCG.active
+  refine BCG.ofWires_consistent (by decide) ?_
   revert s
-  simp only [G]
   decide
 
 theorem eval_eq (s : Signature (Fin 2)) : G.eval s = table s :=
@@ -167,14 +143,12 @@ namespace ThreeFund
 /-- Nodes: `f₁, f₂, f₃ = inl 0, 1, 2`; `p = inr 0`, `q = inr 1`, `r = inr 2`. -/
 abbrev Nd := Node (Fin 3) (Fin 3)
 
-/-- `p = f₁ ⊕ f₂`, `q = f₂ ⊕ f₃`, `r = p ⊕ f₃`: each `u ⊕ v` is the edges `(u, n)` and `(v, n)`,
-each inhibited by the other source. -/
-def edges : Finset (Nd × Fin 3) :=
-  {(.inl 0, 0), (.inl 1, 0), (.inl 1, 1), (.inl 2, 1), (.inr 0, 2), (.inl 2, 2)}
-
-def inhibs : Finset (Nd × Nd × Fin 3) :=
-  {(.inl 1, .inl 0, 0), (.inl 0, .inl 1, 0), (.inl 2, .inl 1, 1), (.inl 1, .inl 2, 1),
-   (.inl 2, .inr 0, 2), (.inr 0, .inl 2, 2)}
+/-- `p = f₁ ⊕ f₂`, `q = f₂ ⊕ f₃`, `r = p ⊕ f₃`: each `u ⊕ v` is the edges `{u} → n` and
+`{v} → n`, each blocked by the source of the other. -/
+def wires : Fin 3 → List (Wire (Fin 3) (Fin 3))
+  | 0 => [({.inl 0}, [{.inl 1}]), ({.inl 1}, [{.inl 0}])]
+  | 1 => [({.inl 1}, [{.inl 2}]), ({.inl 2}, [{.inl 1}])]
+  | 2 => [({.inr 0}, [{.inl 2}]), ({.inl 2}, [{.inr 0}])]
 
 def rank : Nd → ℕ
   | .inl _ => 0
@@ -182,18 +156,8 @@ def rank : Nd → ℕ
   | .inr _ => 1
 
 /-- TeX `ex:nontrivial-fon-xor`: the BCG of the example. -/
-def G : BCG (Fin 3) (Fin 3) where
-  edge a b := (a, b) ∈ edges
-  inhib c a b := (c, a, b) ∈ inhibs
-  inhib_edge := by decide
-  inhib_ne_source := by decide
-  obsv := Set.univ
-  p _ := 1
-  has_parent := by decide
-  acyclic := acyclic_of_rank rank (by
-    rintro u (_ | b) h
-    · exact h.elim
-    · rcases h with h | ⟨a', h⟩ <;> decide +revert)
+def G : BCG (Fin 3) (Fin 3) :=
+  .ofWires wires rank Set.univ (fun _ => 1) (by decide) (by decide)
 
 def table (s : Signature (Fin 3)) : State (Fin 3) (Fin 3)
   | .inl i => s i
@@ -202,9 +166,8 @@ def table (s : Signature (Fin 3)) : State (Fin 3) (Fin 3)
   | .inr 2 => xor (xor (s 0) (s 1)) (s 2)
 
 theorem table_consistent (s : Signature (Fin 3)) : G.Consistent (table s) := by
-  unfold BCG.Consistent BCG.active
+  refine BCG.ofWires_consistent (by decide) ?_
   revert s
-  simp only [G]
   decide
 
 theorem eval_eq (s : Signature (Fin 3)) : G.eval s = table s :=
@@ -245,11 +208,9 @@ def src₂ : Fin (m + 2) ⊕ Unit → Nd m
   | .inl i => .inl i.succ
   | .inr () => .inl 2
 
-def edge (a : Nd m) (b : Fin (m + 2) ⊕ Unit) : Prop := a = src₁ m b ∨ a = src₂ m b
-
-/-- Each source inhibits the edge from the other source. -/
-def inhib (c a : Nd m) (b : Fin (m + 2) ⊕ Unit) : Prop :=
-  (a = src₁ m b ∧ c = src₂ m b) ∨ (a = src₂ m b ∧ c = src₁ m b)
+/-- Each exclusive or is an edge from each source, blocked by the other source. -/
+def wires (b : Fin (m + 2) ⊕ Unit) : List (Wire (Fin (m + 3)) (Fin (m + 2) ⊕ Unit)) :=
+  [({src₁ m b}, [{src₂ m b}]), ({src₂ m b}, [{src₁ m b}])]
 
 def rank : Nd m → ℕ
   | .inl _ => 0
@@ -273,21 +234,21 @@ theorem src_ne (b) : src₁ m b ≠ src₂ m b := by
   | inr _ => simp [src₁, src₂]
 
 /-- TeX `ex:nontrivial-fon-xor`: the BCG of exclusive ors with `m + 3` fundamental nodes. -/
-def G : BCG (Fin (m + 3)) (Fin (m + 2) ⊕ Unit) where
-  edge := edge m
-  inhib := inhib m
-  inhib_edge c a b h := by rcases h with ⟨h, -⟩ | ⟨h, -⟩ <;> simp [edge, h]
-  inhib_ne_source c a b h := by
-    rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    exacts [(src_ne m b).symm, src_ne m b]
-  obsv := Set.univ
-  p _ := 1
-  has_parent b := ⟨src₁ m b, Or.inl rfl⟩
-  acyclic := acyclic_of_rank (rank m) (by
-    rintro u (_ | b) h
-    · exact h.elim
-    · rcases h with (rfl | rfl) | ⟨a', (⟨-, rfl⟩ | ⟨-, rfl⟩)⟩
-      exacts [rank_src₁ m b, rank_src₂ m b, rank_src₂ m b, rank_src₁ m b])
+def G : BCG (Fin (m + 3)) (Fin (m + 2) ⊕ Unit) :=
+  .ofWires (wires m) (rank m) Set.univ (fun _ => 1) (fun b => by simp [wires]) (by
+    intro b e he
+    have h₁ := rank_src₁ m b
+    have h₂ := rank_src₂ m b
+    have hne := src_ne m b
+    simp only [wires, List.mem_cons, List.not_mem_nil, or_false] at he
+    have valid : ∀ u v : Nd m, u ≠ v → rank m u < rank m (.inr b) → rank m v < rank m (.inr b) →
+        Wire.Valid (rank m) b ({u}, [{v}]) := fun u v huv hu hv =>
+      ⟨⟨Finset.singleton_nonempty _, fun a ha => Finset.mem_singleton.1 ha ▸ hu⟩, fun K hK => by
+        rw [List.mem_singleton.1 hK]
+        exact ⟨Finset.singleton_nonempty _, Finset.disjoint_singleton.2 huv.symm,
+          fun c hc => Finset.mem_singleton.1 hc ▸ hv⟩⟩
+    rcases he with rfl | rfl
+    exacts [valid _ _ hne h₁ h₂, valid _ _ hne.symm h₂ h₁])
 
 /-- The intended state: each non-fundamental node is the exclusive or of its sources. -/
 def table (s : Signature (Fin (m + 3))) : State (Fin (m + 3)) (Fin (m + 2) ⊕ Unit)
@@ -300,26 +261,15 @@ theorem table_src (s) (b) :
   cases b <;> rfl
 
 theorem table_consistent (s : Signature (Fin (m + 3))) : (G m).Consistent (table m s) := by
-  intro b
-  have hne := src_ne m b
-  rw [table_src]
-  unfold BCG.active
-  constructor
-  · intro h
-    cases h₁ : table m s (src₁ m b) <;> cases h₂ : table m s (src₂ m b) <;> rw [h₁, h₂] at h
-    · exact absurd h (by decide)
-    · refine ⟨src₂ m b, Or.inr rfl, h₂, fun c hc => ?_⟩
-      rcases hc with ⟨h, -⟩ | ⟨-, rfl⟩
-      · exact absurd h.symm hne
-      · exact h₁
-    · refine ⟨src₁ m b, Or.inl rfl, h₁, fun c hc => ?_⟩
-      rcases hc with ⟨-, rfl⟩ | ⟨h, -⟩
-      · exact h₂
-      · exact absurd h hne
-    · exact absurd h (by decide)
-  · rintro ⟨a, (rfl | rfl), ha, hc⟩
-    · rw [ha, hc (src₂ m b) (Or.inl ⟨rfl, rfl⟩)]; rfl
-    · rw [ha, hc (src₁ m b) (Or.inr ⟨rfl, rfl⟩)]; rfl
+  refine BCG.ofWires_consistent (fun b e he e' he' h => ?_) fun b => ?_
+  · have hne := src_ne m b
+    simp only [wires, List.mem_cons, List.not_mem_nil, or_false] at he he'
+    rcases he with rfl | rfl <;> rcases he' with rfl | rfl <;>
+      simp_all [Finset.singleton_inj, eq_comm]
+  · rw [table_src]
+    simp only [wires, List.mem_cons, List.not_mem_nil, or_false, exists_eq_or_imp,
+      exists_eq_left, Finset.mem_singleton, forall_eq]
+    cases table m s (src₁ m b) <;> cases table m s (src₂ m b) <;> decide
 
 theorem eval_eq (s : Signature (Fin (m + 3))) : (G m).eval s = table m s :=
   (G m).consistent_unique ((G m).eval_consistent s).1 (table_consistent m s)
@@ -360,5 +310,62 @@ theorem nontrivialFON :
         simp [table, hf₀, two_ne_zero] at this
 
 end XorFamily
+
+/-! ## A non-trivial FON set without blocking edges -/
+
+namespace JointThree
+
+set_option maxRecDepth 4000
+
+/-- The three pairs of fundamental nodes. -/
+def pair : Fin 3 → Fin 3 × Fin 3 := ![(0, 1), (0, 2), (1, 2)]
+
+/-- `inl i` is the OR of the `i`-th pair (two edges), `inr i` its AND (one joint edge). -/
+def wires : Fin 3 ⊕ Fin 3 → List (Wire (Fin 3) (Fin 3 ⊕ Fin 3))
+  | .inl i => [({.inl (pair i).1}, []), ({.inl (pair i).2}, [])]
+  | .inr i => [({.inl (pair i).1, .inl (pair i).2}, [])]
+
+def rank : Node (Fin 3) (Fin 3 ⊕ Fin 3) → ℕ
+  | .inl _ => 0
+  | .inr _ => 1
+
+/-- TeX `ex:nontrivial-fon-joint`: the BCG of the example. -/
+def G : BCG (Fin 3) (Fin 3 ⊕ Fin 3) :=
+  .ofWires wires rank Set.univ (fun _ => 1) (by decide) (by decide)
+
+theorem blockingFree : G.BlockingFree := by
+  rintro K S (i | i) ⟨e, he, -, hK⟩ <;>
+    simp only [wires, List.mem_cons, List.not_mem_nil, or_false] at he
+  · rcases he with rfl | rfl <;> simp at hK
+  · subst he; simp at hK
+
+def table (s : Signature (Fin 3)) : State (Fin 3) (Fin 3 ⊕ Fin 3)
+  | .inl i => s i
+  | .inr (.inl i) => s (pair i).1 || s (pair i).2
+  | .inr (.inr i) => s (pair i).1 && s (pair i).2
+
+theorem table_consistent (s : Signature (Fin 3)) : G.Consistent (table s) := by
+  refine BCG.ofWires_consistent (by decide) ?_
+  revert s
+  decide
+
+theorem eval_eq (s : Signature (Fin 3)) : G.eval s = table s :=
+  G.consistent_unique (G.eval_consistent s).1 (table_consistent s)
+    fun f => by rw [G.eval_inl]; rfl
+
+/-- TeX `ex:nontrivial-fon-joint`: the three ORs and three ANDs form a non-trivial FON set. -/
+theorem nontrivialFON : G.BlockingFree ∧ G.IsNonTrivialFON Set.univ := by
+  refine ⟨blockingFree, fun s t h => ?_, fun n _ htriv => ?_⟩
+  · have h' : ∀ n, table s (.inr n) = table t (.inr n) := fun n => by
+      have := congrFun h ⟨n, trivial⟩
+      simpa [BCG.obsOn, eval_eq] using this
+    clear h
+    revert h'; revert s t; decide
+  · obtain ⟨f, hf⟩ := htriv
+    simp only [BCG.IsTrivialFor, eval_eq] at hf
+    have key : ∀ (n : Fin 3 ⊕ Fin 3) (f), ¬ ∀ s, table s (.inr n) = s f := by decide
+    exact key n f hf
+
+end JointThree
 
 end CausalGraphs

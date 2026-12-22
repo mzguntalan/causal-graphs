@@ -116,146 +116,6 @@ To further aid in interpretability, we forbid a node from blocking its own outgo
 In reality, we do not get to observe all events, but only a subset of them, so we can label nodes (events) as either observable or not observable. We can further partition the non-observable nodes into two classes: 1) events that we cannot observe due to a technical, intentional or practical limit, and 2) events that we can never really observe and that, to us, just act like a (possibly biased) coin toss. We call the nodes in the second class \emph{fundamental nodes}, and all other nodes, including the observable ones, \emph{non-fundamental nodes}. 
 
 
-
-% Compared to other similar graphical causal diagrams, we see that \cref{fig:intuition-bcg} is more concise (\cref{fig:intuition-others}) and interpretable. We call the concept demonstrated in \cref{fig:intuition-bcg}
-% a \emph{binary causal graph} (BCG).
-
-% % might change because of major definition change [likely unchanged]: the other formalisms are not affected; caption refers to the BCG figure
-% \begin{figure}[!ht]
-% \centering
-% \begin{minipage}[b]{0.31\textwidth}\centering
-% \begin{tikzpicture}
-%   \node[var] (A) at (0,0) {$A$};
-%   \node[var] (B) at (2.8,0) {$B$};
-%   \node[var] (C) at (1.4,1.4) {$C$};
-%   \draw[edge] (A) -- (B);
-%   \draw[inhib] (C) -- (B);
-% \end{tikzpicture}\\[1mm]
-% {\small (a) Boolean network}
-% \end{minipage}\hfill
-% \begin{minipage}[b]{0.31\textwidth}\centering
-% \begin{tikzpicture}
-%   \node[place] (A) at (0,0) {$A$};
-%   \node[transition] (t) at (1.4,0) {};
-%   \node[place] (B) at (2.8,0) {$B$};
-%   \node[place] (C) at (1.4,1.4) {$C$};
-%   \draw[readarc] (A) -- (t);
-%   \draw[edge] (t) -- (B);
-%   \draw[pninhib] (C) -- (t);
-% \end{tikzpicture}\\[1mm]
-% {\small (b) Petri net with an inhibitor arc}
-% \end{minipage}\hfill
-% \begin{minipage}[b]{0.31\textwidth}\centering
-% \begin{tikzpicture}
-%   \node[var] (A) at (0,0) {$A$};
-%   \node[var] (B) at (2.8,0) {$B$};
-%   \node[var] (C) at (1.4,1.4) {$C$};
-%   \draw[edge] (A) -- (B);
-%   \draw[edge] (C) -- (B);
-%   \node[font=\small] at (1.4,-0.8) {$B := A \wedge \lnot C$};
-% \end{tikzpicture}\\[1mm]
-% {\small (c) Causal DAG with a structural equation}
-% \end{minipage}
-% \caption{The situation of \cref{fig:intuition-bcg} in three other formalisms.
-% (a) In a Boolean network with node-level inhibition, $C$ inhibits the node $B$, and $B$ is ON when
-% $A$ is ON and $C$ is OFF. (b) In a Petri net, an inhibitor arc (open circle) goes from $C$ to the
-% transition from $A$ to $B$; the double arrow is a read arc, so $A$ is not consumed.
-% (c) In a causal DAG, $A$ and $C$ are both parents of $B$, and the role of $C$ is given by the
-% structural equation.}
-% \label{fig:intuition-others}
-% \end{figure}
-% There is more on this in \cref{ch:scratch-comparisons}.
-
-% \subsection{Comparison to Boolean Networks}
-% We go back to the previous example of the Boolean network and the binary causal graph, now shown side by side in \cref{fig:bcg-bn-one-cause}.
-
-% % might change because of major definition change [wording]: inhibits -> blocks for the BCG
-% \begin{figure}[!ht]
-% \centering
-% \begin{minipage}[b]{0.45\textwidth}\centering
-% \begin{tikzpicture}
-%   \node[var] (A) at (0,0) {$A$};
-%   \node[var] (B) at (2.8,0) {$B$};
-%   \node[var] (C) at (1.4,1.4) {$C$};
-%   \draw[edge] (A) -- node[pos=0.5, blocked] (m) {} (B);
-%   \draw[blockstem] (C) -- (m.center);
-% \end{tikzpicture}\\[1mm]
-% {\small (a) Binary causal graph}
-% \end{minipage}\hfill
-% \begin{minipage}[b]{0.45\textwidth}\centering
-% \begin{tikzpicture}
-%   \node[var] (A) at (0,0) {$A$};
-%   \node[var] (B) at (2.8,0) {$B$};
-%   \node[var] (C) at (1.4,1.4) {$C$};
-%   \draw[edge] (A) -- (B);
-%   \draw[inhib] (C) -- (B);
-% \end{tikzpicture}\\[1mm]
-% {\small (b) Boolean network}
-% \end{minipage}
-% \caption{$A$ causes $B$, and $C$ stops this from happening. In both, $B$ is ON when $A$ is ON and $C$ is OFF.}
-% \label{fig:bcg-bn-one-cause}
-% \end{figure}
-
-% While the Boolean network in \cref{fig:bcg-bn-one-cause}(b) is as simple as the binary causal graph, the interpretation is more complicated because it is unclear why
-% $C$'s inhibiting edge should take priority (aside from the rules). On the other hand, in the binary causal graph, it is clear that the reason is that $C$ blocks the event $A \to B$ from happening in the first place.
-
-% To further demonstrate the difference in simplicity, say we introduce a new node $D$ that also causes $B$. \Cref{fig:bcg-bn-two-causes}
-% shows that while the binary causal graph handles this well by adding the edge $D \to B$, the Boolean network needs a further change. If $C$ still inhibits the node $B$, then $C$ also stops $D$ from causing $B$ (\cref{fig:bcg-bn-two-causes}(b)). For $C$ to stop only the effect of $A$, we add a node $X$ between $A$ and $B$, and let $C$ inhibit $X$ (\cref{fig:bcg-bn-two-causes}(c)). The node $X$ represents the event $A \to B$, which is already an edge in the binary causal graph.
-
-% % might change because of major definition change [wording]: inhibits -> blocks for the BCG
-% \begin{figure}[!ht]
-% \centering
-% \begin{minipage}[b]{0.31\textwidth}\centering
-% \begin{tikzpicture}
-%   \node[var] (A) at (0,0) {$A$};
-%   \node[var] (B) at (2.8,0) {$B$};
-%   \node[var] (C) at (1.4,1.4) {$C$};
-%   \node[var] (D) at (1.4,-1.4) {$D$};
-%   \draw[edge] (A) -- node[pos=0.5, blocked] (m) {} (B);
-%   \draw[blockstem] (C) -- (m.center);
-%   \draw[edge] (D) -- (B);
-% \end{tikzpicture}\\[1mm]
-% {\small (a) Binary causal graph}
-% \end{minipage}\hfill
-% \begin{minipage}[b]{0.31\textwidth}\centering
-% \begin{tikzpicture}
-%   \node[var] (A) at (0,0) {$A$};
-%   \node[var] (B) at (2.8,0) {$B$};
-%   \node[var] (C) at (1.4,1.4) {$C$};
-%   \node[var] (D) at (1.4,-1.4) {$D$};
-%   \draw[edge] (A) -- (B);
-%   \draw[inhib] (C) -- (B);
-%   \draw[edge] (D) -- (B);
-% \end{tikzpicture}\\[1mm]
-% {\small (b) Boolean network, $C$ inhibits $B$}
-% \end{minipage}\hfill
-% \begin{minipage}[b]{0.31\textwidth}\centering
-% \begin{tikzpicture}
-%   \node[var] (A) at (0,0) {$A$};
-%   \node[var] (B) at (2.8,0) {$B$};
-%   \node[var] (C) at (1.4,1.4) {$C$};
-%   \node[var] (D) at (1.4,-1.4) {$D$};
-%   \node[latent] (X) at (1.4,0) {$X$};
-%   \draw[edge] (A) -- (X);
-%   \draw[edge] (X) -- (B);
-%   \draw[inhib] (C) -- (X);
-%   \draw[edge] (D) -- (B);
-% \end{tikzpicture}\\[1mm]
-% {\small (c) Boolean network with $X$}
-% \end{minipage}
-% \caption{The situation of \cref{fig:bcg-bn-one-cause} with a second cause $D$ of $B$. In (a) and (c), $B$ is ON when
-% $D$ is ON, or when $A$ is ON and $C$ is OFF. In (b), $B$ is OFF whenever $C$ is ON.}
-% \label{fig:bcg-bn-two-causes}
-% \end{figure}
-
-% \Cref{fig:bcg-bn-two-causes}(c) shows the Boolean network in which $C$ blocks the event $A \to B$. It is very similar to the binary causal graph in \cref{fig:bcg-bn-two-causes}(a), with the node $X$ in place of the edge $A \to B$. We prove in \cref{thm:equiv-boolean-networks} that every BCG is equivalent to a Boolean network. Nonetheless, BCGs differ from Boolean networks in general, because Boolean networks may contain cycles and BCGs do not.
-
-% \subsection{Observability}
-% Just like in reality, there might be/are nodes (events) that are unobservable. We can intuitively think of two kinds: fundamental nodes, which represent the core truths that are inaccessible, and nodes that are non-fundamental but also unobservable (maybe due to a lack of technology or practicality). In the introduction that follows, we formalize these.
-
-
-
-
 \clearpage
 \section{Introduction}
 
@@ -263,7 +123,6 @@ In reality, we do not get to observe all events, but only a subset of them, so w
 
 
 
-% might change because of major definition change [statement]: rename the inhibitor edge to a blocking edge, write edges with source sets; could show a joint edge
 \begin{figure}[!ht]
 \centering
 \begin{tikzpicture}[lab/.style={font=\footnotesize, text=black!70}]
@@ -284,30 +143,31 @@ In reality, we do not get to observe all events, but only a subset of them, so w
   \node[var] (b) at (265:3.65) {$b$};
   \node[var] (c) at ( 10:3.65) {$c$};
   % causal edges
-  \draw[edge] (f1) to[bend right=15] (h);
-  \draw[edge] (f2) to[bend left=15] (h);
+  \node[joint] (j) at (150:1.3) {};
+  \draw[stem] (f1) to[bend right=15] (j);
+  \draw[stem] (f2) to[bend left=15] (j);
+  \draw[edge] (j) -- (h);
   \draw[edge] (h) -- (a);
   \draw[edge] (f2) to[bend right=10] node[pos=0.5, blocked] (m) {} (b);
   \draw[edge] (f3) to[bend left=10] (b);
   \draw[edge] (f3) to[bend right=10] (c);
-  % inhibitor edge
+  % blocking edge
   \draw[blockstem] (h) to[bend right=10] (m.center);
 \end{tikzpicture}
 \caption{A BCG with $\mathcal{F} = \{f_1, f_2, f_3\}$, $\mathcal{N} = \{h, a, b, c\}$ and
 $\mathcal{O} = \{a, b, c\}$. The fundamental nodes lie in the shaded disc; the non-fundamental
 nodes lie outside it, and the observable ones outside the dotted circle. The causal edges are
-$(f_1,h)$, $(f_2,h)$, $(h,a)$, $(f_2,b)$, $(f_3,b)$, $(f_3,c)$. The inhibitor edge $(h,(f_2,b))$
-is drawn as a line ending in a cross on the edge $(f_2,b)$.}
+the joint edge $(\{f_1, f_2\}, h)$ and the edges $(h,a)$, $(f_2,b)$, $(f_3,b)$, $(f_3,c)$. The blocking
+edge $(h,(f_2,b))$ is drawn as a line ending in a cross on the edge $(f_2,b)$.}
 \label{fig:bcg-example}
 \end{figure}
 
-% might change because of major definition change [statement]: the definition itself: causal edges (S, b), blocking edges (K, e), new condition (3), dependency arcs from all of S and K
 % lean: CausalGraphs.BCG   (CausalGraphs/Chapter1/Basic.lean)
 \begin{definition}[Binary Causal Graph]
 \label{def:binary-causal-graph}
 A \emph{binary causal graph} (BCG) is a tuple
 \[
-  G = (\mathcal{F}, \mathcal{N}, \mathcal{O}, \mathcal{E}, \mathcal{I}, p)
+  G = (\mathcal{F}, \mathcal{N}, \mathcal{O}, \mathcal{E}, \mathcal{B}, p)
 \]
 where
 \begin{itemize}
@@ -315,10 +175,12 @@ where
         (\emph{non-fundamental nodes}) are disjoint finite sets;
         write $\mathcal{V} = \mathcal{F} \cup \mathcal{N}$;
   \item $\mathcal{O} \subseteq \mathcal{N}$ are the \emph{observable nodes};
-  \item $\mathcal{E} \subseteq \mathcal{V} \times \mathcal{N}$ are the
-        \emph{causal edges};
-  \item $\mathcal{I} \subseteq \mathcal{V} \times \mathcal{E}$ are the
-        \emph{inhibitor edges}; $(c, e) \in \mathcal{I}$ means $c$ inhibits $e$;
+  \item $\mathcal{E}$ is a set of \emph{causal edges}: pairs $(S, b)$ of a non-empty set
+        $S \subseteq \mathcal{V}$, the \emph{sources}, and a node $b \in \mathcal{N}$, the
+        \emph{target};
+  \item $\mathcal{B}$ is a set of \emph{blocking edges}: pairs $(K, e)$ of a non-empty set
+        $K \subseteq \mathcal{V}$, the \emph{sources}, and a causal edge $e \in \mathcal{E}$, the
+        \emph{target};
   \item $p : \mathcal{F} \to [0,1]$ assigns each fundamental node its
         probability of being ON, independently;
 \end{itemize}
@@ -326,30 +188,33 @@ such that
 \begin{enumerate}
   \item every $n \in \mathcal{N}$ has at least one incoming causal edge;
   \item the \emph{dependency graph} on $\mathcal{V}$, with an arc $a \to b$
-        for each $(a,b) \in \mathcal{E}$ and an arc $c \to b$ for each
-        $(c,(a,b)) \in \mathcal{I}$, is acyclic;
-  \item no node inhibits its own outgoing edge: if $(c,(a,b)) \in \mathcal{I}$, then $c \neq a$.
+        for each $(S,b) \in \mathcal{E}$ and $a \in S$, and an arc $c \to b$ for each
+        $(K,(S,b)) \in \mathcal{B}$ and $c \in K$, is acyclic;
+  \item no node blocks a causal edge of which it is a source: if $(K,(S,b)) \in \mathcal{B}$, then
+        $K \cap S = \emptyset$.
 \end{enumerate}
 We say $G$ is \emph{fully observable} if $\mathcal{O} = \mathcal{N}$.
 % lean: CausalGraphs.BCG.FullyObservable   (CausalGraphs/Chapter1/Basic.lean)
 \end{definition}
 
-% might change because of major definition change [statement]: note on condition (2): state it for blocking edges (K, (S, b)) with b in K
-% lean: CausalGraphs.BCG.inhib_ne_target   (CausalGraphs/Chapter1/Basic.lean)
-By condition (2), a node also does not inhibit an edge into itself: an inhibitor $(b,(a,b))$ gives
-the arc $b \to b$, which is a cycle in the dependency graph.
+An edge, causal or blocking, is a \emph{joint edge} if it has more than one source. For an edge with
+one source we omit the braces: $(a, b)$ stands for $(\{a\}, b)$, and $(c, e)$ for $(\{c\}, e)$.
 
-% might change because of major definition change [statement]: active: all sources ON and no blocking edge on it has all its sources ON
+% lean: CausalGraphs.BCG.block_ne_target   (CausalGraphs/Chapter1/Basic.lean)
+By condition (2), a node also does not block a causal edge into itself: a blocking edge
+$(K,(S,b))$ with $b \in K$ gives the arc $b \to b$, which is a cycle in the dependency graph.
+
 % lean: CausalGraphs.BCG.Consistent   (CausalGraphs/Chapter1/Basic.lean)
 \begin{definition}[Propagation]
 \label{def:propagation}
 A \emph{state} of $G$ is a map $x : \mathcal{V} \to \{\mathrm{ON}, \mathrm{OFF}\}$; its restriction
-to $\mathcal{F}$ is the \emph{signature}. A causal edge $(a,b)$ is \emph{active} in $x$ if $a$ is ON
-and no inhibitor $c$ of $(a,b)$ is ON. The state $x$ is \emph{consistent} if every
-$n \in \mathcal{N}$ is ON exactly when at least one of its incoming causal edges is active.
+to $\mathcal{F}$ is the \emph{signature}. A causal edge $e = (S,b)$ is \emph{blocked} in $x$ if
+there is a blocking edge $(K, e) \in \mathcal{B}$ such that every $c \in K$ is ON. It is
+\emph{active} in $x$ if every $a \in S$ is ON and $e$ is not blocked. The state $x$ is
+\emph{consistent} if every $n \in \mathcal{N}$ is ON exactly when at least one of its incoming
+causal edges is active.
 \end{definition}
 
-% might change because of major definition change [proof]: statement holds; the recursion uses the new activity rule
 % lean: CausalGraphs.well_defined   (CausalGraphs/Chapter1/WellDefined.lean)
 \begin{theorem}[Well-definedness]
 \label{thm:well-defined}
@@ -359,7 +224,7 @@ For every signature $s$ there is exactly one consistent state extending $s$.
 \begin{proof}
 Write $u \prec v$ when the dependency graph has an arc $u \to v$; by \cref{def:propagation},
 the state of a non-fundamental node $n$ in a consistent state is determined by the states of the
-nodes $u \prec n$ (its parents and the inhibitors of its incoming edges).
+nodes $u \prec n$ (the sources of its incoming causal edges, and of the blocking edges on them).
 
 \emph{Step 1: there is no infinite backward chain $\dots \prec v_2 \prec v_1 \prec v_0$.}
 Since $\mathcal{V}$ is finite, such a chain would repeat a node, $v_i = v_j$ with $i < j$, and
@@ -371,9 +236,10 @@ $\prec$-minimal element, and we may define functions and prove statements by rec
 \emph{Step 2: existence.} Define $x$ by recursion along $\prec$:
 \begin{align*}
   x_f = \mathrm{ON} &\iff s_f = \mathrm{ON} && (f \in \mathcal{F}), \\
-  x_n = \mathrm{ON} &\iff \text{there is } (a,n) \in \mathcal{E} \text{ with } x_a = \mathrm{ON}
-    && (n \in \mathcal{N}) \\
-  &\phantom{\iff} \text{ and } x_c = \mathrm{OFF} \text{ for every inhibitor } c \text{ of } (a,n).
+  x_n = \mathrm{ON} &\iff \text{there is } (S,n) \in \mathcal{E} \text{ with } x_a = \mathrm{ON}
+    \text{ for all } a \in S && (n \in \mathcal{N}) \\
+  &\phantom{\iff} \text{ such that every } (K,(S,n)) \in \mathcal{B} \text{ has some } c \in K
+    \text{ with } x_c = \mathrm{OFF}.
 \end{align*}
 The definition of $x_n$ refers to $x_a$ and $x_c$ with $a, c \prec n$, so the recursion is valid. By construction $x$ extends $s$, and the defining clause for $x_n$ is exactly
 the consistency condition, so $x$ is consistent.
@@ -381,7 +247,7 @@ the consistency condition, so $x$ is consistent.
 \emph{Step 3: uniqueness.} Let $x, y$ be consistent and extend $s$. We show $x_v = y_v$ for
 all $v$ by induction along $\prec$. If $v = f \in \mathcal{F}$, then $x_f = s_f = y_f$.
 If $v = n \in \mathcal{N}$, assume $x_u = y_u$ for all $u \prec n$. Every node mentioned in
-the consistency condition for $n$ is such a $u$, so an incoming edge of $n$ is active in $x$
+the consistency condition for $n$ is such a $u$, so an incoming causal edge of $n$ is active in $x$
 iff it is active in $y$. Hence $x_n = \mathrm{ON} \iff y_n = \mathrm{ON}$, i.e.\ $x_n = y_n$.
 \end{proof}
 
@@ -389,7 +255,6 @@ From now on, for a signature $s$ we write $x^{s}$ for this unique consistent sta
 
 \subsection{Observation and Transparency}
 
-% might change because of major definition change [likely unchanged]
 % lean: CausalGraphs.BCG.obs   (CausalGraphs/Chapter1/Transparency.lean)
 \begin{definition}[Observation]
 \label{def:observation}
@@ -399,7 +264,6 @@ $\mathrm{obs}_O$ is injective. The \emph{observation} of $G$ is
 $\mathrm{obs}_G = \mathrm{obs}_{\mathcal{O}}$.
 \end{definition}
 
-% might change because of major definition change [likely unchanged]
 % lean: CausalGraphs.BCG.Transparent   (CausalGraphs/Chapter1/Transparency.lean)
 % lean: CausalGraphs.BCG.PossiblyTransparent   (CausalGraphs/Chapter1/Transparency.lean)
 \begin{definition}[Transparency]
@@ -414,7 +278,6 @@ Note that $\mathrm{obs}_G$ need not be a bijection: it maps the $2^{|\mathcal{F}
 into $2^{|\mathcal{O}|}$ possible observations. Transparency is about whether two different
 signatures give the same observation.
 
-% might change because of major definition change [likely unchanged]
 % lean: CausalGraphs.BCG.Determines.mono   (CausalGraphs/Chapter1/Transparency.lean)
 \begin{lemma}[Observing more does not hurt]
 \label{lem:observation-monotone}
@@ -427,7 +290,6 @@ $O \subseteq O'$ gives $\mathrm{obs}_{O}(s) = \mathrm{obs}_{O}(t)$, so $s = t$ s
 determines the signature.
 \end{proof}
 
-% might change because of major definition change [likely unchanged]
 % lean: CausalGraphs.possiblyTransparent_iff   (CausalGraphs/Chapter1/Transparency.lean)
 \begin{theorem}
 \label{thm:possibly-transparent}
@@ -448,12 +310,10 @@ $\mathcal{N}$ by \cref{lem:observation-monotone}.
 
 \subsection{Fundamental Observation Node Sets}
 
-% might change because of major definition change [likely unchanged]
 \begin{notation}
 We write $G^{*}$ for a fully observable BCG, i.e.\ one with $\mathcal{O} = \mathcal{N}$.
 \end{notation}
 
-% might change because of major definition change [likely unchanged]
 % lean: CausalGraphs.BCG.IsFON   (CausalGraphs/Chapter1/FON.lean)
 % lean: CausalGraphs.BCG.fonFamily   (CausalGraphs/Chapter1/FON.lean)
 \begin{definition}[FON Set, FON Family]
@@ -471,7 +331,6 @@ By \cref{lem:observation-monotone}, the FON family is closed under supersets, an
 \cref{thm:possibly-transparent} it is non-empty iff $G^{*}$ is transparent (iff
 $\mathcal{O} = \mathcal{N} \in \mathfrak{F}(G^{*})$).
 
-% might change because of major definition change [likely unchanged]
 % lean: CausalGraphs.BCG.IsTrivialFor   (CausalGraphs/Chapter1/FON.lean)
 % lean: CausalGraphs.BCG.IsTrivial   (CausalGraphs/Chapter1/FON.lean)
 \begin{definition}[Trivial Node]
@@ -483,9 +342,8 @@ some $f$.
 
 Triviality pertains to the behaviour rather than to the wiring: the nodes $n_f$ of \cref{ex:private-detectors}
 are trivial, but so is, e.g., every node of a chain $f \to n_1 \to n_2 \to \dots$ without
-inhibitors.
+blocking edges.
 
-% might change because of major definition change [likely unchanged]
 % lean: CausalGraphs.BCG.IsTrivialFor.unique   (CausalGraphs/Chapter1/FON.lean)
 \begin{proposition}
 \label{prop:trivial-node-unique-f}
@@ -497,7 +355,6 @@ Suppose $n$ is trivial for $f$ and for $g$, and take the signature $s$ with only
 $\mathrm{ON} = s_f = x^{s}_n = s_g$, so $g = f$.
 \end{proof}
 
-% might change because of major definition change [likely unchanged]
 % lean: CausalGraphs.BCG.IsTrivialFON   (CausalGraphs/Chapter1/FON.lean)
 % lean: CausalGraphs.BCG.IsNonTrivialFON   (CausalGraphs/Chapter1/FON.lean)
 \begin{definition}[Trivial and Non-trivial FON Sets]
@@ -511,7 +368,6 @@ By \cref{prop:trivial-node-unique-f}, the $n_f$ in a trivial FON set are distinc
 exactly $|\mathcal{F}|$ elements. Some FON sets are neither trivial nor non-trivial, for instance
 a trivial FON set with any extra node added.
 
-% might change because of major definition change [likely unchanged]
 % lean: CausalGraphs.BCG.IsTrivialFON.isFON   (CausalGraphs/Chapter1/FON.lean)
 \begin{proposition}
 \label{prop:trivial-fon-is-fon}
@@ -523,7 +379,6 @@ For a trivial FON set $\{n_f\}$, the observation of $s$ is $(x^{s}_{n_f})_f = (s
 different signatures give different observations.
 \end{proof}
 
-% might change because of major definition change [likely unchanged]
 % lean: CausalGraphs.trivialFON_exists_iff   (CausalGraphs/Chapter1/FON.lean)
 \begin{theorem}[Existence of the Trivial FON Set]
 \label{thm:trivial-fon-exists}
@@ -536,7 +391,6 @@ $G^{*}$ has a trivial FON set if and only if every fundamental node has a trivia
 trivial FON set.
 \end{proof}
 
-% might change because of major definition change [likely unchanged]
 % lean: CausalGraphs.trivialFON_unique_iff   (CausalGraphs/Chapter1/FON.lean)
 \begin{theorem}[Uniqueness of the Trivial FON Set]
 \label{thm:trivial-fon-unique}
@@ -555,29 +409,26 @@ FON set, which by uniqueness equals $\{n_g\}_g$; so $n = n_g$ for some $g$. Then
 for both $f$ and $g$, so $g = f$ by \cref{prop:trivial-node-unique-f}, and $n = n_f$.
 \end{proof}
 
-% might change because of major definition change [wording]: inhibitors -> blocking edges
 \begin{example}
 In general the trivial FON set is not unique. In the chain $f \to n_1 \to n_2$ without
-inhibitors (with $\mathcal{F} = \{f\}$), both $n_1$ and $n_2$ are trivial for $f$, so
+blocking edges (with $\mathcal{F} = \{f\}$), both $n_1$ and $n_2$ are trivial for $f$, so
 $\{n_1\}$ and $\{n_2\}$ are two different trivial FON sets (\cref{fig:trivial-fon}(a)).
 \end{example}
 
-% might change because of major definition change [wording]: edge (f, n_f) becomes ({f}, n_f); inhibitors -> blocking edges
 % lean: CausalGraphs.privateDetectors_isTrivialFON   (CausalGraphs/Chapter1/FON.lean)
 \begin{example}[Private detectors]
 \label{ex:private-detectors}
 Let $G^{*}$ be such that for each fundamental node $f$ there is a non-fundamental node $n_f$
-whose only incoming causal edge is $(f, n_f)$, and that edge has no inhibitors. Then
+whose only incoming causal edge is $(f, n_f)$, and there is no blocking edge on it. Then
 $\{n_f\}_{f \in \mathcal{F}}$ is a trivial FON set; in particular it determines the signature,
 and the observation of $s$ on it is $s$ itself. \Cref{fig:trivial-fon}(b) shows the case
 $|\mathcal{F}| = 3$.
 
 Indeed, by consistency $x^{s}_{n_f} = \mathrm{ON}$ iff some incoming edge of $n_f$ is active; the
-only one is $(f, n_f)$, which has no inhibitors, so it is active iff $s_f = \mathrm{ON}$. Hence
+only one is $(f, n_f)$, which is not blocked, so it is active iff $s_f = \mathrm{ON}$. Hence
 $x^{s}_{n_f} = s_f$, i.e.\ $n_f$ is trivial for $f$, and \cref{prop:trivial-fon-is-fon} applies.
 \end{example}
 
-% might change because of major definition change [likely unchanged]
 \begin{figure}[!ht]
 \centering
 \begin{minipage}[b]{0.45\textwidth}\centering
@@ -612,7 +463,6 @@ $\{n_{f_1}, n_{f_2}, n_{f_3}\}$ is a trivial FON set.}
 
 \subsection{Existence of Non-trivial FON Sets}
 
-% might change because of major definition change [likely unchanged]
 % lean: CausalGraphs.nontrivialFON_exists_iff   (CausalGraphs/Chapter1/NonTrivialFON.lean)
 \begin{proposition}[Test for non-trivial FON sets]
 \label{prop:nontrivial-fon-test}
@@ -631,7 +481,6 @@ the observation map of $\mathcal{N} \setminus T$ is injective.
 
 \subsubsection{Two tools}
 
-% might change because of major definition change [proof]: statement holds because source sets are non-empty; proof uses the new activity rule
 % lean: CausalGraphs.BCG.eval_allOff   (CausalGraphs/Chapter1/NonTrivialFON.lean)
 \begin{lemma}[All OFF]
 \label{lem:all-off}
@@ -640,42 +489,54 @@ If every fundamental node is OFF, then every node is OFF.
 
 \begin{proof}
 By induction along the dependency graph (\cref{thm:well-defined}). A non-fundamental node $n$
-that is ON needs an active incoming edge $(a, n)$, so $a$ is ON; but $a$ comes before $n$ in the
-dependency graph, so $a$ is OFF by the induction hypothesis. Hence $n$ is OFF.
+that is ON needs an active incoming causal edge $(S, n)$, so every $a \in S$ is ON. The set $S$ is
+non-empty and its nodes come before $n$ in the dependency graph, so they are OFF by the induction
+hypothesis. Hence $n$ is OFF.
 \end{proof}
 
-% might change because of major definition change [statement]: rename to blocking-free; decide whether joint causal edges are also excluded
-% lean: CausalGraphs.BCG.InhibitorFree   (CausalGraphs/Chapter1/NonTrivialFON.lean)
-\begin{definition}[Inhibitor-free]
-\label{def:inhibitor-free}
-A BCG is \emph{inhibitor-free} if $\mathcal{I} = \emptyset$. For a node $v$, its
-\emph{fundamental ancestors} $F(v) \subseteq \mathcal{F}$ are the fundamental nodes with a path
-to $v$ in the dependency graph (including $v$ itself if $v \in \mathcal{F}$).
+% lean: CausalGraphs.BCG.BlockingFree   (CausalGraphs/Chapter1/NonTrivialFON.lean)
+% lean: CausalGraphs.BCG.JointFree   (CausalGraphs/Chapter1/NonTrivialFON.lean)
+% lean: CausalGraphs.BCG.FundAnc   (CausalGraphs/Chapter1/NonTrivialFON.lean)
+\begin{definition}[Blocking-free, Joint-free]
+\label{def:blocking-free}
+A BCG is \emph{blocking-free} if $\mathcal{B} = \emptyset$, and \emph{joint-free} if every causal
+edge has exactly one source. For a node $v$, its \emph{fundamental ancestors}
+$F(v) \subseteq \mathcal{F}$ are the fundamental nodes with a path to $v$ in the dependency graph
+(including $v$ itself if $v \in \mathcal{F}$).
 \end{definition}
 
-% might change because of major definition change [becomes false]: with joint edges a blocking-free node is an OR of ANDs; true if joint causal edges are excluded
-% lean: CausalGraphs.BCG.eval_inhibitorFree   (CausalGraphs/Chapter1/NonTrivialFON.lean)
-\begin{lemma}[Inhibitor-free nodes are ORs]
-\label{lem:inhibitor-free-or}
-In an inhibitor-free BCG, $x^{s}_v = \mathrm{ON}$ iff $s_g = \mathrm{ON}$ for some
+% lean: CausalGraphs.BCG.eval_allOn   (CausalGraphs/Chapter1/NonTrivialFON.lean)
+\begin{lemma}[All ON]
+\label{lem:all-on}
+In a blocking-free BCG, if every fundamental node is ON, then every node is ON.
+\end{lemma}
+
+\begin{proof}
+By induction along the dependency graph. A non-fundamental node $n$ has an incoming causal edge
+$(S, n)$. Every $a \in S$ is ON by the induction hypothesis and the edge is not blocked, so it is
+active and $n$ is ON.
+\end{proof}
+
+% lean: CausalGraphs.BCG.eval_or   (CausalGraphs/Chapter1/NonTrivialFON.lean)
+\begin{lemma}[ORs of Fundamental Ancestors]
+\label{lem:blocking-free-or}
+In a blocking-free and joint-free BCG, $x^{s}_v = \mathrm{ON}$ iff $s_g = \mathrm{ON}$ for some
 $g \in F(v)$.
 \end{lemma}
 
 \begin{proof}
 By induction along the dependency graph. For $v = f \in \mathcal{F}$, $F(f) = \{f\}$. For
-$v = n \in \mathcal{N}$, with no inhibitors an edge $(a, n)$ is active iff $a$ is ON, so $n$ is
-ON iff some parent $a$ is ON, iff (induction) some $g \in F(a)$ is ON for some parent $a$. The
-fundamental ancestors of $n$ are exactly those of its parents, which gives the claim.
+$v = n \in \mathcal{N}$, every incoming causal edge has the form $(a, n)$ and is not blocked, so it
+is active iff $a$ is ON. Hence $n$ is ON iff some parent $a$ is ON, iff (induction) some
+$g \in F(a)$ is ON for some parent $a$. The fundamental ancestors of $n$ are exactly those of its
+parents, which gives the claim.
 \end{proof}
 
-\subsubsection{When non-trivial FON sets cannot exist}
-
-% might change because of major definition change [becomes false]: with joint edges and |F| = 3, the pairwise ORs and pairwise ANDs form a non-trivial FON set without blocking; true if joint causal edges are excluded
-% lean: CausalGraphs.inhibitorFree_fon_has_trivial   (CausalGraphs/Chapter1/NonTrivialFON.lean)
-% lean: CausalGraphs.inhibitorFree_no_nontrivialFON   (CausalGraphs/Chapter1/NonTrivialFON.lean)
-\begin{theorem}[Inhibitor-free graphs]
-\label{thm:inhibitor-free-no-nontrivial}
-Let $G^{*}$ be inhibitor-free. Then every FON set contains, for every $f \in \mathcal{F}$, a
+% lean: CausalGraphs.blockingFree_fon_has_trivial   (CausalGraphs/Chapter1/NonTrivialFON.lean)
+% lean: CausalGraphs.blockingFree_no_nontrivialFON   (CausalGraphs/Chapter1/NonTrivialFON.lean)
+\begin{theorem}[Blocking-free and Joint-free Graphs]
+\label{thm:blocking-free-no-nontrivial}
+Let $G^{*}$ be blocking-free and joint-free. Then every FON set contains, for every $f \in \mathcal{F}$, a
 trivial node for $f$. In particular, if $\mathcal{F} \neq \emptyset$, then $G^{*}$ has no
 non-trivial FON set.
 \end{theorem}
@@ -685,18 +546,17 @@ Let $O$ be a FON set and $f \in \mathcal{F}$. Compare the signatures $s$ (everyt
 $f$) and $t$ (everything ON). They differ, so some $n \in O$ has $x^{s}_n \neq x^{t}_n$.
 
 Every node has at least one fundamental ancestor (follow incoming edges back, using that every
-non-fundamental node has a parent), so by \cref{lem:inhibitor-free-or} $x^{t}_n = \mathrm{ON}$.
+non-fundamental node has a parent), so by \cref{lem:blocking-free-or} $x^{t}_n = \mathrm{ON}$.
 Hence $x^{s}_n = \mathrm{OFF}$, i.e.\ no $g \in F(n)$ is ON in $s$; since only $f$ is OFF in
 $s$, $F(n) \subseteq \{f\}$, and as $F(n) \neq \emptyset$, $F(n) = \{f\}$. By
-\cref{lem:inhibitor-free-or} again, $x^{u}_n = u_f$ for every signature $u$: $n$ is trivial
+\cref{lem:blocking-free-or} again, $x^{u}_n = u_f$ for every signature $u$: $n$ is trivial
 for $f$.
 \end{proof}
 
-% might change because of major definition change [wording]: statement and proof hold; inhibitors -> blocking edges
 % lean: CausalGraphs.single_fundamental_no_nontrivialFON   (CausalGraphs/Chapter1/NonTrivialFON.lean)
 \begin{theorem}[A single fundamental node]
 \label{thm:single-fundamental}
-If $|\mathcal{F}| = 1$, then $G^{*}$ has no non-trivial FON set, even with inhibitors.
+If $|\mathcal{F}| = 1$, then $G^{*}$ has no non-trivial FON set, even with blocking edges and joint edges.
 \end{theorem}
 
 \begin{proof}
@@ -707,18 +567,17 @@ when $f$ is ON. So $x^{s}_n = s_f$ for both signatures: $n$ is trivial for $f$.
 
 \subsubsection{When non-trivial FON sets do exist}
 
-% might change because of major definition change [statement]: still valid; c can be written with one joint edge {f_1, f_2} -> c; three nodes are still needed
 % lean: CausalGraphs.TwoFund.nontrivialFON   (CausalGraphs/Chapter1/Examples.lean)
 % lean: CausalGraphs.nontrivialFON_two_fund_needs_three   (CausalGraphs/Chapter1/Examples.lean)
 \begin{example}[Two fundamental nodes]
 \label{ex:nontrivial-fon-two}
 Let $\mathcal{F} = \{f_1, f_2\}$ and $\mathcal{N} = \{a, b, c\}$ with edges
-$(f_1, a)$ inhibited by $f_2$, $(f_2, b)$ inhibited by $f_1$, and $(f_1, c)$ inhibited by $a$
+$(f_1, a)$ blocked by $f_2$, $(f_2, b)$ blocked by $f_1$, and the joint edge $(\{f_1, f_2\}, c)$
 (\cref{fig:nontrivial-fon-two}).
 Then
 \[
   x_a = f_1 \wedge \lnot f_2, \qquad x_b = f_2 \wedge \lnot f_1, \qquad
-  x_c = f_1 \wedge \lnot (f_1 \wedge \lnot f_2) = f_1 \wedge f_2 .
+  x_c = f_1 \wedge f_2 .
 \]
 \begin{center}
 \begin{tabular}{cc|ccc}
@@ -742,33 +601,33 @@ $f_1$, $f_2$ or $f_1 \oplus f_2$; two nodes separating the three non-zero rows m
 these, and any two of them include $f_1$ or $f_2$.
 \end{example}
 
-% might change because of major definition change [statement]: follows the example above
 \begin{figure}[!ht]
 \centering
 \begin{tikzpicture}
   \node[fund] (f1) at (0,0) {$f_1$};
   \node[fund] (f2) at (3,0) {$f_2$};
-  \node[var] (c) at (-3,-2.2) {$c$};
+  \node[var] (c) at (1.5,2) {$c$};
+  \node[joint] (j) at (1.5,0.9) {};
   \node[var] (a) at (0,-2.2) {$a$};
   \node[var] (b) at (3,-2.2) {$b$};
   \draw[edge] (f1) -- node[pos=0.5, blocked] (f1a) {} (a);
   \draw[edge] (f2) -- node[pos=0.5, blocked] (f2b) {} (b);
-  \draw[edge] (f1) -- node[pos=0.5, blocked] (f1c) {} (c);
+  \draw[stem] (f1) -- (j);
+  \draw[stem] (f2) -- (j);
+  \draw[edge] (j) -- (c);
   \draw[blockstem] (f2) -- (f1a.center);
   \draw[blockstem] (f1) -- (f2b.center);
-  \draw[blockstem] (a) -- (f1c.center);
 \end{tikzpicture}
 \caption{The BCG of \cref{ex:nontrivial-fon-two}. The set $\{a, b, c\}$ is a non-trivial FON set.}
 \label{fig:nontrivial-fon-two}
 \end{figure}
 
-% might change because of major definition change [wording]: still valid with single-source edges; inhibited -> blocked
 % lean: CausalGraphs.ThreeFund.nontrivialFON   (CausalGraphs/Chapter1/Examples.lean)
 % lean: CausalGraphs.XorFamily.nontrivialFON   (CausalGraphs/Chapter1/Examples.lean)
 \begin{example}[Three or more fundamental nodes]
 \label{ex:nontrivial-fon-xor}
-Write $u \oplus v$ for exclusive or, realized by a node with edges $(u, n)$ inhibited by $v$ and
-$(v, n)$ inhibited by $u$ (\cref{fig:nontrivial-fon-xor}(a)). For $\mathcal{F} = \{f_1, f_2, f_3\}$, the nodes
+Write $u \oplus v$ for exclusive or, realized by a node $n$ with edges $(u, n)$ blocked by $v$ and
+$(v, n)$ blocked by $u$ (\cref{fig:nontrivial-fon-xor}(a)). For $\mathcal{F} = \{f_1, f_2, f_3\}$, the nodes
 \[
   p = f_1 \oplus f_2, \qquad q = f_2 \oplus f_3, \qquad r = p \oplus f_3 = f_1 \oplus f_2 \oplus f_3
 \]
@@ -778,7 +637,6 @@ equals a single $f_i$. The same construction (an invertible system of exclusive-
 single-term row) gives a non-trivial FON set for every $|\mathcal{F}| \geq 3$.
 \end{example}
 
-% might change because of major definition change [wording]: caption: inhibited -> blocked
 \begin{figure}[!ht]
 \centering
 \begin{minipage}[b]{0.45\textwidth}\centering
@@ -810,44 +668,80 @@ single-term row) gives a non-trivial FON set for every $|\mathcal{F}| \geq 3$.
 \end{tikzpicture}\\[1mm]
 {\small (b) The nodes $p, q, r$}
 \end{minipage}
-\caption{The BCG of \cref{ex:nontrivial-fon-xor}. (a) Exclusive or as two edges, each inhibited by the source of the other.
-(b) The nodes $p, q, r$. Each pair of edges into a node is wired as in (a); the inhibitors are
+\caption{The BCG of \cref{ex:nontrivial-fon-xor}. (a) Exclusive or as two edges, each blocked by the source of the other.
+(b) The nodes $p, q, r$. Each pair of edges into a node is wired as in (a); the blocking edges are
 omitted from the drawing.}
 \label{fig:nontrivial-fon-xor}
 \end{figure}
 
-% might change because of major definition change [becomes false]: the summary for inhibitor-free graphs fails with joint edges, see thm:inhibitor-free-no-nontrivial
+% lean: CausalGraphs.JointThree.nontrivialFON   (CausalGraphs/Chapter1/Examples.lean)
+\begin{example}[Joint edges without blocking edges]
+\label{ex:nontrivial-fon-joint}
+Let $\mathcal{F} = \{f_1, f_2, f_3\}$. For each pair $i < j$, let $o_{ij}$ have the two causal edges
+$(f_i, o_{ij})$ and $(f_j, o_{ij})$, and let $a_{ij}$ have the joint edge $(\{f_i, f_j\}, a_{ij})$
+(\cref{fig:nontrivial-fon-joint}). There are no blocking edges, and
+\[
+  x_{o_{ij}} = f_i \vee f_j, \qquad x_{a_{ij}} = f_i \wedge f_j .
+\]
+These six nodes form a non-trivial FON set. The number of nodes $o_{ij}$ that are ON is $0$, $2$, $3$,
+$3$ when the number of fundamental nodes that are ON is $0$, $1$, $2$, $3$, and the number of nodes
+$a_{ij}$ that are ON is $0$, $0$, $1$, $3$. So the six states determine how many fundamental nodes are
+ON. If exactly one is ON, there is one node $o_{ij}$ that is OFF, and the fundamental node that is ON is
+the one other than $f_i$ and $f_j$. If exactly two are ON, they are the
+pair $ij$ for which $a_{ij}$ is ON. No node is trivial, because $f_i \vee f_j$ and $f_i \wedge f_j$ each
+differ from every single $f_k$ in some signature.
+\end{example}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+  \node[fund] (f1) at (0,0) {$f_1$};
+  \node[fund] (f2) at (3,0) {$f_2$};
+  \node[var] (o) at (1.5,-1.8) {$o_{12}$};
+  \node[var] (a) at (1.5,2) {$a_{12}$};
+  \node[joint] (j) at (1.5,0.9) {};
+  \draw[edge] (f1) -- (o);
+  \draw[edge] (f2) -- (o);
+  \draw[stem] (f1) -- (j);
+  \draw[stem] (f2) -- (j);
+  \draw[edge] (j) -- (a);
+\end{tikzpicture}
+\caption{The part of the BCG of \cref{ex:nontrivial-fon-joint} for the pair $f_1, f_2$. The other two pairs
+are wired in the same way.}
+\label{fig:nontrivial-fon-joint}
+\end{figure}
+
 \begin{remark}
-In summary, an inhibitor-free $G^{*}$ has no non-trivial FON set, and neither does any
-$G^{*}$ with a single fundamental node. With inhibitors and $|\mathcal{F}| \geq 2$ they can
-exist, and \cref{prop:nontrivial-fon-test} decides whether a given $G^{*}$ has one.
+In summary, a $G^{*}$ that is blocking-free and joint-free has no non-trivial FON set, and neither does
+any $G^{*}$ with a single fundamental node. Non-trivial FON sets can exist when there are blocking
+edges (\cref{ex:nontrivial-fon-xor}) or joint edges (\cref{ex:nontrivial-fon-joint}), and
+\cref{prop:nontrivial-fon-test} decides whether a given $G^{*}$ has one.
 \end{remark}
 
 \section{Characterizing Fundamental Node Probabilities From a Known Wiring}
 \subsection{Wiring}
 Let us formally define wiring as follows.
 
-% might change because of major definition change [statement]: replace I by B; an edge is in the wiring on S when its target and all its sources are in S
 % lean: CausalGraphs.BCG.wiring   (CausalGraphs/Chapter1/Estimation.lean)
 % lean: CausalGraphs.BCG.wiringOn   (CausalGraphs/Chapter1/Estimation.lean)
 \begin{definition}[Wiring]
 \label{def:wiring}
-The \emph{wiring} of a BCG $G = (\mathcal{F}, \mathcal{N}, \mathcal{O}, \mathcal{E}, \mathcal{I}, p)$
+The \emph{wiring} of a BCG $G = (\mathcal{F}, \mathcal{N}, \mathcal{O}, \mathcal{E}, \mathcal{B}, p)$
 is
 \[
-  W(G) = (\mathcal{F}, \mathcal{N}, \mathcal{O}, \mathcal{E}, \mathcal{I}),
+  W(G) = (\mathcal{F}, \mathcal{N}, \mathcal{O}, \mathcal{E}, \mathcal{B}),
 \]
-that is, $G$ without $p$. For a set of nodes $S \subseteq \mathcal{V}$, the \emph{wiring on $S$} is
+that is, $G$ without $p$. For a set of nodes $Q \subseteq \mathcal{V}$, the \emph{wiring on $Q$} is
 \[
-  W_S(G) = (\mathcal{F} \cap S,\ \mathcal{N} \cap S,\ \mathcal{O} \cap S,\ \mathcal{E}_S,\ \mathcal{I}_S),
+  W_Q(G) = (\mathcal{F} \cap Q,\ \mathcal{N} \cap Q,\ \mathcal{O} \cap Q,\ \mathcal{E}_Q,\ \mathcal{B}_Q),
 \]
-where $\mathcal{E}_S = \{(a,b) \in \mathcal{E} : a, b \in S\}$ and
-$\mathcal{I}_S = \{(c,(a,b)) \in \mathcal{I} : a, b, c \in S\}$.
+where $\mathcal{E}_Q = \{(S,b) \in \mathcal{E} : S \subseteq Q,\ b \in Q\}$ and
+$\mathcal{B}_Q = \{(K,e) \in \mathcal{B} : K \subseteq Q,\ e \in \mathcal{E}_Q\}$.
 \end{definition}
 
 % lean: CausalGraphs.BCG.eval_eq_of_wiring_eq   (CausalGraphs/Chapter1/Estimation.lean)
 We say that the wiring of $G$ is \emph{known} if $W(G)$ is known, and that the wiring is known
-on $S$ if $W_S(G)$ is known. Propagation (\cref{def:propagation}) does not use $p$, so the states
+on $Q$ if $W_Q(G)$ is known. Propagation (\cref{def:propagation}) does not use $p$, so the states
 $x^{s}$ and the observation map $\mathrm{obs}_G$ are determined by $W(G)$. In particular, if the
 wiring is known then $\mathrm{obs}_G$ is known, and so is whether $G$ is transparent.
 
@@ -863,7 +757,6 @@ $S^{(1)}, \dots, S^{(m)}$ with this distribution.
 
 Now that we can talk about wiring, let us consider the case where we know the wiring of the BCG and we would like to determine the probabilities of being ON for each fundamental node. Given $m$ observations, we can then estimate $p_f$ by $\hat{p}_m(f)$, defined as follows.
 
-% might change because of major definition change [likely unchanged]
 % lean: CausalGraphs.BCG.estimator   (CausalGraphs/Chapter1/Estimation.lean)
 \begin{definition}[Decoding Estimator]
 \label{def:decoding-estimator}
@@ -874,7 +767,6 @@ $d(\mathrm{obs}_G(s)) = s$. For $f \in \mathcal{F}$, the \emph{decoding estimato
 \]
 \end{definition}
 
-% might change because of major definition change [likely unchanged]
 % lean: CausalGraphs.decoded_bernoulli   (CausalGraphs/Chapter1/Estimation.lean)
 \begin{lemma}
 \label{lem:decoded-bernoulli}
@@ -894,7 +786,6 @@ are those of the mean of $m$ independent Bernoulli($p_f$) variables.
 We now show that in the limit as $m \to \infty$, these estimates $\hat{p}_m(f)$ equal the actual
 probabilities $p_f$.
 
-% might change because of major definition change [likely unchanged]
 % lean: CausalGraphs.decoding_consistent   (CausalGraphs/Chapter1/Estimation.lean)
 % lean: CausalGraphs.decoding_chebyshev   (CausalGraphs/Chapter1/Estimation.lean)
 \begin{theorem}[Consistency of the Decoding Estimator]
@@ -917,7 +808,6 @@ $p_f(1-p_f) \le 1/4$.
 Transparency enables the decoding estimator. Without it, different probability vectors can give the
 same distribution of observations, and then no estimator can recover $p$.
 
-% might change because of major definition change [wording]: statement holds; edges in the proof become ({f_i}, n)
 % lean: CausalGraphs.not_identifiable   (CausalGraphs/Chapter1/Estimation.lean)
 \begin{proposition}
 \label{prop:not-identifiable}
@@ -927,13 +817,12 @@ $p'$ give the same distribution of observations.
 
 \begin{proof}
 Let $\mathcal{F} = \{f_1, f_2\}$, $\mathcal{N} = \mathcal{O} = \{n\}$, with edges $(f_1, n)$ and
-$(f_2, n)$ and no inhibitors. Then $x^{s}_n = \mathrm{OFF}$ iff both $f_i$ are OFF, so
+$(f_2, n)$ and no blocking edges. Then $x^{s}_n = \mathrm{OFF}$ iff both $f_i$ are OFF, so
 $\Pr(n = \mathrm{OFF}) = (1 - p_{f_1})(1 - p_{f_2})$, and this determines the distribution of the
 single observed node. The vectors $p = (1/2, 0)$ and $p' = (0, 1/2)$ both give
 $\Pr(n = \mathrm{OFF}) = 1/2$ (\cref{fig:not-identifiable}).
 \end{proof}
 
-% might change because of major definition change [likely unchanged]
 \begin{figure}[!ht]
 \centering
 \begin{minipage}[b]{0.4\textwidth}\centering
@@ -965,7 +854,6 @@ vectors. In both, $\Pr(n = \mathrm{OFF}) = 1/2$.}
 \label{fig:not-identifiable}
 \end{figure}
 
-% might change because of major definition change [wording]: edges become ({f_i}, n_j)
 \begin{remark}
 Transparency is sufficient for recovering $p$ but not necessary. Let
 $\mathcal{F} = \{f_1, f_2\}$ and $\mathcal{O} = \{n_1, n_2\}$ with $x_{n_1} = x_{f_1}$ and
@@ -977,7 +865,6 @@ $\Pr(n_2 = \mathrm{OFF}) = (1 - p_{f_1})(1 - p_{f_2})$, so $p_{f_2}$ is determin
 distribution of observations whenever $p_{f_1} < 1$.
 \end{remark}
 
-% might change because of major definition change [likely unchanged]
 \begin{figure}[!ht]
 \centering
 \begin{tikzpicture}
@@ -996,23 +883,20 @@ observations when $p_{f_1} < 1$.}
 
 \subsection{Examples}
 
-% might change because of major definition change [wording]: edges become ({n_i}, n_{i+1}); inhibitors -> blocking edges
 \begin{example}[Causal chain]
 Let $\mathcal{F} = \{f\}$, $\mathcal{N} = \{n_1, \dots, n_l\}$ with edges $(f, n_1)$ and
-$(n_{i}, n_{i+1})$ for $i < l$, no inhibitors, and $\mathcal{O} = \{n_l\}$. By induction along
+$(n_{i}, n_{i+1})$ for $i < l$, no blocking edges, and $\mathcal{O} = \{n_l\}$. By induction along
 the chain, $x^{s}_{n_i} = s_f$ for all $i$, so $n_l$ is a trivial node for $f$ and $G$ is
 transparent with $d(o)_f = o_{n_l}$. The decoding estimator is the fraction of observations in
 which $n_l$ is ON.
 \end{example}
 
-% might change because of major definition change [likely unchanged]
 \begin{example}[Trivial FON set]
 Let $G$ be as in \cref{ex:private-detectors}, with $\mathcal{O} = \{n_f : f \in \mathcal{F}\}$.
 Then $x^{s}_{n_f} = s_f$, so $d(o)_f = o_{n_f}$, and $\hat{p}_m(f)$ is the fraction of
 observations in which $n_f$ is ON.
 \end{example}
 
-% might change because of major definition change [likely unchanged]: uses only the table of ex:nontrivial-fon-two
 \begin{example}[Minimal non-trivial FON set]
 Let $G$ be as in \cref{ex:nontrivial-fon-two}, with $\mathcal{O} = \{a, b, c\}$. From the table
 in that example, the decoding map is
@@ -1037,7 +921,6 @@ We begin by discussing equivalence by observation.
 Throughout, observations are drawn as in the sampling model of the previous section: a signature
 $S$ with $\Pr(S = s) = w_p(s)$, observed through $\mathrm{obs}_G$.
 
-% might change because of major definition change [likely unchanged]
 % lean: CausalGraphs.BCG.obsProb   (CausalGraphs/Chapter1/Estimation.lean)
 % lean: CausalGraphs.BCG.obsSupport   (CausalGraphs/Chapter1/Independence.lean)
 \begin{definition}[Observation Distribution]
@@ -1050,7 +933,6 @@ $\mathrm{obs}_G(S)$: for $o \in \{\mathrm{ON}, \mathrm{OFF}\}^{\mathcal{O}}$,
 Its \emph{support} is $\operatorname{supp} P_G = \{ o : P_G(o) > 0 \}$.
 \end{definition}
 
-% might change because of major definition change [likely unchanged]: the paragraph after it says inhibitors
 % lean: CausalGraphs.BCG.ObsEquiv   (CausalGraphs/Chapter1/Independence.lean)
 \begin{definition}[Observationally Equivalent]
 \label{def:observationally-equivalent}
@@ -1058,7 +940,7 @@ Let $G$ and $G'$ be BCGs with the same set of observable nodes $\mathcal{O}$. Th
 \emph{observationally equivalent}, written $G \simeq_{\mathrm{obs}} G'$, if $P_G = P_{G'}$.
 \end{definition}
 
-The fundamental nodes, the other non-fundamental nodes, the edges, the inhibitors and the
+The fundamental nodes, the other non-fundamental nodes, the causal edges, the blocking edges and the
 probabilities of $G$ and $G'$ may all differ; only the observable nodes are shared. Since the
 definition compares two distributions for equality, $\simeq_{\mathrm{obs}}$ is an equivalence
 relation on BCGs with observable set $\mathcal{O}$.
@@ -1067,7 +949,6 @@ Observations do not distinguish observationally equivalent BCGs. Whatever
 can be recovered from observations alone is therefore a property shared by every BCG in an
 equivalence class. The examples below show several ways in which equivalent BCGs differ.
 
-% might change because of major definition change [likely unchanged]
 \begin{example}[Renaming]
 \label{ex:obs-equiv-renaming}
 If $G'$ is obtained from $G$ by renaming the fundamental nodes and the non-observable
@@ -1075,14 +956,12 @@ non-fundamental nodes, then $G \simeq_{\mathrm{obs}} G'$. The names of the hidde
 unrecoverable.
 \end{example}
 
-% might change because of major definition change [likely unchanged]
 \begin{example}[Same Wiring, Different Probabilities]
 \label{ex:obs-equiv-probabilities}
 In \cref{prop:not-identifiable} the two BCGs have the same wiring and different probability
 vectors, and are observationally equivalent.
 \end{example}
 
-% might change because of major definition change [wording]: edge (g, n) becomes ({g}, n)
 \begin{example}[Degenerate Fundamental Nodes]
 \label{ex:obs-equiv-degenerate}
 Let $G'$ be obtained from $G$ by adding a fundamental node $g$ with $p_g = 0$ and an edge
@@ -1095,7 +974,6 @@ A fundamental node $f$ is \emph{degenerate} if $p_f \in \{0, 1\}$. This example 
 the number of degenerate fundamental nodes cannot be recovered from observations.
 \end{example}
 
-% might change because of major definition change [likely unchanged]
 \begin{figure}[!ht]
 \centering
 \begin{minipage}[b]{0.4\textwidth}\centering
@@ -1124,10 +1002,9 @@ $g$ is OFF in every observation.}
 \label{fig:obs-equiv-degenerate}
 \end{figure}
 
-% might change because of major definition change [wording]: inhibitors -> blocking edges
 \begin{example}[Exchanging Fundamental Nodes]
 \label{ex:obs-equiv-xor}
-Let $\mathcal{O} = \{a, b, c\}$ and write $\oplus$ for exclusive or, realized with inhibitors
+Let $\mathcal{O} = \{a, b, c\}$ and write $\oplus$ for exclusive or, realized with blocking edges
 as in \cref{ex:nontrivial-fon-xor}. Let $G$ have fundamental nodes $f_1, f_2$ with
 $p_{f_1} = p_{f_2} = 1/2$, wired so that
 \[
@@ -1150,7 +1027,6 @@ so $a$ and $c$ are not independent, while in $G'$ they are. Then $G'$ is not equ
 $G$ for any choice of $p_{g_1}, p_{g_2}$.
 \end{example}
 
-% might change because of major definition change [likely unchanged]: drawing only: blocking edges
 \begin{figure}[!ht]
 \centering
 \begin{minipage}[b]{0.47\textwidth}\centering
@@ -1193,7 +1069,6 @@ probabilities are $1/2$.}
 The number of fundamental nodes can be recovered when the observation is transparent and no
 fundamental node is degenerate.
 
-% might change because of major definition change [likely unchanged]
 % lean: CausalGraphs.card_obsSupport   (CausalGraphs/Chapter1/Independence.lean)
 % lean: CausalGraphs.card_fundamental_eq_of_obsEquiv   (CausalGraphs/Chapter1/Independence.lean)
 % lean: CausalGraphs.card_obsSupport_le   (CausalGraphs/Chapter1/Independence.lean)
@@ -1233,7 +1108,6 @@ For a set of nodes $A \subseteq \mathcal{V}$ and a signature $s$, write
 $x^{s}_A = (x^{s}_v)_{v \in A}$. For $f \in \mathcal{F}$, write $s^{f}$ for the signature obtained
 from $s$ by switching the state of $f$.
 
-% might change because of major definition change [likely unchanged]
 % lean: CausalGraphs.BCG.depSet   (CausalGraphs/Chapter1/Independence.lean)
 \begin{definition}[Dependency Set]
 \label{def:dependency-set}
@@ -1247,7 +1121,6 @@ For a single node we write $D(v) = D(\{v\})$.
 
 From the definition, $D(A) = \bigcup_{v \in A} D(v)$, and $D(S) = S$ for $S \subseteq \mathcal{F}$.
 
-% might change because of major definition change [likely unchanged]
 % lean: CausalGraphs.BCG.Separated   (CausalGraphs/Chapter1/Independence.lean)
 % lean: CausalGraphs.BCG.IndepUnder   (CausalGraphs/Chapter1/Independence.lean)
 \begin{definition}[Separated and Independent Sets]
@@ -1267,7 +1140,6 @@ Let $A, B \subseteq \mathcal{V}$, and let $S$ be a random signature as in the sa
 The dependency sets, and hence separation, are determined by $W(G)$. Independence under $p$ is
 determined by $W(G)$ and $p$.
 
-% might change because of major definition change [becomes false]: part (2), D(v) = F(v) without inhibitors, fails: f_1 -> n and {f_1, f_2} -> n give D(n) = {f_1}; true if joint causal edges are excluded. Part (1) and D(v) in F(v) hold
 % lean: CausalGraphs.BCG.stateOn_congr   (CausalGraphs/Chapter1/Independence.lean)
 % lean: CausalGraphs.BCG.depSet_subset_fundAnc   (CausalGraphs/Chapter1/Independence.lean)
 % lean: CausalGraphs.BCG.depSet_eq_fundAnc   (CausalGraphs/Chapter1/Independence.lean)
@@ -1277,8 +1149,8 @@ Let $A \subseteq \mathcal{V}$.
 \begin{enumerate}
   \item If two signatures $s, t$ agree on $D(A)$, then $x^{s}_A = x^{t}_A$.
   \item $D(v) \subseteq F(v)$ for every node $v$, where $F(v)$ is the set of fundamental
-        ancestors of $v$ (\cref{def:inhibitor-free}). If $G$ is inhibitor-free, then
-        $D(v) = F(v)$.
+        ancestors of $v$ (\cref{def:blocking-free}). If $G$ is blocking-free and joint-free,
+        then $D(v) = F(v)$.
 \end{enumerate}
 \end{lemma}
 
@@ -1288,17 +1160,20 @@ None of these is in $D(A)$, so no step changes the states of $A$.
 
 (2) By induction along the dependency graph, $x^{s}_v$ is determined by the states in $s$ of the
 fundamental ancestors of $v$, so switching a fundamental node outside $F(v)$ does not change it.
-Now let $G$ be inhibitor-free and $f \in F(v)$. By \cref{lem:inhibitor-free-or}, $v$ is OFF when
+Now let $G$ be blocking-free and joint-free, and let $f \in F(v)$. By \cref{lem:blocking-free-or}, $v$ is OFF when
 every fundamental node is OFF, and ON when only $f$ is ON. Hence $f \in D(v)$.
 \end{proof}
 
-% might change because of major definition change [wording]: the example after the lemma: inhibited -> blocked
-With inhibitors, $D(v)$ can be smaller than $F(v)$. For example, let $h$ and $n$ have the
-single incoming edges $(f, h)$ and $(f, n)$, where $(f, n)$ is inhibited by $h$ and $(f, h)$ has no
-inhibitors. Then $h$ has the state of $f$, so $(f, n)$ is not active in any consistent state. Hence
-$n$ is OFF in every consistent state, $D(n) = \emptyset$ and $F(n) = \{f\}$.
+In general, $D(v)$ can be smaller than $F(v)$, with blocking edges or with joint edges.
+\begin{itemize}
+  \item Let $h$ and $n$ have the single incoming causal edges $(f, h)$ and $(f, n)$, where $h$ blocks
+        $(f, n)$ and there is no blocking edge on $(f, h)$. Then $h$ has the state of $f$, so $(f, n)$ is
+        not active in any consistent state. Hence $n$ is OFF in every consistent state,
+        $D(n) = \emptyset$ and $F(n) = \{f\}$.
+  \item Let $n$ have the causal edges $(f_1, n)$ and $(\{f_1, f_2\}, n)$ and no blocking edges. Then
+        $n$ is ON iff $f_1$ is ON, so $D(n) = \{f_1\}$ and $F(n) = \{f_1, f_2\}$.
+\end{itemize}
 
-% might change because of major definition change [likely unchanged]
 % lean: CausalGraphs.separation_independence   (CausalGraphs/Chapter1/Independence.lean)
 \begin{theorem}[Separation and Independence]
 \label{thm:separation-independence}
@@ -1349,7 +1224,6 @@ not separated & \cref{ex:not-separated-independent} & \cref{ex:not-separated-dep
 \end{tabular}
 \end{center}
 
-% might change because of major definition change [likely unchanged]: drawing only: blocking edges
 \begin{figure}[!ht]
 \centering
 \begin{minipage}[b]{0.31\textwidth}\centering
@@ -1399,7 +1273,6 @@ with $A = \{a\}$ and $B = \{b\}$.}
 \label{fig:separation-independence}
 \end{figure}
 
-% might change because of major definition change [likely unchanged]
 \begin{example}[Separated and Independent]
 \label{ex:separated-independent}
 In \cref{fig:separation-independence}(a), $x_a = f_1 \vee f_2$ and $x_b = f_3$. Then
@@ -1407,7 +1280,6 @@ $D(a) = \{f_1, f_2\}$ and $D(b) = \{f_3\}$ are disjoint, so $\{a\}$ and $\{b\}$ 
 \cref{thm:separation-independence}, they are independent under every $p$.
 \end{example}
 
-% might change because of major definition change [likely unchanged]
 \begin{example}[Not Separated and Independent]
 \label{ex:not-separated-independent}
 In \cref{fig:separation-independence}(b), $x_a = f_1$ and $x_b = f_1 \oplus f_2$. Then
@@ -1420,7 +1292,6 @@ $f_2$ is OFF; given $a$ OFF, $b$ is ON iff $f_2$ is ON. For $0 < p_{f_1} < 1$,
 so $\{a\} \indep_p \{b\}$ iff $p_{f_2} = 1/2$.
 \end{example}
 
-% might change because of major definition change [likely unchanged]
 \begin{example}[Not Separated and Dependent]
 \label{ex:not-separated-dependent}
 In \cref{fig:separation-independence}(c), $x_a = f_1 \vee f_2$ and $x_b = f_2 \vee f_3$. Then
@@ -1434,7 +1305,6 @@ If $0 < p_f < 1$ for every $f$, these differ, so $\{a\}$ and $\{b\}$ are depende
 $p_{f_2} \in \{0, 1\}$, then $f_2$ has a constant state and $\{a\} \indep_p \{b\}$.
 \end{example}
 
-% might change because of major definition change [likely unchanged]
 \begin{example}[Independence from Each Node of a Set]
 \label{ex:independent-pairwise}
 In \cref{fig:separation-independence}(b), let $p_{f_1} = p_{f_2} = 1/2$. Then
@@ -1445,7 +1315,6 @@ of $\{f_1, f_2\}$.
 
 We then take a look at the dependence or independence between any set of non-fundamental nodes $N \subseteq \mathcal{N}$ and the set of fundamental nodes $\mathcal{F}$.
 
-% might change because of major definition change [likely unchanged]
 % lean: CausalGraphs.independence_from_fundamental   (CausalGraphs/Chapter1/Independence.lean)
 \begin{theorem}[Independence from the Fundamental Nodes]
 \label{thm:independence-from-fundamental}
@@ -1474,21 +1343,19 @@ every fundamental node OFF, \cref{lem:all-off} shows that every entry of $\alpha
 $D(N) = \emptyset$, and \cref{thm:separation-independence} applies.
 \end{proof}
 
-% might change because of major definition change [proof]: statement holds; new proof: without blocking, all fundamental nodes ON gives every node ON
-% lean: CausalGraphs.inhibitorFree_not_indep_fundamental   (CausalGraphs/Chapter1/Independence.lean)
+% lean: CausalGraphs.blockingFree_not_indep_fundamental   (CausalGraphs/Chapter1/Independence.lean)
 \begin{corollary}
-\label{cor:inhibitor-free-dependent}
-Let $G$ be inhibitor-free with $0 < p_f < 1$ for every $f \in \mathcal{F}$. Then every non-empty
+\label{cor:blocking-free-dependent}
+Let $G$ be blocking-free with $0 < p_f < 1$ for every $f \in \mathcal{F}$. Then every non-empty
 $N \subseteq \mathcal{N}$ is dependent on $\mathcal{F}$, i.e.\ $N \indep_p \mathcal{F}$ does not
 hold.
 \end{corollary}
 
 \begin{proof}
-Let $n \in N$. Following incoming edges back from $n$ reaches a fundamental node, so
-$F(n) \neq \emptyset$. By \cref{lem:dependency-set}, $D(n) = F(n)$, so $D(N) \neq \emptyset$.
+Let $n \in N$. By \cref{lem:all-on}, $n$ is ON when every fundamental node is ON. Hence (3) of
+\cref{thm:independence-from-fundamental} does not hold, and neither does (1).
 \end{proof}
 
-% might change because of major definition change [likely unchanged]
 % lean: CausalGraphs.depSet_eq_univ_of_determines   (CausalGraphs/Chapter1/Independence.lean)
 \begin{proposition}
 \label{prop:determines-dependency}
@@ -1526,10 +1393,8 @@ For a fully observable BCG $G^*$, we further categorize based on the number of t
 
 We look at the equivalence to Boolean networks.
 
-In this section we identify ON with $1$ and OFF with $0$, and for a causal edge $e$ we write
-$\mathcal{I}(e) = \{c : (c,e) \in \mathcal{I}\}$ for its set of inhibitors.
+In this section we identify ON with $1$ and OFF with $0$.
 
-% might change because of major definition change [likely unchanged]
 % lean: CausalGraphs.BoolNet   (CausalGraphs/Chapter1/BooleanNetwork.lean)
 % lean: CausalGraphs.BoolNet.FixedPoint   (CausalGraphs/Chapter1/BooleanNetwork.lean)
 % lean: CausalGraphs.BoolNet.step   (CausalGraphs/Chapter1/BooleanNetwork.lean)
@@ -1545,22 +1410,22 @@ $x : V \to \{0,1\}$ with $x|_U = s$ and $x_v = g_v(x)$ for all $v \in V \setminu
 $x(t+1)_v = g_v(x(t))$ for $v \in V \setminus U$.
 \end{definition}
 
-% might change because of major definition change [statement]: g_n becomes the OR over edges (S, n) of the AND of S and not (AND of K) for each blocking edge
 % lean: CausalGraphs.BCG.toBoolNet   (CausalGraphs/Chapter1/BooleanNetwork.lean)
 \begin{definition}[Boolean Network of a BCG]
 \label{def:bn-of-bcg}
 The Boolean network of a BCG $G$ is $B_G = (\mathcal{V}, \mathcal{F}, (g_n)_{n \in \mathcal{N}})$
 with
 \[
-  g_n(x) = \bigvee_{(a,n) \in \mathcal{E}} \Bigl( x_a \wedge \lnot \bigvee_{c \in \mathcal{I}(a,n)} x_c \Bigr).
+  g_n(x) = \bigvee_{e = (S,n) \in \mathcal{E}} \Bigl( \bigwedge_{a \in S} x_a \wedge
+    \bigwedge_{(K,e) \in \mathcal{B}} \lnot \bigwedge_{c \in K} x_c \Bigr).
 \]
 Here $\mathrm{pa}(n)$ is the set of $u$ with $u \prec n$, so the relation of $B_G$ is the
 dependency graph of $G$, which is acyclic.
 \end{definition}
 
-% might change because of major definition change [statement]: part (2) can be stronger: no extra nodes when g_v is 0 at the all-OFF input, otherwise only the constant node is added
 % lean: CausalGraphs.equiv_boolean_networks_bcg   (CausalGraphs/Chapter1/BoolNetToBCG.lean)
 % lean: CausalGraphs.equiv_boolean_networks_bn   (CausalGraphs/Chapter1/BoolNetToBCG.lean)
+% lean: CausalGraphs.equiv_boolean_networks_same_nodes   (CausalGraphs/Chapter1/BoolNetToBCG.lean)
 \begin{theorem}[Equivalence to Boolean Networks]
 \label{thm:equiv-boolean-networks}
 \leavevmode
@@ -1570,16 +1435,21 @@ dependency graph of $G$, which is acyclic.
         Moreover, from every initial state, the synchronous dynamics of $B_G$ with input $s$
         equals $x^{s}$ from step $d+1$ on, where $d$ is the length of the longest path in the
         dependency graph.
-  \item Let $B = (V, U, (g_v))$ be an acyclic Boolean network. There is a BCG $G$ with
-        $\mathcal{F} = U \cup \{\top\}$, $p_\top = 1$ and $V \setminus U \subseteq \mathcal{N}$
-        such that for every input assignment $s$, the state $x^{s'}$ of $G$, where $s'$ extends
-        $s$ by $s'_\top = 1$, restricted to $V$ is the fixed point of $B$ for $s$.
+  \item Let $B = (V, U, (g_v))$ be an acyclic Boolean network with $U \neq \emptyset$. There is a BCG
+        $G$ with $\mathcal{F} = U \cup \{\top\}$, $\mathcal{N} = V \setminus U$ and $p_\top = 1$ such
+        that for every input assignment $s$, the state $x^{s'}$ of $G$, where $s'$ extends $s$ by
+        $s'_\top = 1$, restricted to $V$ is the fixed point of $B$ for $s$.
+  \item Let $B = (V, U, (g_v))$ be an acyclic Boolean network such that, for every
+        $v \in V \setminus U$, $g_v$ is $0$ at the all-OFF state and is not identically $0$. There is a
+        BCG $G$ with $\mathcal{F} = U$ and $\mathcal{N} = V \setminus U$ such that for every input
+        assignment $s$, the state $x^{s}$ of $G$ is the fixed point of $B$ for $s$.
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-(1) By definition, $g_n(x) = 1$ iff some $(a,n) \in \mathcal{E}$ has $x_a = 1$ and $x_c = 0$ for
-all $c \in \mathcal{I}(a,n)$, that is, iff some incoming causal edge of $n$ is active in $x$. So
+(1) By definition, $g_n(x) = 1$ iff some $e = (S,n) \in \mathcal{E}$ has $x_a = 1$ for all $a \in S$ and,
+for each $(K,e) \in \mathcal{B}$, some $c \in K$ with $x_c = 0$, that is, iff some incoming causal edge
+of $n$ is active in $x$. So
 $x_n = g_n(x)$ for all $n \in \mathcal{N}$ is the consistency condition, and uniqueness is
 \cref{thm:well-defined}.
 
@@ -1591,73 +1461,72 @@ $\delta(v) = k > 0$, then every $u \in \mathrm{pa}(v)$ has $\delta(u) < k$, so f
 the states $x(t-1)$ and $x^{s}$ agree on $\mathrm{pa}(v)$, and
 $x(t)_v = g_v(x(t-1)) = g_v(x^{s}) = x^{s}_v$. Taking $k = d$ gives the claim.
 
-(2) For each $u \in V$, add a node $\bar u \in \mathcal{N}$ with the causal edge $(\top, \bar u)$
-inhibited by $u$. In a consistent state with $x_\top = 1$ we have $x_{\bar u} = \lnot x_u$.
+(2) Let $v \in V \setminus U$, and regard $g_v$ as a function on $\{0,1\}^{\mathrm{pa}(v)}$. For each
+$\alpha \in \{0,1\}^{\mathrm{pa}(v)}$ with $g_v(\alpha) = 1$, let
+$S_\alpha = \{u \in \mathrm{pa}(v) : \alpha_u = 1\}$ if this set is non-empty, and
+$S_\alpha = \{\top\}$ otherwise. Add the causal edge $e_\alpha = (S_\alpha, v)$ and, for each
+$u \in \mathrm{pa}(v)$ with $\alpha_u = 0$, the blocking edge $(u, e_\alpha)$. The sets $S_\alpha$ are
+distinct for distinct $\alpha$, so the edges $e_\alpha$ are distinct. If $g_v \equiv 0$, choose an
+input $u_0 \in U$ and add instead the causal edge $(u_0, v)$ and the blocking edge
+$(\top, (u_0, v))$.
 
-For $v \in V \setminus U$, write $g_v$ in disjunctive normal form over $\mathrm{pa}(v)$,
-\[
-  g_v = \bigvee_{j} T_j, \qquad T_j = \bigwedge_{u \in P_j} x_u \wedge \bigwedge_{u \in Q_j} \lnot x_u .
-\]
-For each term add a node $t_{v,j} \in \mathcal{N}$ with the causal edge $(\top, t_{v,j})$,
-inhibited by $\{\bar u : u \in P_j\} \cup Q_j$, and add the causal edges $(t_{v,j}, v)$. Then
-\[
-  x_{t_{v,j}} = \lnot \Bigl( \bigvee_{u \in P_j} \lnot x_u \vee \bigvee_{u \in Q_j} x_u \Bigr) = T_j(x),
-  \qquad x_v = \bigvee_j x_{t_{v,j}} = g_v(x).
-\]
-If the normal form is empty ($g_v \equiv 0$), add instead a node $\top' \in \mathcal{N}$ with
-the causal edge $(\top, \top')$ and no inhibitors, and the causal edge $(\top, v)$ inhibited by
-$\top'$. Then $x_{\top'} = 1$, so $x_v = 0$. One node $\top'$ is used for all such $v$.
+This is a BCG. Every $v \in \mathcal{N}$ has an incoming causal edge. The sources of a blocking edge are
+not sources of the causal edge that it blocks. The dependency arcs into $v$ start at $\top$, at
+$u_0 \in U$ or at nodes of $\mathrm{pa}(v)$. The nodes $\top$ and $u_0$ have no incoming arcs, so a cycle
+would be a cycle of the relation of $B$, which is acyclic.
 
-Every node of $\mathcal{N}$ has an incoming causal edge. Every edge with an inhibitor has source
-$\top$, and $\top$ inhibits no edge, so condition (3) of \cref{def:binary-causal-graph} holds. For acyclicity, let $\delta$ be the
-longest-path depth in $B$ and put $r(\top) = -2$, $r(\top') = -1$, $r(u) = 3\delta(u)$,
-$r(\bar u) = 3\delta(u) + 1$ and $r(t_{v,j}) = 3\delta(v) - 1$. The dependency arcs of $G$ start at $\top$ or are of the form
-$\top' \to v$, $u \to \bar u$,
-$u \to t_{v,j}$ and $\bar u \to t_{v,j}$ with $u \in \mathrm{pa}(v)$ (so
-$\delta(v) \ge \delta(u) + 1$), and $t_{v,j} \to v$. Each of them strictly increases $r$, so the
-dependency graph is acyclic.
+Let $x = x^{s'}$ and $v \in V \setminus U$. Since $x_\top = 1$, the edge $e_\alpha$ is active in $x$ iff
+$x_u = 1$ for all $u \in \mathrm{pa}(v)$ with $\alpha_u = 1$ and $x_u = 0$ for all $u \in \mathrm{pa}(v)$
+with $\alpha_u = 0$, that is, iff $x$ agrees with $\alpha$ on $\mathrm{pa}(v)$. Hence $x_v = 1$ iff
+$g_v(x) = 1$. If $g_v \equiv 0$, the only incoming causal edge of $v$ is blocked by $\top$, so
+$x_v = 0$. So the restriction of $x$ to $V$ is a fixed point of $B$ for $s$. Fixed points of $B$ are
+unique, by the same induction on $\delta$ as in (1).
 
-By the displayed equalities, the restriction of $x^{s'}$ to $V$ is a fixed point of $B$ for $s$.
-Fixed points of $B$ are unique, by the same induction on $\delta$ as in (1), so it is the fixed
-point.
+(3) Use the construction of (2). By assumption, $g_v(\alpha) = 1$ implies that $\alpha$ is not all-OFF,
+and $g_v \equiv 0$ does not occur. So $\top$ is not a source of any edge, and it can be left out.
 \end{proof}
 
-% might change because of major definition change [becomes false]: x_a AND x_b becomes one joint edge, so this remark no longer applies
 \begin{remark}
-Part (2) uses the auxiliary nodes and $\top$ for the following reason. On the same set of nodes, the functions $g_n$ of
-\cref{def:bn-of-bcg} form a proper subclass of Boolean functions: each term has exactly one
-positive literal. For example $x_a \wedge x_b$ is not of this form over the inputs $\{a,b\}$: a term
-$x_u \wedge \lnot \bigvee_{c \in C} x_c$ has $u \notin C$ by condition (3) of
-\cref{def:binary-causal-graph}, so it equals $1$ at the input where only $u$ is ON. So a function of
-this form equals $1$ at the input $(1,0)$ or at $(0,1)$, while $x_a \wedge x_b$ is $0$ at
-both. Without $\top$, a BCG only computes functions that are $0$ when
-all fundamental nodes are OFF (\cref{lem:all-off}). \Cref{fig:boolean-and} shows the construction
-of part (2) for $x_a \wedge x_b$.
+The condition in (3) that $g_v$ is $0$ at the all-OFF state comes from \cref{lem:all-off}: every node of
+a BCG is OFF when every fundamental node is OFF. If all of $\mathrm{pa}(v)$ are inputs, then $g_v$ must be
+$0$ when these inputs are OFF.
+\Cref{fig:boolean-construction} shows the construction for two update functions with
+$\mathrm{pa}(v) = \{a, b\}$. For $g_v = x_a \wedge x_b$, the only $\alpha$ with $g_v(\alpha) = 1$ is
+$(1,1)$, which gives one joint edge. For $g_v = 1$ iff $x_a = x_b$, there is in addition
+$\alpha = (0,0)$, which gives the edge $(\top, v)$ blocked by $a$ and by $b$.
 \end{remark}
 
-% might change because of major definition change [becomes false]: the construction is no longer needed for x_a AND x_b
 \begin{figure}[!ht]
 \centering
+\begin{minipage}[b]{0.45\textwidth}\centering
 \begin{tikzpicture}
-  \node[fund] (T) at (0,0) {$\top$};
-  \node[fund] (a) at (0,2.2) {$a$};
-  \node[fund] (b) at (0,-2.2) {$b$};
-  \node[var] (na) at (2.4,1.8) {$\bar a$};
-  \node[var] (nb) at (2.4,-1.8) {$\bar b$};
-  \node[var] (t) at (4.8,0) {$t$};
-  \node[var] (v) at (6.6,0) {$v$};
-  \draw[edge] (T) -- node[pos=0.5, blocked] (Ta) {} (na);
-  \draw[edge] (T) -- node[pos=0.5, blocked] (Tb) {} (nb);
-  \draw[edge] (T) -- node[pos=0.45, blocked] (t1) {} node[pos=0.55, blocked] (t2) {} (t);
-  \draw[edge] (t) -- (v);
-  \draw[blockstem] (a) -- (Ta.center);
-  \draw[blockstem] (b) -- (Tb.center);
-  \draw[blockstem] (na) -- (t1.center);
-  \draw[blockstem] (nb) -- (t2.center);
-\end{tikzpicture}
-\caption{The construction of part (2) of \cref{thm:equiv-boolean-networks} for
-$g_v = x_a \wedge x_b$, with inputs $a, b$ and one term $t$. The node $\bar v$ is omitted
-because it has no outgoing edges and inhibits no edge.}
-\label{fig:boolean-and}
+  \node[fund] (a) at (0,0.9) {$a$};
+  \node[fund] (b) at (0,-0.9) {$b$};
+  \node[var] (v) at (3.4,0) {$v$};
+  \node[joint] (j) at (1.5,0) {};
+  \draw[stem] (a) -- (j);
+  \draw[stem] (b) -- (j);
+  \draw[edge] (j) -- (v);
+\end{tikzpicture}\\[1mm]
+{\small (a) $g_v = x_a \wedge x_b$}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.45\textwidth}\centering
+\begin{tikzpicture}
+  \node[fund] (a) at (0,0.9) {$a$};
+  \node[fund] (b) at (0,-0.9) {$b$};
+  \node[var] (v) at (2.9,0) {$v$};
+  \node[fund] (T) at (5.6,0) {$\top$};
+  \node[joint] (j) at (1.4,0) {};
+  \draw[stem] (a) -- (j);
+  \draw[stem] (b) -- (j);
+  \draw[edge] (j) -- (v);
+  \draw[edge] (T) -- node[pos=0.35, blocked] (m1) {} node[pos=0.65, blocked] (m2) {} (v);
+  \draw[blockstem] (a) to[bend left=25] (m1.center);
+  \draw[blockstem] (b) to[bend right=25] (m2.center);
+\end{tikzpicture}\\[1mm]
+{\small (b) $g_v = 1$ iff $x_a = x_b$}
+\end{minipage}
+\caption{The construction in the proof of \cref{thm:equiv-boolean-networks} for two update functions, with
+inputs $a, b$.}
+\label{fig:boolean-construction}
 \end{figure}
-

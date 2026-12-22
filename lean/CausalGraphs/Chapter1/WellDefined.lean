@@ -7,7 +7,8 @@ TeX: `thm:well-defined` in `files/chapters/c1 binary causal graphs.tex`:
 for every signature there is exactly one consistent state extending it.
 
 Proof idea: on a finite type, an acyclic relation is well-founded, so the state of a node
-can be defined by recursion on the dependency graph (its parents and inhibitors first).
+can be defined by recursion on the dependency graph (the sources of its incoming
+edges and of the blocking edges on them first).
 -/
 
 namespace CausalGraphs
@@ -15,8 +16,8 @@ namespace CausalGraphs
 variable {F N : Type*} [Fintype F] [Fintype N]
 
 /-- The dependency graph of a BCG is well-founded (finite + acyclic). -/
-theorem BCG.dep_wf (G : BCG F N) : WellFounded (dep G.edge G.inhib) := by
-  let R := Relation.TransGen (dep G.edge G.inhib)
+theorem BCG.dep_wf (G : BCG F N) : WellFounded (dep G.edge G.block) := by
+  let R := Relation.TransGen (dep G.edge G.block)
   have : IsTrans (Node F N) R := ⟨fun _ _ _ => Relation.TransGen.trans⟩
   have : Std.Irrefl R := ⟨G.acyclic⟩
   exact Subrelation.wf (fun h => Relation.TransGen.single h)
@@ -29,14 +30,14 @@ noncomputable def BCG.eval (G : BCG F N) (s : Signature F) : State F N :=
     match v, IH with
     | .inl f, _ => s f
     | .inr n, IH =>
-      decide (∃ a, ∃ h : G.edge a n, IH a (Or.inl h) = true ∧
-        ∀ c, ∀ hc : G.inhib c a n, IH c (Or.inr ⟨a, hc⟩) = false)
+      decide (∃ S, ∃ h : G.edge S n, (∀ a, ∀ ha : a ∈ S, IH a (Or.inl ⟨S, h, ha⟩) = true) ∧
+        ∀ K, ∀ hK : G.block K S n, ∃ c, ∃ hc : c ∈ K, IH c (Or.inr ⟨K, S, hK, hc⟩) = false)
 
 theorem BCG.eval_inl (G : BCG F N) (s : Signature F) (f : F) : G.eval s (.inl f) = s f := by
   rw [BCG.eval, WellFounded.fix_eq]
 
 theorem BCG.eval_inr (G : BCG F N) (s : Signature F) (n : N) :
-    G.eval s (.inr n) = true ↔ ∃ a, G.active (G.eval s) a n := by
+    G.eval s (.inr n) = true ↔ ∃ S, G.active (G.eval s) S n := by
   classical
   rw [BCG.eval, WellFounded.fix_eq]
   simp only [decide_eq_true_eq, BCG.active, exists_prop]
@@ -57,14 +58,7 @@ theorem BCG.consistent_unique (G : BCG F N) {x y : State F N}
     | inr n =>
       have key : x (.inr n) = true ↔ y (.inr n) = true := by
         rw [hx, hy]
-        unfold BCG.active
-        constructor
-        · rintro ⟨a, he, ha, hc⟩
-          refine ⟨a, he, (IH a (Or.inl he)) ▸ ha, fun c hci => ?_⟩
-          rw [← IH c (Or.inr ⟨a, hci⟩)]; exact hc c hci
-        · rintro ⟨a, he, ha, hc⟩
-          refine ⟨a, he, (IH a (Or.inl he)).symm ▸ ha, fun c hci => ?_⟩
-          rw [IH c (Or.inr ⟨a, hci⟩)]; exact hc c hci
+        exact exists_congr fun S => G.active_congr IH S
       cases h1 : x (.inr n) <;> cases h2 : y (.inr n) <;> simp_all
 
 /-- **Well-definedness.** For every signature there is exactly one consistent state extending it. -/

@@ -22,28 +22,32 @@ variable {F N : Type*} [Fintype F] [Fintype N]
 
 /-! ## Wiring -/
 
+/-- Causal edges, blocking edges and observable nodes. -/
+abbrev WiringData (F N : Type*) :=
+  (Finset (Node F N) → N → Prop) × (Finset (Node F N) → Finset (Node F N) → N → Prop) × Set N
+
 /-- TeX `def:wiring`: the wiring `W(G)` — `G` without `p`. (The node types `F`, `N` are part
 of the type of `G`.) -/
-def BCG.wiring (G : BCG F N) : (Node F N → N → Prop) × (Node F N → Node F N → N → Prop) × Set N :=
-  (G.edge, G.inhib, G.obsv)
+def BCG.wiring (G : BCG F N) : WiringData F N :=
+  (G.edge, G.block, G.obsv)
 
 /-- TeX `def:wiring`: the wiring on a set of nodes `S`. -/
 def BCG.wiringOn (G : BCG F N) (S : Set (Node F N)) :
-    (Node F N → N → Prop) × (Node F N → Node F N → N → Prop) × Set N :=
-  (fun a b => G.edge a b ∧ a ∈ S ∧ .inr b ∈ S,
-   fun c a b => G.inhib c a b ∧ c ∈ S ∧ a ∈ S ∧ .inr b ∈ S,
+    WiringData F N :=
+  (fun R b => G.edge R b ∧ ↑R ⊆ S ∧ .inr b ∈ S,
+   fun K R b => G.block K R b ∧ ↑K ⊆ S ∧ ↑R ⊆ S ∧ .inr b ∈ S,
    {n | n ∈ G.obsv ∧ .inr n ∈ S})
 
 /-- The states, hence the observation map, are determined by the wiring. -/
 theorem BCG.eval_eq_of_wiring_eq {G G' : BCG F N} (h : G.wiring = G'.wiring) :
     G.eval = G'.eval := by
   have he : G.edge = G'.edge := congrArg (·.1) h
-  have hi : G.inhib = G'.inhib := congrArg (·.2.1) h
+  have hb : G.block = G'.block := congrArg (·.2.1) h
   funext s
   have hc : G'.Consistent (G.eval s) := by
     have := (G.eval_consistent s).1
     unfold BCG.Consistent BCG.active at this ⊢
-    rwa [← he, ← hi]
+    rwa [← he, ← hb]
   exact G'.consistent_unique hc (G'.eval_consistent s).1 fun f => by rw [G.eval_inl, G'.eval_inl]
 
 /-! ## Signature weights -/
@@ -239,22 +243,15 @@ noncomputable def BCG.obsProb [DecidableEq F] (G : BCG F N) (o : G.obsv → Bool
 
 namespace OrNode
 
-/-- `f₁ → n ← f₂`, no inhibitors, `n` observable. -/
-def G (p : Fin 2 → unitInterval) : BCG (Fin 2) Unit where
-  edge a _ := a = .inl 0 ∨ a = .inl 1
-  inhib _ _ _ := False
-  inhib_edge _ _ _ h := h.elim
-  inhib_ne_source _ _ _ h := h.elim
-  obsv := Set.univ
-  p := p
-  has_parent _ := ⟨.inl 0, Or.inl rfl⟩
-  acyclic := acyclic_of_rank (fun | .inl _ => 0 | .inr _ => 1) (by
-    rintro u (_ | _) h
-    · exact h.elim
-    · rcases h with (rfl | rfl) | ⟨_, h⟩
-      · exact zero_lt_one
-      · exact zero_lt_one
-      · exact h.elim)
+/-- `{f₁} → n` and `{f₂} → n`, no blocking edges, `n` observable. -/
+def wires (_ : Unit) : List (Wire (Fin 2) Unit) := [({.inl 0}, []), ({.inl 1}, [])]
+
+def rank : Node (Fin 2) Unit → ℕ
+  | .inl _ => 0
+  | .inr _ => 1
+
+def G (p : Fin 2 → unitInterval) : BCG (Fin 2) Unit :=
+  .ofWires wires rank Set.univ p (by decide) (by decide)
 
 /-- The observable node `n`. -/
 def nObs (p : Fin 2 → unitInterval) : (G p).obsv := ⟨(), Set.mem_univ ()⟩
@@ -263,14 +260,8 @@ theorem eval_n (p : Fin 2 → unitInterval) (s : Signature (Fin 2)) :
     (G p).eval s (.inr ()) = (s 0 || s 1) := by
   let t : State (Fin 2) Unit := fun | .inl i => s i | .inr _ => (s 0 || s 1)
   have ht : (G p).Consistent t := by
-    rintro ⟨⟩
-    simp only [BCG.active, G, t]
-    constructor
-    · intro h
-      rcases Bool.or_eq_true_iff.1 h with h | h
-      · exact ⟨.inl 0, Or.inl rfl, h, fun _ hc => hc.elim⟩
-      · exact ⟨.inl 1, Or.inr rfl, h, fun _ hc => hc.elim⟩
-    · rintro ⟨a, (rfl | rfl), ha, -⟩ <;> simp_all
+    refine BCG.ofWires_consistent (by decide) fun b => ?_
+    simp [wires, t]
   have := (G p).consistent_unique ((G p).eval_consistent s).1 ht
     fun f => by rw [(G p).eval_inl]
   rw [this]
@@ -291,7 +282,7 @@ theorem obsProb_eq (p : Fin 2 → unitInterval) (o : (G p).obsv → Bool) :
     · intro h; funext ⟨⟨⟩, hm⟩; exact (eval_n p s).trans h
   simp only [BCG.obsProb, sum_filter, hobs, sigWeight]
   rw [sum_fin2_bool]
-  simp only [Fin.prod_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, G]
+  simp only [Fin.prod_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, G, BCG.ofWires]
   cases o (nObs p)
   · simp
   · simp; ring

@@ -81,21 +81,16 @@ variable {F N : Type*} [Fintype F] [Fintype N]
 `pa n` is the set of `u ≺ n`, and `g_n(x) = 1` iff some incoming edge of `n` is active in `x`. -/
 noncomputable def BCG.toBoolNet (G : BCG F N) : BoolNet (Node F N) where
   input := Set.range Sum.inl
-  pa v := {u | dep G.edge G.inhib u v}
+  pa v := {u | dep G.edge G.block u v}
   g v x := match v with
     | .inl _ => false
-    | .inr n => decide (∃ a, G.active x a n)
+    | .inr n => decide (∃ S, G.active x S n)
   g_dep v x y h := by
     cases v with
     | inl _ => rfl
     | inr n =>
       simp only [decide_eq_decide]
-      unfold BCG.active
-      constructor <;> rintro ⟨a, he, ha, hc⟩
-      · refine ⟨a, he, (h a (Or.inl he)) ▸ ha, fun c hci => ?_⟩
-        rw [← h c (Or.inr ⟨a, hci⟩)]; exact hc c hci
-      · refine ⟨a, he, (h a (Or.inl he)).symm ▸ ha, fun c hci => ?_⟩
-        rw [h c (Or.inr ⟨a, hci⟩)]; exact hc c hci
+      exact exists_congr fun S => G.active_congr h S
   acyclic v hv := G.acyclic v (Relation.TransGen.mono (fun _ _ h => h.2) _ _ hv)
 
 /-- The input assignment of `B_G` given by a signature. -/
@@ -119,14 +114,14 @@ theorem BCG.consistent_iff_fixedPoint (G : BCG F N) (s : Signature F) (x : State
     · cases v with
       | inl f => exact absurd ⟨f, rfl⟩ hv
       | inr n =>
-        change x (.inr n) = decide (∃ a, G.active x a n)
+        change x (.inr n) = decide (∃ S, G.active x S n)
         cases h : x (.inr n)
         · exact (decide_eq_false fun hp => by simp [(hc n).2 hp] at h).symm
         · exact (decide_eq_true ((hc n).1 h)).symm
   · rintro ⟨hi, hg⟩
     refine ⟨fun n => ?_, fun f => hi ⟨.inl f, f, rfl⟩⟩
     have := hg (.inr n) (G.toBoolNet_inr_not_input n)
-    change x (.inr n) = decide (∃ a, G.active x a n) at this
+    change x (.inr n) = decide (∃ S, G.active x S n) at this
     rw [this, decide_eq_true_iff]
 
 /-- `x^s` is the unique fixed point of `B_G` for `s`. -/

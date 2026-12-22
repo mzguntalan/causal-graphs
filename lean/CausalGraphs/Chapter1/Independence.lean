@@ -6,7 +6,7 @@ import CausalGraphs.Chapter1.Estimation
 TeX (`files/chapters/c1 binary causal graphs.tex`): `def:observation-distribution`,
 `def:observationally-equivalent`, `prop:count-fundamental`, `def:dependency-set`,
 `def:independent-sets`, `lem:dependency-set`, `thm:separation-independence`,
-`thm:independence-from-fundamental`, `cor:inhibitor-free-dependent`,
+`thm:independence-from-fundamental`, `cor:blocking-free-dependent`,
 `prop:determines-dependency`.
 
 Probabilities are finite sums of the weights `w_p(s)` over signatures.
@@ -164,13 +164,9 @@ theorem BCG.eval_congr_fundAnc (G : BCG F N) {s t : Signature F} (v : Node F N)
     cases v with
     | inl f => rw [G.eval_inl, G.eval_inl]; exact h f .refl
     | inr n =>
-      have hu : ∀ u, dep G.edge G.inhib u (.inr n) → G.eval s u = G.eval t u :=
-        fun u hu => IH u hu fun g hg => h g (hg.tail hu)
       rw [Bool.eq_iff_iff, G.eval_inr, G.eval_inr]
-      refine exists_congr fun a => and_congr_right fun he => ?_
-      rw [hu a (Or.inl he)]
-      exact and_congr_right fun _ => forall_congr' fun c => imp_congr_right fun hc => by
-        rw [hu c (Or.inr ⟨a, hc⟩)]
+      exact exists_congr fun S => G.active_congr
+        (fun u hu => IH u hu fun g hg => h g (hg.tail hu)) S
 
 /-- TeX `lem:dependency-set` (2): `D(v) ⊆ F(v)`. -/
 theorem BCG.depSet_subset_fundAnc (G : BCG F N) (v : Node F N) :
@@ -183,19 +179,14 @@ theorem BCG.depSet_subset_fundAnc (G : BCG F N) (v : Node F N) :
   have : g ≠ f := fun h => hf (h ▸ hg)
   simp [flip, this]
 
-/-- TeX `lem:dependency-set` (2): `D(v) = F(v)` without inhibitors. -/
-theorem BCG.depSet_eq_fundAnc (G : BCG F N) (hI : G.InhibitorFree) (v : Node F N) :
-    G.depSet {v} = {g | G.FundAnc g v} := by
+/-- TeX `lem:dependency-set` (2): `D(v) = F(v)` without blocking edges and joint edges. -/
+theorem BCG.depSet_eq_fundAnc (G : BCG F N) (hB : G.BlockingFree) (hJ : G.JointFree)
+    (v : Node F N) : G.depSet {v} = {g | G.FundAnc g v} := by
   refine (G.depSet_subset_fundAnc v).antisymm fun f hf => ⟨fun _ => false, fun h => ?_⟩
   have h' : G.eval (fun _ => false) v = G.eval (flip (fun _ => false) f) v :=
     congrFun h ⟨v, rfl⟩
   rw [G.eval_allOff, eq_comm, ← Bool.not_eq_true] at h'
-  exact h' ((G.eval_inhibitorFree hI _ v).2 ⟨f, hf, by simp [flip]⟩)
-
-theorem BCG.depSet_mono (G : BCG F N) {A B : Set (Node F N)} (h : A ⊆ B) :
-    G.depSet A ⊆ G.depSet B := by
-  rintro f ⟨s, hs⟩
-  exact ⟨s, fun h' => hs (funext fun v => congrFun h' ⟨v, h v.2⟩)⟩
+  exact h' ((G.eval_or hB hJ _ v).2 ⟨f, hf, by simp [flip]⟩)
 
 /-- `D(𝓕) = 𝓕`. -/
 theorem BCG.depSet_fundamental (G : BCG F N) : G.depSet (Set.range Sum.inl) = Set.univ := by
@@ -425,19 +416,16 @@ theorem independence_from_fundamental (G : BCG F N) (M : Set N) {p : F → unitI
   tfae_have 2 → 1 := fun h => h.indepUnder p
   tfae_finish
 
-/-- TeX `cor:inhibitor-free-dependent`. -/
-theorem inhibitorFree_not_indep_fundamental (G : BCG F N) (hI : G.InhibitorFree) {M : Set N}
+/-- TeX `cor:blocking-free-dependent`. -/
+theorem blockingFree_not_indep_fundamental (G : BCG F N) (hB : G.BlockingFree) {M : Set N}
     (hM : M.Nonempty) {p : F → unitInterval} (hp : ∀ f, 0 < (p f : ℝ) ∧ (p f : ℝ) < 1) :
     ¬ G.IndepUnder p (Sum.inr '' M) (Set.range Sum.inl) := by
   intro h
-  have hsep := ((independence_from_fundamental G M hp).out 1 2).1 h
-  rw [G.separated_fundamental_iff] at hsep
   obtain ⟨n, hn⟩ := hM
-  obtain ⟨g, hg⟩ := G.exists_fundAnc (.inr n)
-  have hmem : g ∈ G.depSet {.inr n} := by rw [G.depSet_eq_fundAnc hI]; exact hg
-  have hsub : ({.inr n} : Set (Node F N)) ⊆ Sum.inr '' M :=
-    Set.singleton_subset_iff.2 ⟨n, hn, rfl⟩
-  have := G.depSet_mono hsub hmem
-  exact Set.notMem_empty g (by rwa [hsep] at this)
+  have hiff : G.IndepUnder p (Sum.inr '' M) (Set.range Sum.inl) ↔
+      ∀ n ∈ M, ∀ s, G.eval s (.inr n) = false := (independence_from_fundamental G M hp).out 1 3
+  have hoff := hiff.1 h n hn fun _ => true
+  rw [G.eval_allOn hB] at hoff
+  cases hoff
 
 end CausalGraphs
