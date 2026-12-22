@@ -4,6 +4,9 @@
 
 A LaTeX book on causal graphs, written by the user to learn, study and think. Plus helper apps.
 
+User writes narratives, direction, definitions, prose, proofs, and ideas. CLAUDE helps on figures,
+layout, refactoring, and LEAN verification.
+
 ## Layout
 
 - `files/` — the book. Entry point `files/main.tex`; build output goes to `files/build/` (gitignored).
