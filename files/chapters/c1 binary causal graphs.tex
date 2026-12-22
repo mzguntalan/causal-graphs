@@ -3,7 +3,7 @@
 
 \section{Introduction}
 
-We begin with a graph with easy to understand dynamics.
+We begin with a graph with easy to understand dynamics. \Cref{fig:bcg-example} shows an example.
 
 
 
@@ -37,6 +37,43 @@ such that
 We say $G$ is \emph{fully observable} if $\mathcal{O} = \mathcal{N}$.
 % lean: CausalGraphs.BCG.FullyObservable   (CausalGraphs/Chapter1/Basic.lean)
 \end{definition}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[lab/.style={font=\footnotesize, text=black!70}]
+  % regions: F is the central ball, O is outside the dotted circle, N is everything outside the ball
+  \draw[dashed, fill=gray!6] (0,0) circle (1.55);
+  \draw[dotted, thick] (0,0) circle (2.95);
+  \draw[dashed] (0,0) circle (4.35);
+  \node[lab] at (35:1.25) {$\mathcal{F}$};
+  \node[lab] at (55:4.05) {$\mathcal{N}$};
+  \node[lab] at (55:3.25) {$\mathcal{O}$};
+  % fundamental nodes
+  \node[fund] (f1) at ( 90:0.8) {$f_1$};
+  \node[fund] (f2) at (210:0.8) {$f_2$};
+  \node[fund] (f3) at (330:0.8) {$f_3$};
+  % non-fundamental nodes
+  \node[var] (h) at (150:2.4) {$h$};
+  \node[var] (a) at (140:3.65) {$a$};
+  \node[var] (b) at (265:3.65) {$b$};
+  \node[var] (c) at ( 10:3.65) {$c$};
+  % causal edges
+  \draw[edge] (f1) to[bend right=15] (h);
+  \draw[edge] (f2) to[bend left=15] (h);
+  \draw[edge] (h) -- (a);
+  \draw[edge] (f2) to[bend right=10] coordinate[pos=0.5] (m) (b);
+  \draw[edge] (f3) to[bend left=10] (b);
+  \draw[edge] (f3) to[bend right=10] (c);
+  % inhibitor edge
+  \draw[inhib] (h) to[bend right=10] (m);
+\end{tikzpicture}
+\caption{A BCG with $\mathcal{F} = \{f_1, f_2, f_3\}$, $\mathcal{N} = \{h, a, b, c\}$ and
+$\mathcal{O} = \{a, b, c\}$. The fundamental nodes lie in the shaded disc; the non-fundamental
+nodes lie outside it, and the observable ones outside the dotted circle. The causal edges are
+$(f_1,h)$, $(f_2,h)$, $(h,a)$, $(f_2,b)$, $(f_3,b)$, $(f_3,c)$. The inhibitor edge $(h,(f_2,b))$
+is drawn as a bar ending on the edge $(f_2,b)$.}
+\label{fig:bcg-example}
+\end{figure}
 
 % lean: CausalGraphs.BCG.Consistent   (CausalGraphs/Chapter1/Basic.lean)
 \begin{definition}[Propagation]
@@ -402,3 +439,6 @@ Summary: an inhibitor-free $G^{*}$ never has a non-trivial FON set, and neither 
 $G^{*}$ with a single fundamental node. With inhibitors and $|\mathcal{F}| \geq 2$ they can
 exist, and \cref{prop:nontrivial-fon-test} decides whether a given $G^{*}$ has one.
 \end{remark}
+
+
+\section{Discovering the Fundamental Nodes}
