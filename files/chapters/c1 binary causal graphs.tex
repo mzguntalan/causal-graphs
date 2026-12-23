@@ -463,6 +463,9 @@ the number of degenerate fundamental nodes cannot be recovered from observations
 \end{tikzpicture}\\[1mm]
 {\small (b) $G'$}
 \end{minipage}
+
+\smallskip
+$G \simeq_{\mathrm{obs}} G'$
 \caption{An instance of \cref{ex:obs-equiv-degenerate} with one fundamental node $f$ in $G$. The node
 $g$ is OFF in every observation.}
 \label{fig:obs-equiv-degenerate}
@@ -527,6 +530,9 @@ $G$ for any choice of $p_{g_1}, p_{g_2}$.
 \end{tikzpicture}\\[1mm]
 {\small (b) $G'$}
 \end{minipage}
+
+\smallskip
+$G \simeq_{\mathrm{obs}} G'$
 \caption{The two BCGs of \cref{ex:obs-equiv-xor}. They are observationally equivalent when all
 probabilities are $1/2$.}
 \label{fig:obs-equiv-xor}
@@ -621,6 +627,9 @@ is not forced, it has the state of $a$ in both BCGs, and $G \simeq_{\mathrm{ctrl
     \node at (2.4,-1) {(b) $G'$};
   \end{scope}
 \end{tikzpicture}
+
+\smallskip
+$G \simeq_{\mathrm{ctrl}} G'$
 \caption{The two BCGs of \cref{ex:ctrl-equiv-between}. The node $m$ is unobservable.}
 \label{fig:ctrl-equiv-between}
 \end{figure}
@@ -663,6 +672,9 @@ active as well. The added edge does not change the state of $b$ under any forcin
     \node at (1.4,-2.8) {(b) $G'$};
   \end{scope}
 \end{tikzpicture}
+
+\smallskip
+$G \simeq_{\mathrm{ctrl}} G'$
 \caption{The two BCGs of \cref{ex:ctrl-equiv-redundant}. The joint edge $(\{a, c\}, b)$ in $G'$ is active only when $(a, b)$ is.}
 \label{fig:ctrl-equiv-redundant}
 \end{figure}
@@ -723,9 +735,159 @@ edge towards $n$ is OFF, so $n$ is ON. Thus $n$ follows the same rule in both BC
     \node at (0,-2.8) {(b) $G'$};
   \end{scope}
 \end{tikzpicture}
+
+\smallskip
+$G \simeq_{\mathrm{ctrl}} G'$
 \caption{The two BCGs of \cref{ex:ctrl-equiv-rule}. In both, $n$ is ON exactly when $a$, $b$ and $c$ do not all have the same state.}
 \label{fig:ctrl-equiv-rule}
 \end{figure}
+
+\subsection{Minimal Control Equivalence}
+\Cref{ex:ctrl-equiv-between,ex:ctrl-equiv-redundant} show that nodes and edges can be added to a BCG without changing its
+control equivalence class. It is therefore useful to restrict attention to the members of the class that have the
+lowest ``complexity''.
+
+A BCG can be minimal in its number of nodes, of causal edges or of blocking edges, and these need not be minimal at the same time. We may
+consider other notions of minimality later. For now, we minimize the following numbers one after the other, and keep $\mathcal{O}$ and
+$\mathcal{C}$ fixed. A blocking edge $(K, e)$ is called \emph{joint} if $|K| \geq 2$.
+
+% lean: TODO
+\begin{algorithm}[Simplification of $G$]
+\label{alg:simplification}
+\emph{Input:} a BCG $G$. \emph{Output:} a set of BCGs $\mathrm{MIN}(G)$.
+\begin{enumerate}
+  \item Let $M_0$ be the set of all BCGs that are control equivalent to $G$. By \cref{def:control-equivalent}, they have the same
+        $\mathcal{O}$ and $\mathcal{C}$ as $G$.
+  \item Let $M_1$ be the set of BCGs in $M_0$ with the fewest nodes.
+  \item Let $M_2$ be the set of BCGs in $M_1$ with the fewest joint blocking edges.
+  \item Let $M_3$ be the set of BCGs in $M_2$ with the fewest blocking edges.
+  \item Let $M_4$ be the set of BCGs in $M_3$ with the fewest joint causal edges.
+  \item Let $M_5$ be the set of BCGs in $M_4$ with the fewest causal edges.
+  \item Return $\mathrm{MIN}(G) = M_5$.
+\end{enumerate}
+\end{algorithm}
+
+Although $M_0$ is infinite, the search is over finitely many wirings: $G$ itself belongs to $M_0$, so only BCGs with at most $|\mathcal{V}|$ nodes
+have to be considered, and up to renaming the unobservable nodes there are finitely many wirings on these. For each wiring, one has to decide whether some
+probabilities make it control equivalent to $G$. This is a finite system of polynomial equations in the probabilities.
+
+% lean: TODO
+\begin{definition}[Minimally Control Equivalent]
+\label{def:minimally-control-equivalent}
+A BCG $\underline{G}$ is \emph{minimally control equivalent} to $G$ if $\underline{G} \in \mathrm{MIN}(G)$.
+\end{definition}
+
+The next theorem bounds the size of the output of \cref{alg:simplification}.
+
+% lean: TODO
+\begin{theorem}[Size of $\mathrm{MIN}(G)$]
+\label{thm:size-min}
+The set $\mathrm{MIN}(G)$ is non-empty, and all its members have the same number $v \leq |\mathcal{V}|$ of nodes, the same number
+$\varepsilon$ of causal edges and the same number $\beta$ of blocking edges. Up to renaming the unobservable nodes, the number of
+different wirings in $\mathrm{MIN}(G)$ is at most
+\[
+  (v - |\mathcal{O}| + 1) \binom{v\, 2^{v}}{\varepsilon} \binom{\varepsilon\, 2^{v}}{\beta} .
+\]
+\end{theorem}
+
+\begin{proof}
+We have $G \in M_0$, so $M_0 \neq \emptyset$. Each later step selects the members of a non-empty set for which a natural number is smallest. Such members exist,
+so $M_1, \dots, M_5$ are non-empty. The members of $M_1$ have the same number of nodes $v$, and $v \leq |\mathcal{V}|$ because $G \in M_0$.
+The members of $M_3$ have the same number of blocking edges, and those of $M_5$ the same number of causal edges.
+
+For the bound, the sets $\mathcal{O}$ and $\mathcal{C}$ are fixed, and there are $v - |\mathcal{O}|$ unobservable nodes. Up to renaming, they are
+described by how many of them are fundamental, which gives at most $v - |\mathcal{O}| + 1$ choices. A causal edge $(S, b)$ is one of at most
+$v\, 2^{v}$ pairs, and $\varepsilon$ of them are chosen. A blocking edge $(K, e)$ is one of at most $\varepsilon\, 2^{v}$ pairs, and $\beta$ of
+them are chosen.
+\end{proof}
+
+The bound counts wirings, and does not count the probabilities with which a wiring occurs. It is large compared with the following
+examples, in which $\mathrm{MIN}(G)$ has one or two members up to renaming.
+
+% lean: TODO
+\begin{example}[Merging Fundamental Nodes]
+\label{ex:min-merge}
+Let $\mathcal{O} = \{n\}$, and let $G$ have the causal edges $(f_1, n)$ and $(f_2, n)$ with $0 < p_{f_1}, p_{f_2} < 1$. The node $n$ is ON with probability
+$1 - (1 - p_{f_1})(1 - p_{f_2})$. Let $\underline{G}$ have one fundamental node $g$ with this probability and the causal edge $(g, n)$
+(\cref{fig:min-merge}). Then $\underline{G} \simeq_{\mathrm{ctrl}} G$. A BCG with the observable node $n$ has at least one fundamental node and one causal edge
+towards $n$, so $\underline{G}$ is minimal in every step, and up to renaming it is the only member of $\mathrm{MIN}(G)$.
+\end{example}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+  \begin{scope}
+    \node[fund] (f1) at (-1,1.5) {$f_1$};
+    \node[fund] (f2) at (1,1.5) {$f_2$};
+    \node[var] (n) at (0,0) {$n$};
+    \draw[edge] (f1) -- (n);
+    \draw[edge] (f2) -- (n);
+    \node[above=1mm of f1] {\small $p_{f_1}$};
+    \node[above=1mm of f2] {\small $p_{f_2}$};
+    \node at (0,-1) {(a) $G$};
+  \end{scope}
+  \begin{scope}[xshift=6.4cm]
+    \node[fund] (g) at (0,1.5) {$g$};
+    \node[var] (n) at (0,0) {$n$};
+    \draw[edge] (g) -- (n);
+    \node[above=1mm of g] {\small $1 - (1 - p_{f_1})(1 - p_{f_2})$};
+    \node at (0,-1) {(b) $\underline{G}$};
+  \end{scope}
+\end{tikzpicture}
+
+\smallskip
+$G \simeq_{\mathrm{ctrl}} \underline{G}$ \quad and \quad $\mathrm{MIN}(G) = \{\underline{G}\}$ up to renaming
+\caption{The two BCGs of \cref{ex:min-merge}. The number of fundamental nodes decreases from two to one.}
+\label{fig:min-merge}
+\end{figure}
+
+% lean: TODO
+\begin{example}[Two Minimal BCGs]
+\label{ex:min-two}
+Let $G$ and $G'$ be the BCGs of \cref{ex:ctrl-equiv-rule}, drawn in \cref{fig:ctrl-equiv-rule}, with $0 < p_f < 1$ for every fundamental node
+$f$. We show that $\mathrm{MIN}(G) = \{G, G'\}$ up to renaming.
+
+Let $\underline{G} \in \mathrm{MIN}(G)$. The nodes $a$, $b$, $c$ take all $8$ combinations of states with positive probability, so $\underline{G}$ has at least $3$
+fundamental nodes. Since $G$ has $3$ fundamental nodes and no unobservable non-fundamental nodes, the same holds for $\underline{G}$.
+The remaining numbers are at most those of $G$: no joint edges, $3$ blocking edges and $6$ causal edges.
+
+Force $a$ ON and $b, c$ OFF. Then $n$ is ON for every signature, including the one in which all fundamental nodes are OFF, so $(a, n)$ is a causal edge of
+$\underline{G}$. When $a$, $b$, $c$ are all forced ON, $n$ is OFF for every signature, so $(a, n)$ is blocked. A
+fundamental node cannot block it, since $n$ is ON for every signature when only $a$ is forced ON. Hence $(a, n)$ is blocked by $b$ or by
+$c$. The same argument applies to $b$ and to $c$. This gives $3$ causal edges and at least $3$ blocking edges, so each of the three edges has exactly one
+blocking edge. Each of $a$, $b$, $c$ needs at least one causal edge as well, which accounts for all $6$, and since $a$, $b$, $c$ are independent, these come from three different fundamental nodes.
+
+If $a$ blocked $(b, n)$ and $b$ blocked $(a, n)$, then forcing $a, b$ ON and $c$ OFF would make $n$ OFF, while $n$ is ON in $G$. So no two of the nodes
+block each other's edges, and the blocking edges form one of the two circles: $b$ blocks $(a,n)$, $c$ blocks $(b,n)$ and $a$ blocks $(c,n)$, which is $G$, or
+the reverse, which is $G'$.
+\end{example}
+
+Simplification can change the set of fundamental nodes. The next proposition describes the effect on the sets of observable nodes that determine the signature
+(\cref{def:observation}). These are studied further in \cref{def:fon-set}.
+
+% lean: CausalGraphs.determines_iff_of_obsEquiv   (CausalGraphs/Chapter1/Simplification.lean)
+% lean: CausalGraphs.not_determines_both_of_obsEquiv   (CausalGraphs/Chapter1/Simplification.lean)
+\begin{proposition}[Simplification and the Signature]
+\label{prop:simplification-fon}
+Let $\underline{G}$ be minimally control equivalent to $G$, or more generally let $G \simeq_{\mathrm{obs}} \underline{G}$. Suppose that all fundamental
+nodes of both BCGs have probabilities in $(0,1)$, and let $\mathcal{F}$ and $\underline{\mathcal{F}}$ be their sets of fundamental nodes.
+\begin{enumerate}
+  \item If $|\mathcal{F}| = |\underline{\mathcal{F}}|$, then a set $Q \subseteq \mathcal{O}$ determines the signature in $G$ if and only if it does in
+        $\underline{G}$.
+  \item If $|\mathcal{F}| \neq |\underline{\mathcal{F}}|$, then no set $Q \subseteq \mathcal{O}$ determines the signature in both.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+All probabilities are in $(0,1)$, so every signature has positive probability. The observations on $Q$ that occur for some signature are therefore those that have
+positive probability. Since $P_G = P_{\underline{G}}$, they are the same for $G$ and $\underline{G}$. Let $r$ be their number.
+
+The BCG $G$ has $2^{|\mathcal{F}|}$ signatures, so $Q$ determines the signature in $G$ if and only if $r = 2^{|\mathcal{F}|}$. Similarly, $Q$
+determines the signature in $\underline{G}$ if and only if $r = 2^{|\underline{\mathcal{F}}|}$. If $|\mathcal{F}| = |\underline{\mathcal{F}}|$, the two
+conditions are the same. If $|\mathcal{F}| \neq |\underline{\mathcal{F}}|$, they cannot both hold.
+\end{proof}
+
+\Cref{ex:min-merge} is an instance of the second case: $\{n\}$ determines the signature in $\underline{G}$ and not in $G$.
 
 
 \section{Observations and the Fundamental Nodes}
@@ -1181,6 +1343,9 @@ the state of $f$ in $G'$.
     \node at (1.8,-1) {(b) $G'$};
   \end{scope}
 \end{tikzpicture}
+
+\smallskip
+$G \simeq_{\mathrm{obs}} G'$ \quad and \quad $G \not\simeq_{\mathrm{ctrl}} G'$
 \caption{The two BCGs of \cref{ex:observations-wiring}, with $\mathcal{O} = \{a, b\}$ and
 $\mathcal{C} = \{a\}$. They are observationally equivalent and have different wirings on $\{a, b\}$.}
 \label{fig:observations-wiring}
@@ -1248,6 +1413,9 @@ distinguishes all three.
     \node at (0,-1.3) {(c) $G_3$};
   \end{scope}
 \end{tikzpicture}
+
+\smallskip
+$G_1 \simeq_{\mathrm{obs}} G_2 \simeq_{\mathrm{obs}} G_3$, \quad and no two of them are control equivalent
 \caption{The three BCGs of \cref{ex:observations-wiring-three}. They are observationally equivalent and have
 pairwise different wirings on $\{a, b, c\}$.}
 \label{fig:observations-wiring-three}
