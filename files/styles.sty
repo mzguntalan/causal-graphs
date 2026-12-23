@@ -22,10 +22,12 @@
 \RequirePackage{xcolor}
 \RequirePackage{array}
 \RequirePackage{tikz}
-\usetikzlibrary{arrows.meta, positioning, shapes.geometric, shapes.misc, calc, fit}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, shapes.misc, calc, fit, patterns}
 
 % ---------- Links & references (hyperref, then cleveref, last) ----------
 \definecolor{linkblue}{RGB}{30, 70, 150}
+% One bibliography per chapter; the .bib files are listed in main.tex.
+\RequirePackage[backend=biber, style=numeric, refsection=chapter, giveninits=true]{biblatex}
 \RequirePackage[colorlinks=true, linkcolor=linkblue, citecolor=linkblue, urlcolor=linkblue]{hyperref}
 \RequirePackage[capitalize, nameinlink]{cleveref}
 
@@ -84,7 +86,7 @@
 % ---------- TikZ: causal graph styles ----------
 \tikzset{
   var/.style={circle, draw, minimum size=8mm, inner sep=0pt},
-  latent/.style={var, dashed},
+  unobs/.style={var, pattern=north east lines, pattern color=gray!70},  % unobservable, non-fundamental
   edge/.style={-{Stealth[length=2.5mm]}, thick},
   biedge/.style={{Stealth[length=2.5mm]}-{Stealth[length=2.5mm]}, dashed, bend left=30},
   inhib/.style={-{Bar[width=3.5mm]}, thick, red!60!black},
