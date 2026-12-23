@@ -140,7 +140,7 @@ Some of the observable events are also events that we can make happen, or preven
   \node[fund] (f2) at (210:0.8) {$f_2$};
   \node[fund] (f3) at (330:0.8) {$f_3$};
   % non-fundamental nodes
-  \node[var] (h) at (150:2.4) {$h$};
+  \node[unobs] (h) at (150:2.4) {$h$};
   \node[ctrl] (a) at (140:3.65) {$a$};
   \node[var] (b) at (265:3.65) {$b$};
   \node[var] (c) at ( 10:3.65) {$c$};
@@ -158,7 +158,7 @@ Some of the observable events are also events that we can make happen, or preven
 \end{tikzpicture}
 \caption{A BCG with $\mathcal{F} = \{f_1, f_2, f_3\}$, $\mathcal{N} = \{h, a, b, c\}$,
 $\mathcal{O} = \{a, b, c\}$ and $\mathcal{C} = \{a\}$. From the centre outwards, the three shells contain
-the fundamental nodes, the unobservable non-fundamental nodes and the observable nodes. The
+the fundamental nodes (grey), the unobservable non-fundamental nodes (diagonally shaded) and the observable nodes (white). The
 controllable node $a$ is drawn with a double line. The causal edges are
 the joint edge $(\{f_1, f_2\}, h)$ and the edges $(h,a)$, $(f_2,b)$, $(f_3,b)$, $(f_3,c)$. The blocking
 edge $(h,(f_2,b))$ is drawn as a line ending in a cross on the edge $(f_2,b)$.}
@@ -619,7 +619,7 @@ is not forced, it has the state of $a$ in both BCGs, and $G \simeq_{\mathrm{ctrl
   \begin{scope}[xshift=7.2cm]
     \node[fund] (f) at (0,0) {$f$};
     \node[ctrl] (a) at (1.6,0) {$a$};
-    \node[var] (m) at (3.2,0) {$m$};
+    \node[unobs] (m) at (3.2,0) {$m$};
     \node[ctrl] (b) at (4.8,0) {$b$};
     \draw[edge] (f) -- (a);
     \draw[edge] (a) -- (m);
@@ -860,6 +860,77 @@ blocking edge. Each of $a$, $b$, $c$ needs at least one causal edge as well, whi
 If $a$ blocked $(b, n)$ and $b$ blocked $(a, n)$, then forcing $a, b$ ON and $c$ OFF would make $n$ OFF, while $n$ is ON in $G$. So no two of the nodes
 block each other's edges, and the blocking edges form one of the two circles: $b$ blocks $(a,n)$, $c$ blocks $(b,n)$ and $a$ blocks $(c,n)$, which is $G$, or
 the reverse, which is $G'$.
+\end{example}
+
+The next proposition concerns the unobservable nodes that lie between other nodes.
+
+% lean: TODO
+\begin{proposition}[Simplification Removes Unobservable Intermediate Nodes]
+\label{prop:simplification-unobservable}
+Suppose that for every $n \in \mathcal{O}$ there is a forcing that does not force $n$ and under which $n$ is ON with positive probability. Then no member of $\mathrm{MIN}(G)$ has an unobservable
+non-fundamental node.
+\end{proposition}
+
+\begin{proof}
+Let $H \in \mathrm{MIN}(G)$. Since $H \simeq_{\mathrm{ctrl}} G$, the assumption also holds for $H$. Suppose that $H$ has unobservable non-fundamental nodes. These nodes are never forced, so each follows its rule under every forcing.
+Going through them along the dependency graph, we substitute the rule of each into the rules that use it. This gives, for every $n \in \mathcal{O}$, a rule $g_n$ that depends only on fundamental and observable nodes. The new
+dependencies come from paths in the dependency graph of $H$, so they are acyclic.
+
+If all nodes in its input are OFF, then $g_n$ is OFF, since this holds for every rule of a BCG and is preserved by substitution. By the assumption, there is a forcing that does not force $n$ and a signature for which $n$ is ON, so $g_n$ is not
+identically OFF. By \cref{thm:equiv-boolean-networks} (3), there is a BCG with the fundamental nodes of $H$, the non-fundamental nodes $\mathcal{O}$ and the rules $g_n$. With the same probabilities, its observable nodes have the same states as in $H$
+for every signature and every forcing. Hence it is control equivalent to $G$ and has fewer nodes than $H$, which contradicts $H \in \mathrm{MIN}(G)$.
+\end{proof}
+
+The absence of an intermediate node from $\mathrm{MIN}(G)$ is thus a consequence of minimizing the number of nodes first. It is not evidence that the intermediate node does not exist.
+
+The set $\mathrm{MIN}(G)$ also depends on two choices: the state of each event that is called ON, and the order in which the numbers are minimized.
+
+% lean: TODO
+\begin{example}[The Choice of ON and OFF]
+\label{ex:min-coding}
+Let $G$ have the causal edges $(f, r)$ and $(r, i)$, with $\mathcal{O} = \{r, i\}$, $\mathcal{C} = \{r\}$ and $0 < p_f < 1$. It has $3$ nodes. Now replace $i$ by the node $j$ that is ON when $i$ is OFF. It describes the same event, recorded in the opposite way.
+A BCG for $r$ and $j$ needs at least $4$ nodes. When $r$ is forced OFF, $j$ is ON for every signature of positive probability. By \cref{lem:all-off}, if all
+fundamental nodes are OFF, then $j$ is OFF. So the signature that is all OFF has probability $0$, and some fundamental node has probability $1$. This node cannot be the only one, since $r$ is ON with probability $p_f \in (0,1)$ when it is not
+forced. \Cref{fig:min-coding} shows a BCG with $4$ nodes.
+\end{example}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+  \begin{scope}
+    \node[fund] (f) at (0,0) {$f$};
+    \node[ctrl] (r) at (1.6,0) {$r$};
+    \node[var] (i) at (3.2,0) {$i$};
+    \draw[edge] (f) -- (r);
+    \draw[edge] (r) -- (i);
+    \node at (1.6,-1) {(a) $i$ is ON when $r$ is ON};
+  \end{scope}
+  \begin{scope}[xshift=6.6cm]
+    \node[fund] (f) at (0,0) {$f$};
+    \node[ctrl] (r) at (1.6,0) {$r$};
+    \node[fund] (g) at (1.6,1.6) {$g$};
+    \node[var] (j) at (4.4,1.6) {$j$};
+    \node[above=1mm of g] {\small $p_g = 1$};
+    \draw[edge] (f) -- (r);
+    \draw[edge] (g) -- node[pos=0.5, blocked] (x) {} (j);
+    \draw[blockstem] (r) -- (x.center);
+    \node at (2.2,-1) {(b) $j$ is ON when $r$ is OFF};
+  \end{scope}
+\end{tikzpicture}
+\caption{The same event recorded in two ways. The number of nodes in $\mathrm{MIN}(G)$ depends on which state is called ON.}
+\label{fig:min-coding}
+\end{figure}
+
+% lean: TODO
+\begin{example}[The Order of Minimization]
+\label{ex:min-order}
+Let $x_1, x_2, x_3, a, b, d$ be controllable, each caused by its own fundamental node with a probability in $(0,1)$. Let $m$ be unobservable with the causal edges $(\{b, x_k\}, m)$ for $k = 1, 2, 3$, and let $p$ and $q$ be observable with the
+causal edges $(\{a, m\}, p)$ and $(\{d, m\}, q)$. There are $5$ causal edges towards $m$, $p$ and $q$.
+
+Without unobservable non-fundamental nodes, at least $6$ causal edges towards $p$ and $q$ are needed. Force $a, b, x_k$ ON and the other controllable nodes OFF. Then $p$ is ON for every signature and $q$ is OFF, so there is an edge towards
+$p$ with its sources in $\{a, b, x_k\}$. All three are sources, since $p$ is OFF when one of them is forced OFF. This gives three different edges towards $p$, and in the same way three towards $q$.
+
+\Cref{alg:simplification} minimizes the nodes first and removes $m$. If the causal edges were minimized first, a BCG without unobservable non-fundamental nodes would not be minimal.
 \end{example}
 
 Simplification can change the set of fundamental nodes. The next proposition describes the effect on the sets of observable nodes that determine the signature
@@ -1665,7 +1736,7 @@ $\hat{p}_m(f_2)$ the fraction in which $b$ or $c$ is ON. Neither estimate uses a
 In this section, we discuss tools so that we may slowly hide parts of a BCG and learn how much we can recover and how. 
 
 \subsection{Observationally Equivalent BCGs}
-We now look at what observationally equivalent BCGs (\cref{def:observationally-equivalent}) have in common.
+The following result gives a property that observationally equivalent BCGs (\cref{def:observationally-equivalent}) share.
 
 The number of fundamental nodes can be recovered when the observation is transparent and no
 fundamental node is degenerate.
@@ -2131,3 +2202,445 @@ $\alpha = (0,0)$, which gives the edge $(\top, v)$ blocked by $a$ and by $b$.
 inputs $a, b$.}
 \label{fig:boolean-construction}
 \end{figure}
+
+
+\section{Applications and Case Studies}
+\label{sec:applications}
+In this section, we apply BCGs to a few cases from physics and chemistry. The cases are demonstrations. They are not exhaustive, and they do not settle the scientific questions that they come from.
+
+Each case starts from assumptions. We choose the events that become nodes, describe each of them as ON or OFF, and take $\mathcal{O}$ and $\mathcal{C}$ from the experiments. Under these assumptions, several of the
+proposed mechanisms are control equivalent. This resembles the situation at the time, in which more than one mechanism was proposed and the available experiments did not separate them. The resemblance does not show that
+the disagreement had this cause.
+
+We take the following position. Let $G$ be a BCG, and suppose that we only have access to its observation distributions under the forcings of $\mathcal{C}$.
+\begin{quote}
+If we accept only the observations of $\mathcal{O}$ and the forcings of $\mathcal{C}$, then we have no evidence for any structure that is not shared by all BCGs in the control equivalence class of $G$.
+\end{quote}
+The set $\mathrm{MIN}(G)$ summarizes the class by its smallest members. Choosing one of them as the true mechanism is an additional assumption, for which the observations and forcings give no evidence
+(see also \cref{prop:simplification-unobservable,ex:min-coding,ex:min-order}).
+
+For each case, we proceed as follows.
+\begin{enumerate}
+  \item We express the proposed mechanisms as BCGs and determine which of them are control equivalent.
+  \item We compute $\mathrm{MIN}(G)$ and compare it with the proposed mechanisms.
+  \item Where possible, we give additional observable or controllable nodes that separate the mechanisms.
+\end{enumerate}
+
+\begin{remark}
+Similar notions exist for structural causal models, for which Bongers et al.\ study observational, interventional and counterfactual distributions and the marginalization of latent variables \cite{bongers2021}. In these
+terms, control equivalence asks for the same distributions under the interventions on $\mathcal{C}$.
+\end{remark}
+
+\subsection{From Physics}
+\label{sec:cs-phys}
+We look at two situations in physics in which several mechanisms agree with everything that can be observed and controlled.
+In the first, $\mathrm{MIN}(G)$ has one member. In the second, it has four.
+
+\subsubsection{The Magnet and the Conductor}
+Einstein's 1905 paper opens with a magnet and a conductor in relative motion \cite{phys-einstein1905}. In the account that was customary at the time, there
+are two mechanisms. If the magnet moves and the conductor is at rest, an electric field arises near the magnet and drives a current. If
+the conductor moves and the magnet is at rest, there is no such field, and an electromotive force arises in the conductor. For the same relative motion,
+the two mechanisms give the same current. The observable phenomenon depends only on the relative motion.
+
+We model this with two observable nodes: $r$, which is ON when the magnet and the conductor are in relative motion, and $i$, which is ON when there is a current. The
+experimenter can choose the relative motion, so $\mathcal{O} = \{r, i\}$ and $\mathcal{C} = \{r\}$. Let $f$ be the fundamental node that causes $r$, with $0 < p_f < 1$. In the
+customary account, there is also a fundamental node $w$, which is ON when the magnet is the one at absolute rest. No observation shows its state. The
+node $u$ is the electric field, and the node $m$ is the electromotive force.
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+  \begin{scope}
+    \node[fund] (f) at (0,1.1) {$f$};
+    \node[fund] (w) at (0,-1.1) {$w$};
+    \node[ctrl] (r) at (1.6,1.1) {$r$};
+    \node[unobs] (u) at (4,1.1) {$u$};
+    \node[unobs] (m) at (4,-1.1) {$m$};
+    \node[var] (i) at (5.6,0) {$i$};
+    \draw[edge] (f) -- (r);
+    \draw[edge] (r) -- node[pos=0.5, blocked] (x) {} (u);
+    \draw[blockstem] (w) -- (x.center);
+    \node[joint] (j) at (2.8,-0.7) {};
+    \draw[stem] (r) -- (j);
+    \draw[stem] (w) -- (j);
+    \draw[edge] (j) -- (m);
+    \draw[edge] (u) -- (i);
+    \draw[edge] (m) -- (i);
+    \node at (2.8,-2.1) {(a) $G$};
+  \end{scope}
+  \begin{scope}[xshift=8cm]
+    \node[fund] (f) at (0,0) {$f$};
+    \node[ctrl] (r) at (1.6,0) {$r$};
+    \node[var] (i) at (3.2,0) {$i$};
+    \draw[edge] (f) -- (r);
+    \draw[edge] (r) -- (i);
+    \node at (1.6,-2.1) {(b) $\underline{G}$};
+  \end{scope}
+\end{tikzpicture}
+
+\smallskip
+$G \simeq_{\mathrm{ctrl}} \underline{G}$ \quad and \quad $\mathrm{MIN}(G) = \{\underline{G}\}$ up to renaming
+\caption{The magnet and the conductor. (a) The customary account, with a node $w$ for absolute rest, a node $u$ for the electric field
+and a node $m$ for the electromotive force. (b) The account that uses only the relative motion $r$ and the current $i$.}
+\label{fig:cs-phys-magnet}
+\end{figure}
+
+% lean: TODO
+\begin{proposition}[Magnet and Conductor]
+\label{prop:cs-phys-magnet}
+Let $G$ and $\underline{G}$ be the BCGs of \cref{fig:cs-phys-magnet}, with the same $p_f \in (0,1)$ and any $p_w$. Then $G \simeq_{\mathrm{ctrl}} \underline{G}$, and
+$\mathrm{MIN}(G) = \{\underline{G}\}$ up to renaming.
+\end{proposition}
+
+\begin{proof}
+In $G$, if $r$ is OFF, then $u$, $m$ and $i$ are OFF. If $r$ is ON, then $u$ is ON when $w$ is OFF, and $m$ is ON when $w$ is ON, so $i$ is ON in both
+cases. Hence $i$ has the state of $r$ for every signature and every forcing, as in $\underline{G}$.
+
+Every BCG with $\mathcal{O} = \{r, i\}$ has at least one fundamental node, so at least $3$ nodes, and at least one causal edge towards each of $r$ and $i$. The BCG $\underline{G}$ attains
+these numbers without joint or blocking edges, so every member of $\mathrm{MIN}(G)$ has one fundamental node $f$ and one causal edge, with one source, towards each of $r$ and $i$. The source of the edge towards $i$
+is not $f$: otherwise $i$ would not depend on a forcing of $r$. So the edge is $(r, i)$, and by acyclicity the other one is
+$(f, r)$. The probability of $r$ being ON determines $p_f$.
+\end{proof}
+
+The customary BCG $G$ is therefore not in $\mathrm{MIN}(G)$. Simplification removes the node for absolute rest and the two intermediate mechanisms. The probability $p_w$ cannot
+be found from observations and forcings, because it does not affect them. For absolute rest, this agrees with
+Einstein's conclusion that his theory does not need an ``absolutely stationary space'' \cite{phys-einstein1905}. The agreement does not extend to the nodes $u$ and $m$. Einstein keeps the electric and magnetic
+forces, which depend on the state of motion of the coordinate system, and calls the electromotive force an auxiliary concept.
+
+The model leaves out the size and direction of the current and the speed of the motion. It also does not say that the field $u$ is
+unreal. It says that $u$ is not needed to describe how $i$ responds to $r$, when nothing else is observed.
+
+\subsubsection{The Direction of Influence in a Bell Experiment}
+In a Bell experiment of the CHSH type, two distant boxes each receive a binary input and return a binary output. In the experiment of Hensen et al.\ \cite{phys-hensen2015}, the
+inputs are random bits, generated so late that no signal at the speed of light can carry the input of one box to the other before the output there is recorded.
+
+Let $x$ and $y$ be the inputs and $a$ and $b$ the outputs. The experimenter can set the inputs and can only read the outputs, so we take $\mathcal{O} = \{x, y, a, b\}$
+and $\mathcal{C} = \{x, y\}$. For every choice of inputs, we require that $a$ and $b$ are each ON with probability $1/2$, and that
+\begin{equation}
+\label{eq:cs-phys-chsh}
+  \Pr\bigl(a \oplus b = x \wedge y\bigr) = 1 - q .
+\end{equation}
+This is the symmetric form of the correlations. The CHSH quantity is $S = 4(1 - 2q)$. The bound for local theories is $S \leq 2$, which is $q \geq 1/4$. The experiment found $S = 2.42 \pm 0.20$
+\cite{phys-hensen2015}, which corresponds to $q \approx 0.20$.
+
+% lean: TODO
+\begin{proposition}[A Remote Influence is Needed]
+\label{prop:cs-phys-remote}
+Let $G$ be a BCG that satisfies \cref{eq:cs-phys-chsh} for all four forcings of $x$ and $y$, with $q < 1/4$. Then the dependency graph of $G$ has a path from $y$ to $a$ or a path from $x$ to $b$.
+\end{proposition}
+
+\begin{proof}
+Suppose that there is neither. When $x$ and $y$ are forced, the state of $a$ is then a function $a(s, x)$ of the signature and $x$, and the state of $b$ is a function $b(s, y)$. Fix
+$s$. The exclusive or of $a(s,x) \oplus b(s,y)$ over the four pairs $(x,y)$ is OFF, since each term occurs twice, while the exclusive or of $x \wedge y$ over the four pairs is ON. So
+$a \oplus b = x \wedge y$ fails for at least one pair. Averaging over $s$, the four probabilities of failure add up to at least $1$, so $q \geq 1/4$.
+\end{proof}
+
+A BCG can thus reproduce the experiment only if the input of one box influences the output of the other. The remaining question is in which direction. Wood and
+Spekkens describe the de Broglie--Bohm interpretation as an example \cite{phys-woodspekkens2015}: it presumes a preferred rest frame that is hidden at the operational level, and
+the influence goes from the setting of the measurement that is first in this frame to the outcome of the other. Observers who cannot
+identify the frame cannot tell which direction is the actual one.
+
+Let $\ell$ and $\nu$ be fundamental nodes with $p_\ell = 1/2$ and $p_\nu = q$, and let $f_x$ and $f_y$ be the fundamental nodes that cause $x$ and $y$. Consider the rules
+\[
+  G_{x \to b}: \quad a = \ell \oplus \nu, \quad b = \ell \oplus (x \wedge y),
+  \qquad\qquad
+  G_{y \to a}: \quad a = \ell \oplus (x \wedge y), \quad b = \ell \oplus \nu .
+\]
+In both, $a \oplus b = \nu \oplus (x \wedge y)$, and $a$ and $b$ are each ON with probability $1/2$, because $\ell$ is. Hence both satisfy \cref{eq:cs-phys-chsh}. A wiring of $G_{x \to b}$ is drawn in \cref{fig:cs-phys-bell}, and
+$G_{y \to a}$ is its mirror image. The output $b$ in $G_{x \to b}$ is ON in three cases: $\ell$ is ON and $x$ is OFF, both $\ell$ and $x$ are ON and $y$ is OFF, or
+$x$ and $y$ are ON and $\ell$ is OFF.
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+  \node[fund] (fx) at (-1.6,3) {$f_x$};
+  \node[ctrl] (x) at (0,3) {$x$};
+  \node[ctrl] (y) at (5.2,3) {$y$};
+  \node[fund] (fy) at (6.8,3) {$f_y$};
+  \node[fund] (l) at (0,0) {$\ell$};
+  \node[fund] (n) at (-3.2,0) {$\nu$};
+  \node[var] (a) at (-1.6,-2.4) {$a$};
+  \node[var] (b) at (5.2,-2.4) {$b$};
+  \draw[edge] (fx) -- (x);
+  \draw[edge] (fy) -- (y);
+  \draw[edge] (l) -- node[pos=0.5, blocked] (m1) {} (a);
+  \draw[edge] (n) -- node[pos=0.5, blocked] (m2) {} (a);
+  \draw[blockstem] (n) -- (m1.center);
+  \draw[blockstem] (l) -- (m2.center);
+  \draw[edge] (l) to[bend right=20] node[pos=0.35, blocked] (m3) {} (b);
+  \draw[blockstem] (x) to[bend left=22] (m3.center);
+  \node[joint] (j1) at (1.9,0.5) {};
+  \draw[stem] (x) -- (j1);
+  \draw[stem] (l) -- (j1);
+  \draw[edge] (j1) -- node[pos=0.6, blocked] (m4) {} (b);
+  \draw[blockstem] (y) -- (m4.center);
+  \node[joint] (j2) at (5.2,1.2) {};
+  \draw[stem] (x) -- (j2);
+  \draw[stem] (y) -- (j2);
+  \draw[edge] (j2) to[bend left=20] node[pos=0.55, blocked] (m5) {} (b);
+  \draw[blockstem] (l) to[bend left=12] (m5.center);
+\end{tikzpicture}
+
+\smallskip
+$G_{x \to b} \simeq_{\mathrm{ctrl}} G_{y \to a}$
+\caption{The BCG $G_{x \to b}$. The nodes $a$ and $b$ are observable and not controllable. The input $x$ influences the output $b$ of the other box. The mirror image, obtained by exchanging $x$ with $y$ and $a$ with $b$, is
+$G_{y \to a}$, in which $y$ influences $a$.}
+\label{fig:cs-phys-bell}
+\end{figure}
+
+% lean: TODO
+\begin{proposition}[The Direction is Not Determined]
+\label{prop:cs-phys-direction}
+Let $G_{x \to b}$ and $G_{y \to a}$ have the same $q \in (0, 1/2)$, $p_{f_x}$ and $p_{f_y}$. Then $G_{x \to b} \simeq_{\mathrm{ctrl}} G_{y \to a}$. For all
+$(p_{f_x}, p_{f_y})$ outside a set of measure zero, both belong to $\mathrm{MIN}(G_{x \to b})$, which has four members up to renaming: two with an influence from $x$ to $b$, and two with an
+influence from $y$ to $a$.
+\end{proposition}
+
+\begin{proof}
+For fixed $x$ and $y$, both BCGs give $a$ probability $1/2$ and $a \oplus b = \nu \oplus (x \wedge y)$ with $\nu$ independent of $a$. So $(a, b)$ has the same distribution in both. The nodes $x$ and $y$ are
+wired in the same way in both and are independent of $\ell$ and $\nu$. Hence the observation distributions agree under every forcing.
+
+For the second part, let $\underline{G} \in \mathrm{MIN}(G_{x \to b})$. All $16$ states of $(x, y, a, b)$ have positive probability, so $\underline{G}$ has at least $4$ fundamental nodes. Since $G_{x \to b}$ has $8$ nodes, $\underline{G}$ has
+exactly $4$ fundamental nodes and no unobservable non-fundamental node, and its $16$ signatures correspond one to one to the $16$ observations. In both $G_{x\to b}$ and $\underline{G}$ the state is all OFF for the signature that is all OFF. For
+$p_{f_x}, p_{f_y}$ outside a set of measure zero, comparing the logarithms of the probabilities shows that the fundamental nodes of $\underline{G}$ have the probabilities $p_{f_x}$, $p_{f_y}$, $q$ and $1/2$, that $x$ and
+$y$ are caused by the first two, and that
+\begin{equation}
+\label{eq:cs-phys-rules}
+  a = \ell \oplus h, \qquad b = \ell \oplus h \oplus \nu \oplus (x \wedge y)
+\end{equation}
+for some function $h$ of the other nodes that is OFF when they are all OFF. The same holds when $x$ and $y$ are forced, since the probabilities are polynomials in $p_{f_x}$ and $p_{f_y}$ and have to agree
+for each state of $f_x$ and $f_y$.
+
+It remains to minimize the edges over the choice of $h$. If $h$ depends on $f_x$ or $f_y$, we set these two nodes to OFF in the rules of $a$ and $b$, which removes edges and blocking edges and gives rules of the
+same form. So we may take $h$ to be one of the $2^7$ functions of $\nu$, $x$, $y$. For each of these, we enumerated by computer the wirings of $a$ and $b$ without joint blocking edges, where the one that is
+decided second may also have the first as a source. The fewest blocking edges are $5$, then the fewest joint causal edges are $2$, and the fewest causal edges towards $a$ and $b$ are $5$. These numbers are attained only for
+$h = \nu$ and $h = x \wedge y$, which are the rules of $G_{x \to b}$ and $G_{y \to a}$, with two wirings each: in \cref{fig:cs-phys-bell}, the roles of $x$ and $y$ in the edges
+towards $b$ can be exchanged.
+\end{proof}
+
+Simplification thus leaves both directions. The proof of minimality relies on a computer enumeration. The four members were also checked to be control equivalent by computing their observation distributions exactly under every forcing.
+
+A BCG with a node $c$ for a signal between the boxes, for instance with $x \to c$ and with $c$ in place of $x$ in the edges towards $b$, is control equivalent to $G_{x \to b}$ as well. It has one more node, so it is not in
+$\mathrm{MIN}(G_{x \to b})$.
+
+\begin{remark}
+The conclusion depends on the assumptions of the model.
+\begin{enumerate}
+  \item Taking $x$ and $y$ to be controllable excludes explanations in which a common cause influences the inputs, since a forcing overrides the incoming edges of the forced nodes. Wood and Spekkens discuss
+        such explanations, and explanations with influences backwards in time, next to superluminal influences \cite{phys-woodspekkens2015}.
+  \item A BCG assigns a state to every node in every run. Interpretations of quantum mechanics that reject this are not described by BCGs, so \cref{prop:cs-phys-remote} is a statement about BCGs and not a proof
+        that remote influences exist.
+  \item In $G_{x \to b}$, the input $x$ has no visible effect on the distribution of $b$, and this holds only because $p_\ell = 1/2$. Wood and Spekkens show that causal explanations of these correlations need such
+        special probabilities, and they regard this as a reason to be dissatisfied with them \cite{phys-woodspekkens2015}.
+  \item The result concerns two boxes. Bancal et al.\ show that with more parties, influences of any finite speed would lead to observable signals faster than light \cite{phys-bancal2012}.
+\end{enumerate}
+\end{remark}
+
+\subsection{From Chemistry}
+\label{sec:cs-chem}
+We look at a reaction whose mechanism was disputed, and follow how the set of equivalent mechanisms changes when an experiment
+is added.
+
+\subsubsection{The Hydrogen--Iodine Reaction}
+Hydrogen and iodine react in the gas phase to form hydrogen iodide, $\mathrm{H}_2 + \mathrm{I}_2 \to 2\,\mathrm{HI}$. Iodine molecules
+also dissociate reversibly into iodine atoms. We consider two mechanisms.
+\begin{itemize}
+  \item \emph{Molecular}: a hydrogen molecule reacts with an iodine molecule in one step.
+  \item \emph{Atomic}: iodine first dissociates, and a hydrogen molecule reacts with two iodine atoms.
+\end{itemize}
+In 1959, Sullivan wrote that the reaction had long been considered to consist only of the molecular step and its reverse \cite{chem-sullivan1959}. In his
+experiments, the concentrations of both gases and the temperature were varied, between $633$ and $738$ K. In 1967, he irradiated the mixture with light of
+wavelength $578$ nm at lower temperatures, between $418$ and $520$ K, and found that hydrogen iodide is produced at a rate proportional to the square of the
+concentration of iodine atoms. He concluded that the molecular step does not occur \cite{chem-sullivan1967}.
+
+\paragraph{Experiments with heat.} Let $a$ and $b$ be ON when hydrogen and iodine are present, let $t$ be ON when the temperature is in the higher range, and let $p$ be ON when hydrogen iodide is produced in an appreciable amount. The
+experimenter sets the first three, so $\mathcal{O} = \{a, b, t, p\}$ and $\mathcal{C} = \{a, b, t\}$. Each of $a$, $b$, $t$ is caused by its own fundamental node, with a probability in $(0,1)$. The iodine atoms are an
+unobservable node $m$. The molecular mechanism $G_{\mathrm{mol}}$ has the causal edge $(\{a, b, t\}, p)$. The atomic mechanism $G_{\mathrm{at}}$ has the causal edges
+$(\{b, t\}, m)$ and $(\{a, m\}, p)$ (\cref{fig:cs-chem-heat}).
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+  \begin{scope}
+    \node[ctrl] (a) at (0,2.4) {$a$};
+    \node[ctrl] (b) at (0,1.2) {$b$};
+    \node[ctrl] (t) at (0,0) {$t$};
+    \node[var] (p) at (3.6,1.2) {$p$};
+    \node[joint] (j) at (1.8,1.2) {};
+    \draw[stem] (a) -- (j);
+    \draw[stem] (b) -- (j);
+    \draw[stem] (t) -- (j);
+    \draw[edge] (j) -- (p);
+    \node at (1.8,-1) {(a) $G_{\mathrm{mol}}$};
+  \end{scope}
+  \begin{scope}[xshift=6.6cm]
+    \node[ctrl] (a) at (0,2.4) {$a$};
+    \node[ctrl] (b) at (0,1.2) {$b$};
+    \node[ctrl] (t) at (0,0) {$t$};
+    \node[unobs] (m) at (2.2,0.6) {$m$};
+    \node[var] (p) at (4.6,1.5) {$p$};
+    \node[joint] (j) at (1.1,0.6) {};
+    \draw[stem] (b) -- (j);
+    \draw[stem] (t) -- (j);
+    \draw[edge] (j) -- (m);
+    \node[joint] (k) at (3.2,1.5) {};
+    \draw[stem] (a) -- (k);
+    \draw[stem] (m) -- (k);
+    \draw[edge] (k) -- (p);
+    \node at (2.3,-1) {(b) $G_{\mathrm{at}}$};
+  \end{scope}
+\end{tikzpicture}
+
+\smallskip
+$G_{\mathrm{mol}} \simeq_{\mathrm{ctrl}} G_{\mathrm{at}}$ \quad and \quad $\mathrm{MIN}(G_{\mathrm{at}}) = \{G_{\mathrm{mol}}\}$ up to renaming
+\caption{Two mechanisms for the experiments with heat. The nodes $a$, $b$, $t$ and $p$ stand for hydrogen, iodine, high temperature and hydrogen iodide,
+and $m$ for iodine atoms. The fundamental nodes that cause $a$, $b$ and $t$ are not drawn.}
+\label{fig:cs-chem-heat}
+\end{figure}
+
+% lean: TODO
+\begin{proposition}[Experiments with Heat]
+\label{prop:cs-chem-heat}
+$G_{\mathrm{mol}} \simeq_{\mathrm{ctrl}} G_{\mathrm{at}}$, and $\mathrm{MIN}(G_{\mathrm{at}}) = \{G_{\mathrm{mol}}\}$ up to renaming.
+\end{proposition}
+
+\begin{proof}
+In $G_{\mathrm{at}}$, $p$ is ON iff $a$ and $m$ are ON, and $m$ is ON iff $b$ and $t$ are ON. So in both BCGs, $p$ is ON iff $a$, $b$, $t$ are all ON, for every signature and
+every forcing.
+
+Let $\underline{G} \in \mathrm{MIN}(G_{\mathrm{at}})$. The nodes $a, b, t$ take all $8$ combinations of states with positive probability, so $\underline{G}$ has at least $3$ fundamental nodes. The BCG $G_{\mathrm{mol}}$
+attains this number and has no unobservable non-fundamental nodes, so the same holds for $\underline{G}$, and all its $8$ signatures have positive probability. Since $G_{\mathrm{mol}}$ has no blocking edges, neither has
+$\underline{G}$. Force $a$, $b$, $t$ ON. Then $p$ is ON for every signature, including the one in which all fundamental nodes are OFF, so there is an edge towards $p$ with all its sources in $\{a, b, t\}$. If one of $a, b, t$ is
+forced OFF instead, $p$ is OFF, so the sources are exactly $a, b, t$. By minimality, this is the only joint edge and the only edge towards $p$, and each of $a, b, t$ has one incoming edge, with one
+source. The source is not $p$, since $p$ can be OFF while $a$, $b$ or $t$ is ON, and since $a, b, t$ are independent, the sources are three different fundamental nodes.
+\end{proof}
+
+These experiments thus do not separate the two mechanisms. The member of $\mathrm{MIN}(G_{\mathrm{at}})$ has the same graph as the molecular mechanism. This is not evidence for a single molecular step: the
+edge $(\{a, b, t\}, p)$ states that hydrogen, iodine and a high temperature together are sufficient for the production of hydrogen iodide, and the atomic mechanism has the same edge after
+the unobservable node $m$ is removed.
+
+\paragraph{Experiments with light.} We add a controllable node $\ell$, which is ON when the mixture is irradiated, with its own fundamental node. Light
+dissociates iodine, so $(\{b, \ell\}, m)$ is added to every BCG that contains $m$. In the molecular mechanism, the atoms have no effect on $p$. We consider the following BCGs.
+\begin{itemize}
+  \item $H_{\mathrm{mol}}$ has the causal edges $(\{b,t\}, m)$, $(\{b,\ell\}, m)$ and $(\{a,b,t\}, p)$.
+  \item $H_{\mathrm{at}}$ has the causal edges $(\{b,t\}, m)$, $(\{b,\ell\}, m)$ and $(\{a,m\}, p)$.
+  \item $H_{\mathrm{both}}$ has the causal edges of $H_{\mathrm{at}}$ and the edge $(\{a,b,t\}, p)$. Both contribute.
+  \item $H_{\mathrm{exc}}$ has the causal edges $(\{b,t\}, m)$, $(\{b,\ell\}, m)$, $(m, e)$ and $(\{a,e\}, p)$. The unobservable node $e$ stands for iodine molecules with an energy slightly
+        below the dissociation limit, which are formed when atoms recombine.
+\end{itemize}
+The last one is a simplified form of an objection. In a study of computed trajectories, Anderson found that pairs of iodine atoms react with energies slightly below the dissociation limit, which is a
+molecular mechanism, and slightly above it, which is an atomic one. He argued that the distinction by experiment depends on how fast iodine recombines compared with how fast it relaxes, and that the old textbooks may have
+been correct \cite{chem-anderson1974}.
+
+% lean: TODO
+\begin{proposition}[Experiments with Light]
+\label{prop:cs-chem-light}
+Let $\mathcal{O} = \{a, b, t, \ell, p\}$ and $\mathcal{C} = \{a, b, t, \ell\}$, with all probabilities in $(0,1)$ and the same in all BCGs.
+\begin{enumerate}
+  \item $H_{\mathrm{mol}}$ is not observationally equivalent to $H_{\mathrm{at}}$.
+  \item $H_{\mathrm{at}}$, $H_{\mathrm{both}}$ and $H_{\mathrm{exc}}$ are control equivalent.
+  \item $\mathrm{MIN}(H_{\mathrm{at}}) = \{\underline{H}\}$ up to renaming, where $\underline{H}$ has the causal edges $(\{a,b,t\}, p)$ and $(\{a,b,\ell\}, p)$ towards $p$
+        and no node $m$ (\cref{fig:cs-chem-light}).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) With positive probability, $a, b, \ell$ are ON and $t$ is OFF. Then $p$ is OFF in $H_{\mathrm{mol}}$ and ON in $H_{\mathrm{at}}$.
+
+(2) In all three, $m$ is ON iff $b$ is ON and at least one of $t, \ell$ is ON, and $e$ has the state of $m$ in $H_{\mathrm{exc}}$. So $p$ is ON iff $a$ and $b$ are ON and at least one of $t, \ell$ is ON. The
+additional edge of $H_{\mathrm{both}}$ is active only when this is the case.
+
+(3) The rule of $p$ in $\underline{H}$ is the same, so $\underline{H} \simeq_{\mathrm{ctrl}} H_{\mathrm{at}}$. As in the proof of \cref{prop:cs-chem-heat}, a member of $\mathrm{MIN}(H_{\mathrm{at}})$ has $4$ fundamental nodes, no unobservable non-fundamental
+node and no blocking edges. Forcing $a, b, t$ ON and $\ell$ OFF makes $p$ ON for every signature, and $p$ is OFF if one of $a, b, t$ is forced OFF as well. Hence $(\{a,b,t\}, p)$ is a causal edge, and so is
+$(\{a,b,\ell\}, p)$ by the same argument. By minimality there are no other edges towards $p$, and $a, b, t, \ell$ each have one incoming edge, from four different fundamental nodes.
+\end{proof}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+  \begin{scope}
+    \node[ctrl] (a) at (0,3.6) {$a$};
+    \node[ctrl] (t) at (0,2.4) {$t$};
+    \node[ctrl] (b) at (0,1.2) {$b$};
+    \node[ctrl] (l) at (0,0) {$\ell$};
+    \node[unobs] (m) at (2.6,1.2) {$m$};
+    \node[var] (p) at (5,2.4) {$p$};
+    \node[joint] (j) at (1.2,1.8) {};
+    \draw[stem] (t) -- (j);
+    \draw[stem] (b) -- (j);
+    \draw[edge] (j) -- (m);
+    \node[joint] (i) at (1.2,0.6) {};
+    \draw[stem] (l) -- (i);
+    \draw[stem] (b) -- (i);
+    \draw[edge] (i) -- (m);
+    \node[joint] (k) at (3.6,2.4) {};
+    \draw[stem] (a) -- (k);
+    \draw[stem] (m) -- (k);
+    \draw[edge] (k) -- (p);
+    \node at (2.5,-1) {(a) $H_{\mathrm{at}}$};
+  \end{scope}
+  \begin{scope}[xshift=7.6cm]
+    \node[ctrl] (t) at (0,3.6) {$t$};
+    \node[ctrl] (a) at (0,2.4) {$a$};
+    \node[ctrl] (b) at (0,1.2) {$b$};
+    \node[ctrl] (l) at (0,0) {$\ell$};
+    \node[var] (p) at (4,1.8) {$p$};
+    \node[joint] (j) at (1.9,2.9) {};
+    \draw[stem] (t) -- (j);
+    \draw[stem] (a) -- (j);
+    \draw[stem] (b) -- (j);
+    \draw[edge] (j) -- (p);
+    \node[joint] (i) at (1.9,0.7) {};
+    \draw[stem] (l) -- (i);
+    \draw[stem] (a) -- (i);
+    \draw[stem] (b) -- (i);
+    \draw[edge] (i) -- (p);
+    \node at (2,-1) {(b) $\underline{H}$};
+  \end{scope}
+\end{tikzpicture}
+
+\smallskip
+$H_{\mathrm{at}} \simeq_{\mathrm{ctrl}} \underline{H}$ \quad and \quad $\mathrm{MIN}(H_{\mathrm{at}}) = \{\underline{H}\}$ up to renaming
+\caption{The atomic mechanism with the additional controllable node $\ell$ for light, and its simplification. The fundamental nodes that cause $a$, $b$, $t$ and $\ell$ are
+not drawn.}
+\label{fig:cs-chem-light}
+\end{figure}
+
+The added node $\ell$ separates the purely molecular mechanism from the others, and three mechanisms remain equivalent. None of them is in
+$\mathrm{MIN}(H_{\mathrm{at}})$: the simplification $\underline{H}$ states that heat and light each act together with the two gases, and contains no iodine species between them. The
+discussion is about these unobservable nodes.
+
+The next proposition describes an experiment, which we state as a hypothetical one, that would separate the atoms $m$ from the molecules $e$.
+
+% lean: TODO
+\begin{proposition}[Observing and Controlling the Iodine Species]
+\label{prop:cs-chem-species}
+Let $K_{\mathrm{at}}$ be $H_{\mathrm{at}}$ with the additional edge $(m, e)$, let $K_{\mathrm{exc}} = H_{\mathrm{exc}}$, and let $\mathcal{O} = \{a, b, t, \ell, m, e, p\}$ in both, with the same probabilities in
+$(0,1)$. If $\mathcal{C}$ is $\{a, b, t, \ell\}$ or $\{a, b, t, \ell, m\}$, then $K_{\mathrm{at}} \simeq_{\mathrm{ctrl}} K_{\mathrm{exc}}$. If $e \in \mathcal{C}$, they are not control equivalent.
+\end{proposition}
+
+\begin{proof}
+If $e$ is not forced, it has the state of $m$ in both BCGs, also when $m$ is forced. Then $p$ is ON iff $a$ and $m$ are ON in both. If $e$ is forced OFF, then $p$ is
+OFF in $K_{\mathrm{exc}}$, while in $K_{\mathrm{at}}$ it is ON with positive probability.
+\end{proof}
+
+In this model, measuring the amounts of both species is therefore not sufficient. The molecules $e$ have to be changed without changing the atoms $m$.
+
+\begin{remark}
+The model leaves out much of the chemistry, and the equivalences are statements about the model.
+\begin{enumerate}
+  \item The experiments measured rates, and Sullivan's argument is quantitative: the rate constants from the experiments with heat, computed for the atomic mechanism, have the same dependence on
+        temperature as those found with light \cite{chem-sullivan1967}. As Noyes puts it, the iodine atoms present at the higher temperatures can then account for the whole rate, and nothing is left for the molecular step
+        \cite{chem-noyes1968}. A BCG does not contain rates. This argument excludes $H_{\mathrm{both}}$, and \cref{prop:cs-chem-light} does not.
+  \item The quantitative argument was itself discussed. Noyes finds that a negligible molecular reaction conflicts with the usual rate theory, and proposes an explanation based on the large mass of iodine compared with
+        hydrogen \cite{chem-noyes1968}.
+  \item The dissociation of iodine is reversible, and an acyclic graph cannot contain both directions. The edge $(m, e)$ is one of them.
+  \item The states ON and OFF replace concentrations and temperatures. In particular, $t$ OFF stands for the range $418$ to $520$ K, in which we take the production of hydrogen iodide without light to be negligible.
+  \item Sullivan also gives a second atomic mechanism that is consistent with his data, in which a hydrogen molecule combines with one atom before it reacts with the other \cite{chem-sullivan1967}. In 1959, he attributed part of the thermal reaction, $10\%$ at $633$ K
+        and $27\%$ at $738$ K, at an iodine pressure of half an atmosphere, to a chain of steps with single atoms \cite{chem-sullivan1959}. We have not modelled these.
+\end{enumerate}
+\end{remark}
+
+
+\section{References}
+\printbibliography[heading=none]
