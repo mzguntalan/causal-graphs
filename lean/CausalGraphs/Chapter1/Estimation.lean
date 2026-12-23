@@ -22,21 +22,22 @@ variable {F N : Type*} [Fintype F] [Fintype N]
 
 /-! ## Wiring -/
 
-/-- Causal edges, blocking edges and observable nodes. -/
+/-- Causal edges, blocking edges, observable nodes and controllable nodes. -/
 abbrev WiringData (F N : Type*) :=
-  (Finset (Node F N) → N → Prop) × (Finset (Node F N) → Finset (Node F N) → N → Prop) × Set N
+  (Finset (Node F N) → N → Prop) × (Finset (Node F N) → Finset (Node F N) → N → Prop) ×
+    Set N × Set N
 
 /-- TeX `def:wiring`: the wiring `W(G)` — `G` without `p`. (The node types `F`, `N` are part
 of the type of `G`.) -/
 def BCG.wiring (G : BCG F N) : WiringData F N :=
-  (G.edge, G.block, G.obsv)
+  (G.edge, G.block, G.obsv, G.ctrl)
 
 /-- TeX `def:wiring`: the wiring on a set of nodes `S`. -/
 def BCG.wiringOn (G : BCG F N) (S : Set (Node F N)) :
     WiringData F N :=
   (fun R b => G.edge R b ∧ ↑R ⊆ S ∧ .inr b ∈ S,
    fun K R b => G.block K R b ∧ ↑K ⊆ S ∧ ↑R ⊆ S ∧ .inr b ∈ S,
-   {n | n ∈ G.obsv ∧ .inr n ∈ S})
+   {n | n ∈ G.obsv ∧ .inr n ∈ S}, {n | n ∈ G.ctrl ∧ .inr n ∈ S})
 
 /-- The states, hence the observation map, are determined by the wiring. -/
 theorem BCG.eval_eq_of_wiring_eq {G G' : BCG F N} (h : G.wiring = G'.wiring) :

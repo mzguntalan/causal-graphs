@@ -162,6 +162,8 @@ noncomputable def toBCG (hT : B.Simulable T) (p : B.SimFund T → unitInterval) 
     · exact Or.inl ⟨α, hα, hS⟩
     · exact Or.inr ⟨h0, hS⟩
   obsv := Set.univ
+  ctrl := ∅
+  ctrl_obsv := Set.empty_subset _
   p := p
   has_parent v := by
     by_cases h : ∃ α, B.g v α = true

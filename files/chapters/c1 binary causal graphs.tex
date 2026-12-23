@@ -115,6 +115,8 @@ To further aid in interpretability, we forbid a node from blocking its own outgo
 \subsection{Observability}
 In reality, we do not get to observe all events, but only a subset of them, so we can label nodes (events) as either observable or not observable. We can further partition the non-observable nodes into two classes: 1) events that we cannot observe due to a technical, intentional or practical limit, and 2) events that we can never really observe and that, to us, just act like a (possibly biased) coin toss. We call the nodes in the second class \emph{fundamental nodes}, and all other nodes, including the observable ones, \emph{non-fundamental nodes}. 
 
+Some of the observable events are also events that we can make happen, or prevent from happening, for example in an experiment. We call these \emph{controllable nodes}. Setting a controllable node to ON or OFF ourselves is called \emph{forcing}. A forced node has the state that we choose, whatever its causes are, while the rest of the graph behaves as before.
+
 
 \clearpage
 \section{Introduction}
@@ -139,7 +141,7 @@ In reality, we do not get to observe all events, but only a subset of them, so w
   \node[fund] (f3) at (330:0.8) {$f_3$};
   % non-fundamental nodes
   \node[var] (h) at (150:2.4) {$h$};
-  \node[var] (a) at (140:3.65) {$a$};
+  \node[ctrl] (a) at (140:3.65) {$a$};
   \node[var] (b) at (265:3.65) {$b$};
   \node[var] (c) at ( 10:3.65) {$c$};
   % causal edges
@@ -154,9 +156,10 @@ In reality, we do not get to observe all events, but only a subset of them, so w
   % blocking edge
   \draw[blockstem] (h) to[bend right=10] (m.center);
 \end{tikzpicture}
-\caption{A BCG with $\mathcal{F} = \{f_1, f_2, f_3\}$, $\mathcal{N} = \{h, a, b, c\}$ and
-$\mathcal{O} = \{a, b, c\}$. The fundamental nodes lie in the shaded disc; the non-fundamental
-nodes lie outside it, and the observable ones outside the dotted circle. The causal edges are
+\caption{A BCG with $\mathcal{F} = \{f_1, f_2, f_3\}$, $\mathcal{N} = \{h, a, b, c\}$,
+$\mathcal{O} = \{a, b, c\}$ and $\mathcal{C} = \{a\}$. The fundamental nodes lie in the shaded disc; the non-fundamental
+nodes lie outside it, and the observable ones outside the dotted circle. The
+controllable node $a$ is drawn with a double line. The causal edges are
 the joint edge $(\{f_1, f_2\}, h)$ and the edges $(h,a)$, $(f_2,b)$, $(f_3,b)$, $(f_3,c)$. The blocking
 edge $(h,(f_2,b))$ is drawn as a line ending in a cross on the edge $(f_2,b)$.}
 \label{fig:bcg-example}
@@ -167,7 +170,7 @@ edge $(h,(f_2,b))$ is drawn as a line ending in a cross on the edge $(f_2,b)$.}
 \label{def:binary-causal-graph}
 A \emph{binary causal graph} (BCG) is a tuple
 \[
-  G = (\mathcal{F}, \mathcal{N}, \mathcal{O}, \mathcal{E}, \mathcal{B}, p)
+  G = (\mathcal{F}, \mathcal{N}, \mathcal{O}, \mathcal{C}, \mathcal{E}, \mathcal{B}, p)
 \]
 where
 \begin{itemize}
@@ -175,6 +178,7 @@ where
         (\emph{non-fundamental nodes}) are disjoint finite sets;
         write $\mathcal{V} = \mathcal{F} \cup \mathcal{N}$;
   \item $\mathcal{O} \subseteq \mathcal{N}$ are the \emph{observable nodes};
+  \item $\mathcal{C} \subseteq \mathcal{O}$ are the \emph{controllable nodes};
   \item $\mathcal{E}$ is a set of \emph{causal edges}: pairs $(S, b)$ of a non-empty set
         $S \subseteq \mathcal{V}$, the \emph{sources}, and a node $b \in \mathcal{N}$, the
         \emph{target};
@@ -215,15 +219,31 @@ there is a blocking edge $(K, e) \in \mathcal{B}$ such that every $c \in K$ is O
 causal edges is active.
 \end{definition}
 
+% lean: CausalGraphs.BCG.Forcing   (CausalGraphs/Chapter1/Basic.lean)
+% lean: CausalGraphs.BCG.ConsistentUnder   (CausalGraphs/Chapter1/Basic.lean)
+\begin{definition}[Forcing]
+\label{def:forcing}
+A \emph{forcing} of $G$ is a map $\iota : C \to \{\mathrm{ON}, \mathrm{OFF}\}$ with
+$C \subseteq \mathcal{C}$. The nodes in $C$ are the \emph{forced nodes}. A state $x$ is
+\emph{consistent under $\iota$} if $x_c = \iota(c)$ for every forced node $c$, and every other
+$n \in \mathcal{N}$ is ON exactly when at least one of its incoming causal edges is active.
+\end{definition}
+
+For $C = \emptyset$, a state is consistent under $\iota$ iff it is consistent. A forcing does not change
+$G$: the incoming causal edges of a forced node are still edges of $G$, and they do not determine its state
+under $\iota$.
+
+% lean: CausalGraphs.well_defined_under   (CausalGraphs/Chapter1/WellDefined.lean)
 % lean: CausalGraphs.well_defined   (CausalGraphs/Chapter1/WellDefined.lean)
 \begin{theorem}[Well-definedness]
 \label{thm:well-defined}
-For every signature $s$ there is exactly one consistent state extending $s$.
+Let $\iota$ be a forcing of $G$. For every signature $s$ there is exactly one state that is consistent under
+$\iota$ and extends $s$. In particular, there is exactly one consistent state extending $s$.
 \end{theorem}
 
 \begin{proof}
 Write $u \prec v$ when the dependency graph has an arc $u \to v$; by \cref{def:propagation},
-the state of a non-fundamental node $n$ in a consistent state is determined by the states of the
+whether an incoming causal edge of $n$ is active is determined by the states of the
 nodes $u \prec n$ (the sources of its incoming causal edges, and of the blocking edges on them).
 
 \emph{Step 1: there is no infinite backward chain $\dots \prec v_2 \prec v_1 \prec v_0$.}
@@ -235,23 +255,26 @@ $\prec$-minimal element, and we may define functions and prove statements by rec
 
 \emph{Step 2: existence.} Define $x$ by recursion along $\prec$:
 \begin{align*}
-  x_f = \mathrm{ON} &\iff s_f = \mathrm{ON} && (f \in \mathcal{F}), \\
-  x_n = \mathrm{ON} &\iff \text{there is } (S,n) \in \mathcal{E} \text{ with } x_a = \mathrm{ON}
-    \text{ for all } a \in S && (n \in \mathcal{N}) \\
-  &\phantom{\iff} \text{ such that every } (K,(S,n)) \in \mathcal{B} \text{ has some } c \in K
+  x_f &= s_f && (f \in \mathcal{F}), \\
+  x_c &= \iota(c) && (c \text{ forced}), \\
+  x_n = \mathrm{ON} &\iff \text{there is } (S,n) \in \mathcal{E} && (\text{other } n \in \mathcal{N}) \\
+  &\phantom{\iff} \text{ with } x_a = \mathrm{ON} \text{ for all } a \in S \\
+  &\phantom{\iff} \text{ and every } (K,(S,n)) \in \mathcal{B} \text{ has some } c \in K
     \text{ with } x_c = \mathrm{OFF}.
 \end{align*}
 The definition of $x_n$ refers to $x_a$ and $x_c$ with $a, c \prec n$, so the recursion is valid. By construction $x$ extends $s$, and the defining clause for $x_n$ is exactly
-the consistency condition, so $x$ is consistent.
+the condition for nodes that are not forced, so $x$ is consistent under $\iota$.
 
-\emph{Step 3: uniqueness.} Let $x, y$ be consistent and extend $s$. We show $x_v = y_v$ for
+\emph{Step 3: uniqueness.} Let $x, y$ be consistent under $\iota$ and extend $s$. We show $x_v = y_v$ for
 all $v$ by induction along $\prec$. If $v = f \in \mathcal{F}$, then $x_f = s_f = y_f$.
-If $v = n \in \mathcal{N}$, assume $x_u = y_u$ for all $u \prec n$. Every node mentioned in
-the consistency condition for $n$ is such a $u$, so an incoming causal edge of $n$ is active in $x$
+If $v = c$ is forced, then $x_c = \iota(c) = y_c$.
+If $v = n \in \mathcal{N}$ is not forced, assume $x_u = y_u$ for all $u \prec n$. Every node mentioned in
+the condition for $n$ is such a $u$, so an incoming causal edge of $n$ is active in $x$
 iff it is active in $y$. Hence $x_n = \mathrm{ON} \iff y_n = \mathrm{ON}$, i.e.\ $x_n = y_n$.
 \end{proof}
 
-From now on, for a signature $s$ we write $x^{s}$ for this unique consistent state.
+From now on, for a signature $s$ we write $x^{s}$ for the unique consistent state extending $s$, and
+$x^{s,\iota}$ for the unique state that is consistent under $\iota$ and extends $s$.
 
 \subsection{Observation and Transparency}
 
@@ -269,9 +292,8 @@ $\mathrm{obs}_G = \mathrm{obs}_{\mathcal{O}}$.
 \begin{definition}[Transparency]
 \label{def:transparency}
 $G$ is \emph{transparent} if $\mathrm{obs}_G$ is injective, i.e.\ the observable nodes
-determine the signature. $G$ is \emph{possibly transparent} if some choice of observable nodes
-$\mathcal{O}' \subseteq \mathcal{N}$ makes it transparent, i.e.\ some $\mathcal{O}'$
-determines the signature.
+determine the signature. $G$ is \emph{possibly transparent} if some set
+$\mathcal{O}' \subseteq \mathcal{N}$ determines the signature.
 \end{definition}
 
 Note that $\mathrm{obs}_G$ need not be a bijection: it maps the $2^{|\mathcal{F}|}$ signatures
@@ -319,8 +341,7 @@ We write $G^{*}$ for a fully observable BCG, i.e.\ one with $\mathcal{O} = \math
 \begin{definition}[FON Set, FON Family]
 \label{def:fon-set}
 Let $G^{*}$ be a fully observable BCG. A \emph{fundamental observation node set} (FON set) of
-$G^{*}$ is a set $O_F \subseteq \mathcal{O}$ such that $G^{*}$ with $O_F$ in place of
-$\mathcal{O}$ is still transparent; equivalently, $O_F$ determines the signature. The
+$G^{*}$ is a set $O_F \subseteq \mathcal{O}$ that determines the signature. The
 \emph{FON family} of $G^{*}$ is
 \[
   \mathfrak{F}(G^{*}) = \{\, O_F \subseteq \mathcal{O} : O_F \text{ is a FON set of } G^{*} \,\}.
@@ -726,14 +747,14 @@ Let us formally define wiring as follows.
 % lean: CausalGraphs.BCG.wiringOn   (CausalGraphs/Chapter1/Estimation.lean)
 \begin{definition}[Wiring]
 \label{def:wiring}
-The \emph{wiring} of a BCG $G = (\mathcal{F}, \mathcal{N}, \mathcal{O}, \mathcal{E}, \mathcal{B}, p)$
+The \emph{wiring} of a BCG $G = (\mathcal{F}, \mathcal{N}, \mathcal{O}, \mathcal{C}, \mathcal{E}, \mathcal{B}, p)$
 is
 \[
-  W(G) = (\mathcal{F}, \mathcal{N}, \mathcal{O}, \mathcal{E}, \mathcal{B}),
+  W(G) = (\mathcal{F}, \mathcal{N}, \mathcal{O}, \mathcal{C}, \mathcal{E}, \mathcal{B}),
 \]
 that is, $G$ without $p$. For a set of nodes $Q \subseteq \mathcal{V}$, the \emph{wiring on $Q$} is
 \[
-  W_Q(G) = (\mathcal{F} \cap Q,\ \mathcal{N} \cap Q,\ \mathcal{O} \cap Q,\ \mathcal{E}_Q,\ \mathcal{B}_Q),
+  W_Q(G) = (\mathcal{F} \cap Q,\ \mathcal{N} \cap Q,\ \mathcal{O} \cap Q,\ \mathcal{C} \cap Q,\ \mathcal{E}_Q,\ \mathcal{B}_Q),
 \]
 where $\mathcal{E}_Q = \{(S,b) \in \mathcal{E} : S \subseteq Q,\ b \in Q\}$ and
 $\mathcal{B}_Q = \{(K,e) \in \mathcal{B} : K \subseteq Q,\ e \in \mathcal{E}_Q\}$.
@@ -940,7 +961,7 @@ Let $G$ and $G'$ be BCGs with the same set of observable nodes $\mathcal{O}$. Th
 \emph{observationally equivalent}, written $G \simeq_{\mathrm{obs}} G'$, if $P_G = P_{G'}$.
 \end{definition}
 
-The fundamental nodes, the other non-fundamental nodes, the causal edges, the blocking edges and the
+The fundamental nodes, the other non-fundamental nodes, the controllable nodes, the causal edges, the blocking edges and the
 probabilities of $G$ and $G'$ may all differ; only the observable nodes are shared. Since the
 definition compares two distributions for equality, $\simeq_{\mathrm{obs}}$ is an equivalence
 relation on BCGs with observable set $\mathcal{O}$.
@@ -952,7 +973,7 @@ equivalence class. The examples below show several ways in which equivalent BCGs
 \begin{example}[Renaming]
 \label{ex:obs-equiv-renaming}
 If $G'$ is obtained from $G$ by renaming the fundamental nodes and the non-observable
-non-fundamental nodes, then $G \simeq_{\mathrm{obs}} G'$. The names of the hidden nodes are
+non-fundamental nodes, then $G \simeq_{\mathrm{obs}} G'$. The names of the unobservable nodes are
 unrecoverable.
 \end{example}
 

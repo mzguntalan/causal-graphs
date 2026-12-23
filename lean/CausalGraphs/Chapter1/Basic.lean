@@ -39,6 +39,10 @@ structure BCG (F N : Type*) [Fintype F] [Fintype N] where
   block_edge : ∀ K S b, block K S b → edge S b
   /-- observable nodes `𝓞 ⊆ 𝓝` -/
   obsv : Set N
+  /-- controllable nodes `𝓒 ⊆ 𝓞` -/
+  ctrl : Set N
+  /-- every controllable node is observable -/
+  ctrl_obsv : ctrl ⊆ obsv
   /-- probability of each fundamental node being ON -/
   p : F → unitInterval
   /-- (1) every non-fundamental node has an incoming causal edge -/
@@ -73,6 +77,27 @@ def BCG.active (G : BCG F N) (x : State F N) (S : Finset (Node F N)) (b : N) : P
 a non-fundamental node is ON iff some incoming causal edge is active. -/
 def BCG.Consistent (G : BCG F N) (x : State F N) : Prop :=
   ∀ n, x (.inr n) = true ↔ ∃ S, G.active x S n
+
+/-- A forcing (TeX: `def:forcing`): an assignment of ON or OFF to some controllable nodes. -/
+structure BCG.Forcing (G : BCG F N) where
+  /-- the assigned state, or `none` if the node is not forced -/
+  val : N → Option Bool
+  /-- only controllable nodes are forced -/
+  controllable : ∀ n v, val n = some v → n ∈ G.ctrl
+
+/-- The forcing that forces no node. -/
+def BCG.noForcing (G : BCG F N) : G.Forcing := ⟨fun _ => none, fun _ _ h => by cases h⟩
+
+/-- TeX `def:forcing`: `x` is consistent under `ι` if every forced node has its assigned state
+and every other non-fundamental node follows the propagation rule. -/
+def BCG.ConsistentUnder (G : BCG F N) (ι : G.Forcing) (x : State F N) : Prop :=
+  ∀ n, match ι.val n with
+    | some v => x (.inr n) = v
+    | none => x (.inr n) = true ↔ ∃ S, G.active x S n
+
+/-- Without forced nodes, consistency under a forcing is consistency. -/
+theorem BCG.consistentUnder_noForcing (G : BCG F N) (x : State F N) :
+    G.ConsistentUnder G.noForcing x ↔ G.Consistent x := Iff.rfl
 
 /-- `x` extends the signature `s`. -/
 def Extends (x : State F N) (s : Signature F) : Prop :=

@@ -31,7 +31,7 @@ theorem acyclic_of_rank {edge : Finset (Node F N) → N → Prop}
     | tail _ hab ih => exact ih.trans (h _ _ hab)
   exact fun hv => lt_irrefl _ (this v v hv)
 
-/-- The BCG with the listed edges. -/
+/-- The BCG with the listed edges and no controllable nodes. -/
 def BCG.ofWires (w : N → List (Wire F N)) (r : Node F N → ℕ) (obsv : Set N)
     (p : F → unitInterval) (hne : ∀ b, w b ≠ []) (hw : ∀ b, ∀ e ∈ w b, e.Valid r b) :
     BCG F N where
@@ -41,6 +41,8 @@ def BCG.ofWires (w : N → List (Wire F N)) (r : Node F N → ℕ) (obsv : Set N
   block_nonempty := by rintro K _ b ⟨e, he, rfl, hK⟩; exact ((hw b e he).2 K hK).1
   block_edge := by rintro K _ b ⟨e, he, rfl, -⟩; exact ⟨e, he, rfl⟩
   obsv := obsv
+  ctrl := ∅
+  ctrl_obsv := Set.empty_subset _
   p := p
   has_parent b := by
     obtain ⟨e, he⟩ := List.exists_mem_of_ne_nil _ (hne b)

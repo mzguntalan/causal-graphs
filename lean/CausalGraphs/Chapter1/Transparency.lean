@@ -24,26 +24,26 @@ noncomputable def BCG.obs (G : BCG F N) : Signature F → G.obsv → Bool := G.o
 /-- TeX `def:transparency`: the observable nodes determine the signature. -/
 def BCG.Transparent (G : BCG F N) : Prop := Function.Injective G.obs
 
-/-- TeX `def:transparency`: some choice of observable nodes makes `G` transparent. -/
+/-- TeX `def:transparency`: some set of non-fundamental nodes determines the signature. -/
 def BCG.PossiblyTransparent (G : BCG F N) : Prop :=
-  ∃ O : Set N, ({ G with obsv := O } : BCG F N).Transparent
+  ∃ O : Set N, G.Determines O
 
 /-- The fully observable version of `G`. -/
-def BCG.fullyObserved (G : BCG F N) : BCG F N := { G with obsv := Set.univ }
+def BCG.fullyObserved (G : BCG F N) : BCG F N :=
+  { G with obsv := Set.univ, ctrl_obsv := Set.subset_univ _ }
 
 /-- `eval` does not depend on which nodes are observable. -/
-theorem BCG.eval_withObsv (G : BCG F N) (O : Set N) :
-    ({ G with obsv := O } : BCG F N).eval = G.eval := by
+theorem BCG.eval_fullyObserved (G : BCG F N) : G.fullyObserved.eval = G.eval := by
   funext s
-  let G' : BCG F N := { G with obsv := O }
-  have h' := G'.eval_consistent s
+  have h' := G.fullyObserved.eval_consistent s
   exact G.consistent_unique h'.1 (G.eval_consistent s).1
     (fun f => by rw [h'.2 f, G.eval_inl])
 
-theorem BCG.transparent_withObsv (G : BCG F N) (O : Set N) :
-    ({ G with obsv := O } : BCG F N).Transparent ↔ G.Determines O := by
+theorem BCG.transparent_fullyObserved (G : BCG F N) :
+    G.fullyObserved.Transparent ↔ G.Determines Set.univ := by
   unfold BCG.Transparent BCG.Determines BCG.obs BCG.obsOn
-  rw [G.eval_withObsv O]
+  rw [G.eval_fullyObserved]
+  rfl
 
 /-- **Monotonicity** (TeX `lem:observation-monotone`): observing more never hurts. -/
 theorem BCG.Determines.mono (G : BCG F N) {O O' : Set N} (hsub : O ⊆ O')
@@ -57,12 +57,8 @@ theorem BCG.Determines.mono (G : BCG F N) {O O' : Set N} (hsub : O ⊆ O')
 `G` is possibly transparent iff its fully observable version is transparent. -/
 theorem possiblyTransparent_iff (G : BCG F N) :
     G.PossiblyTransparent ↔ G.fullyObserved.Transparent := by
-  constructor
-  · rintro ⟨O, hO⟩
-    rw [BCG.transparent_withObsv] at hO
-    exact (BCG.transparent_withObsv G Set.univ).2 (BCG.Determines.mono G (Set.subset_univ O) hO)
-  · intro h
-    exact ⟨Set.univ, h⟩
+  rw [G.transparent_fullyObserved]
+  exact ⟨fun ⟨O, hO⟩ => BCG.Determines.mono G (Set.subset_univ O) hO, fun h => ⟨Set.univ, h⟩⟩
 
 /-- TeX `cor:trivial-transparent`:
 observable trivial detectors for every fundamental node make `G` transparent. -/
