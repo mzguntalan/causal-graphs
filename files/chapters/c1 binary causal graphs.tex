@@ -128,13 +128,13 @@ Some of the observable events are also events that we can make happen, or preven
 \begin{figure}[!ht]
 \centering
 \begin{tikzpicture}[lab/.style={font=\footnotesize, text=black!70}]
-  % regions: F is the central ball, O is outside the dotted circle, N is everything outside the ball
-  \draw[dashed, fill=gray!6] (0,0) circle (1.55);
-  \draw[dotted, thick] (0,0) circle (2.95);
+  % shells, from the centre outwards: F, N \ O, O
   \draw[dashed] (0,0) circle (4.35);
+  \draw[dashed, fill=gray!8] (0,0) circle (2.95);
+  \draw[dashed, fill=gray!22] (0,0) circle (1.55);
   \node[lab] at (35:1.25) {$\mathcal{F}$};
-  \node[lab] at (55:4.05) {$\mathcal{N}$};
-  \node[lab] at (55:3.25) {$\mathcal{O}$};
+  \node[lab] at (55:2.25) {$\mathcal{N} \setminus \mathcal{O}$};
+  \node[lab] at (55:3.65) {$\mathcal{O}$};
   % fundamental nodes
   \node[fund] (f1) at ( 90:0.8) {$f_1$};
   \node[fund] (f2) at (210:0.8) {$f_2$};
@@ -157,8 +157,8 @@ Some of the observable events are also events that we can make happen, or preven
   \draw[blockstem] (h) to[bend right=10] (m.center);
 \end{tikzpicture}
 \caption{A BCG with $\mathcal{F} = \{f_1, f_2, f_3\}$, $\mathcal{N} = \{h, a, b, c\}$,
-$\mathcal{O} = \{a, b, c\}$ and $\mathcal{C} = \{a\}$. The fundamental nodes lie in the shaded disc; the non-fundamental
-nodes lie outside it, and the observable ones outside the dotted circle. The
+$\mathcal{O} = \{a, b, c\}$ and $\mathcal{C} = \{a\}$. From the centre outwards, the three shells contain
+the fundamental nodes, the unobservable non-fundamental nodes and the observable nodes. The
 controllable node $a$ is drawn with a double line. The causal edges are
 the joint edge $(\{f_1, f_2\}, h)$ and the edges $(h,a)$, $(f_2,b)$, $(f_3,b)$, $(f_3,c)$. The blocking
 edge $(h,(f_2,b))$ is drawn as a line ending in a cross on the edge $(f_2,b)$.}
