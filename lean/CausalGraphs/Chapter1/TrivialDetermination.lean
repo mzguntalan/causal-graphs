@@ -3,7 +3,7 @@ import CausalGraphs.Chapter1.WellDefined
 /-!
 # Trivial Determination of the Fundamental Nodes
 
-TeX: `thm:trivial-determination` in `files/chapters/c1 binary causal graphs.tex`.
+TeX: `thm:trivial-determination` in `files/chapters/`.
 -/
 
 namespace CausalGraphs

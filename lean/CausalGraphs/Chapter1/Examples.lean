@@ -4,7 +4,7 @@ import CausalGraphs.Chapter1.Wires
 /-!
 # Examples of non-trivial FON sets
 
-TeX (`files/chapters/c1 binary causal graphs.tex`): `ex:nontrivial-fon-two`,
+TeX (`files/chapters/`): `ex:nontrivial-fon-two`,
 `ex:nontrivial-fon-xor`, `ex:nontrivial-fon-joint`.
 -/
 

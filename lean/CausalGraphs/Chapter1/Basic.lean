@@ -3,7 +3,7 @@ import Mathlib
 /-!
 # Chapter 1 — Binary Causal Graphs: definitions
 
-Mirrors `files/chapters/c1 binary causal graphs.tex`, Definition `def:binary-causal-graph`.
+Mirrors `files/chapters/`, Definition `def:binary-causal-graph`.
 The TeX is the source of truth; this file must say the same thing.
 
 * Nodes are `F ⊕ N`: fundamental nodes `F`, non-fundamental nodes `N` (disjoint by construction).

@@ -3,7 +3,7 @@ import CausalGraphs.Chapter1.FON
 /-!
 # Existence of non-trivial FON sets
 
-TeX (`files/chapters/c1 binary causal graphs.tex`): `lem:all-off`, `lem:all-on`,
+TeX (`files/chapters/`): `lem:all-off`, `lem:all-on`,
 `def:blocking-free`, `lem:blocking-free-or`, `prop:nontrivial-fon-test`,
 `thm:blocking-free-no-nontrivial`, `thm:single-fundamental`.
 -/

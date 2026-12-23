@@ -3,7 +3,7 @@ import CausalGraphs.Chapter1.Control
 /-!
 # Fundamental observation nodes of equivalent BCGs
 
-TeX (`files/chapters/c1 binary causal graphs.tex`): `prop:simplification-fon`.
+TeX (`files/chapters/`): `prop:simplification-fon`.
 -/
 
 namespace CausalGraphs

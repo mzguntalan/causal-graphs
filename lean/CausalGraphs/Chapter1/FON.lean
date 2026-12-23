@@ -3,7 +3,7 @@ import CausalGraphs.Chapter1.Transparency
 /-!
 # Fundamental Observation Node (FON) sets
 
-TeX (`files/chapters/c1 binary causal graphs.tex`): `def:fon-set`, `def:trivial-node`,
+TeX (`files/chapters/`): `def:fon-set`, `def:trivial-node`,
 `def:trivial-fon`, `prop:trivial-node-unique-f`, `prop:trivial-fon-is-fon`,
 `thm:trivial-fon-exists`, `thm:trivial-fon-unique`.
 

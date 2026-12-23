@@ -3,7 +3,7 @@ import CausalGraphs.Chapter1.WellDefined
 /-!
 # Boolean networks
 
-TeX (`files/chapters/c1 binary causal graphs.tex`): `def:boolean-network`, `def:bn-of-bcg`,
+TeX (`files/chapters/`): `def:boolean-network`, `def:bn-of-bcg`,
 `thm:equiv-boolean-networks` (part 1).
 
 `g v` is given for every node; for inputs it is never used (the TeX only gives `g_v` for

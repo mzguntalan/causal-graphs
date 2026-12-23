@@ -3,7 +3,7 @@ import CausalGraphs.Chapter1.Basic
 /-!
 # Well-definedness of the propagation rule
 
-TeX: `thm:well-defined` in `files/chapters/c1 binary causal graphs.tex`:
+TeX: `thm:well-defined` in `files/chapters/`:
 for every signature there is exactly one consistent state extending it.
 
 Proof idea: on a finite type, an acyclic relation is well-founded, so the state of a node

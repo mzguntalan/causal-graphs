@@ -5,7 +5,7 @@ import Mathlib.Probability.Moments.Variance
 /-!
 # Estimating the fundamental probabilities from a known wiring
 
-TeX (`files/chapters/c1 binary causal graphs.tex`): `def:wiring`, `def:decoding-estimator`,
+TeX (`files/chapters/`): `def:wiring`, `def:decoding-estimator`,
 `lem:decoded-bernoulli`, `thm:decoding-consistent`.
 
 Sampling model: a probability space `(Ω, μ)` and random signatures `S k : Ω → Signature F`,

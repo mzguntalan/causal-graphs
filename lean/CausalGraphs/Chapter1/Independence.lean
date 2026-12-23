@@ -3,7 +3,7 @@ import CausalGraphs.Chapter1.Estimation
 /-!
 # Observational equivalence, separation and independence
 
-TeX (`files/chapters/c1 binary causal graphs.tex`): `def:observation-distribution`,
+TeX (`files/chapters/`): `def:observation-distribution`,
 `def:observationally-equivalent`, `prop:count-fundamental`, `def:dependency-set`,
 `def:independent-sets`, `lem:dependency-set`, `thm:separation-independence`,
 `thm:independence-from-fundamental`, `cor:blocking-free-dependent`,

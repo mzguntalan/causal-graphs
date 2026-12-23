@@ -3,7 +3,7 @@ import CausalGraphs.Chapter1.TrivialDetermination
 /-!
 # Observation and transparency
 
-TeX (`files/chapters/c1 binary causal graphs.tex`): `def:observation`, `def:transparency`,
+TeX (`files/chapters/`): `def:observation`, `def:transparency`,
 `lem:observation-monotone`, `thm:possibly-transparent`, `cor:trivial-transparent`.
 -/
 

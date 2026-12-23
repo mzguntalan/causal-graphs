@@ -3,7 +3,7 @@ import CausalGraphs.Chapter1.Independence
 /-!
 # Control equivalence
 
-TeX (`files/chapters/c1 binary causal graphs.tex`): `def:observation-under-forcing`,
+TeX (`files/chapters/`): `def:observation-under-forcing`,
 `def:control-equivalent`, `prop:control-implies-observational`.
 -/
 

@@ -3,7 +3,7 @@ import CausalGraphs.Chapter1.BooleanNetwork
 /-!
 # Every acyclic Boolean network is simulated by a BCG on the same nodes and constants
 
-TeX: `thm:equiv-boolean-networks` (2) and (3) in `files/chapters/c1 binary causal graphs.tex`.
+TeX: `thm:equiv-boolean-networks` (2) and (3) in `files/chapters/`.
 
 Fundamental nodes are the inputs and a set `T` of constants: `T = Unit` (the node `⊤`) for (2)
 and `T = Empty` for (3). Non-fundamental nodes are the nodes `v ∉ U`.

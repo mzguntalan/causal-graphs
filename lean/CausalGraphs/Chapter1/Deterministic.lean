@@ -4,7 +4,7 @@ import CausalGraphs.Chapter1.Estimation
 /-!
 # Deterministic and non-deterministic BCGs
 
-TeX (`files/chapters/c1 binary causal graphs.tex`): `def:possible-signature`,
+TeX (`files/chapters/`): `def:possible-signature`,
 `def:fundamentally-deterministic`, `def:observationally-deterministic`,
 `thm:fundamentally-observationally-deterministic`.
 -/

@@ -124,7 +124,6 @@ Some of the observable events are also events that we can make happen, or preven
 \Cref{fig:bcg-example} shows an example figure to aid in the definition. Please note that the dashed circles are disjoint and do not represent inclusion. The figure is drawn this way to emphasize that observability lies in between two unobservable ``spaces'' (the set of fundamental nodes and the set of unobservable non-fundamental nodes). 
 
 
-
 \begin{figure}[!ht]
 \centering
 \begin{tikzpicture}[lab/.style={font=\footnotesize, text=black!70}]
@@ -276,7 +275,20 @@ iff it is active in $y$. Hence $x_n = \mathrm{ON} \iff y_n = \mathrm{ON}$, i.e.\
 From now on, for a signature $s$ we write $x^{s}$ for the unique consistent state extending $s$, and
 $x^{s,\iota}$ for the unique state that is consistent under $\iota$ and extends $s$.
 
-\subsection{Observation and Transparency}
+% lean: CausalGraphs.BCG.eval_allOff   (CausalGraphs/Chapter1/NonTrivialFON.lean)
+\begin{lemma}[All OFF]
+\label{lem:all-off}
+If every fundamental node is OFF, then every node is OFF.
+\end{lemma}
+
+\begin{proof}
+By induction along the dependency graph (\cref{thm:well-defined}). A non-fundamental node $n$
+that is ON needs an active incoming causal edge $(S, n)$, so every $a \in S$ is ON. The set $S$ is
+non-empty and its nodes come before $n$ in the dependency graph, so they are OFF by the induction
+hypothesis. Hence $n$ is OFF.
+\end{proof}
+
+\subsection{Observation}
 
 % lean: CausalGraphs.BCG.obs   (CausalGraphs/Chapter1/Transparency.lean)
 \begin{definition}[Observation]
@@ -286,47 +298,6 @@ $\mathrm{obs}_O(s) = (x^{s}_n)_{n \in O}$. We say $O$ \emph{determines the signa
 $\mathrm{obs}_O$ is injective. The \emph{observation} of $G$ is
 $\mathrm{obs}_G = \mathrm{obs}_{\mathcal{O}}$.
 \end{definition}
-
-% lean: CausalGraphs.BCG.Transparent   (CausalGraphs/Chapter1/Transparency.lean)
-% lean: CausalGraphs.BCG.PossiblyTransparent   (CausalGraphs/Chapter1/Transparency.lean)
-\begin{definition}[Transparency]
-\label{def:transparency}
-$G$ is \emph{transparent} if $\mathrm{obs}_G$ is injective, i.e.\ the observable nodes
-determine the signature. $G$ is \emph{possibly transparent} if some set
-$\mathcal{O}' \subseteq \mathcal{N}$ determines the signature.
-\end{definition}
-
-Note that $\mathrm{obs}_G$ need not be a bijection: it maps the $2^{|\mathcal{F}|}$ signatures
-into $2^{|\mathcal{O}|}$ possible observations. Transparency is about whether two different
-signatures give the same observation.
-
-% lean: CausalGraphs.BCG.Determines.mono   (CausalGraphs/Chapter1/Transparency.lean)
-\begin{lemma}[Observing more does not hurt]
-\label{lem:observation-monotone}
-If $O \subseteq O' \subseteq \mathcal{N}$ and $O$ determines the signature, then so does $O'$.
-\end{lemma}
-
-\begin{proof}
-Let $s, t$ be signatures with $\mathrm{obs}_{O'}(s) = \mathrm{obs}_{O'}(t)$. Restricting to
-$O \subseteq O'$ gives $\mathrm{obs}_{O}(s) = \mathrm{obs}_{O}(t)$, so $s = t$ since $O$
-determines the signature.
-\end{proof}
-
-% lean: CausalGraphs.possiblyTransparent_iff   (CausalGraphs/Chapter1/Transparency.lean)
-\begin{theorem}
-\label{thm:possibly-transparent}
-$G$ is possibly transparent if and only if its fully observable version
-(the same BCG with $\mathcal{O} = \mathcal{N}$) is transparent.
-\end{theorem}
-
-\begin{proof}
-The states $x^{s}$ do not depend on which nodes are observable, so the fully observable version
-is transparent iff $\mathcal{N}$ determines the signature.
-($\Leftarrow$) Take $\mathcal{O}' = \mathcal{N}$.
-($\Rightarrow$) If some $\mathcal{O}' \subseteq \mathcal{N}$ determines the signature, so does
-$\mathcal{N}$ by \cref{lem:observation-monotone}.
-\end{proof}
-
 
 \subsection{Deterministic and Non-Deterministic BCGs}
 Fundamental nodes play a key role in the kind of observations that we can have. When every
@@ -374,6 +345,148 @@ so $s \neq t$, and there is a fundamental node $f$ with $s_f \neq t_f$. Thus $f$
 signatures and OFF in the other. Since both signatures are possible, $p_f > 0$ and $p_f < 1$. This
 contradicts $p_f \in \{0,1\}$.
 \end{proof}
+
+\section{Remarks on Equivalences to Other Graphical Structures}
+
+We look at the equivalence to Boolean networks.
+
+In this section we identify ON with $1$ and OFF with $0$.
+
+% lean: CausalGraphs.BoolNet   (CausalGraphs/Chapter1/BooleanNetwork.lean)
+% lean: CausalGraphs.BoolNet.FixedPoint   (CausalGraphs/Chapter1/BooleanNetwork.lean)
+% lean: CausalGraphs.BoolNet.step   (CausalGraphs/Chapter1/BooleanNetwork.lean)
+\begin{definition}[Acyclic Boolean Network]
+\label{def:boolean-network}
+An \emph{acyclic Boolean network with inputs} is a tuple $B = (V, U, (g_v)_{v \in V \setminus U})$
+where $V$ is a finite set, $U \subseteq V$ is the set of \emph{inputs}, and each
+$g_v : \{0,1\}^V \to \{0,1\}$ depends only on the coordinates in a set
+$\mathrm{pa}(v) \subseteq V$, such that the relation $u \to v \iff u \in \mathrm{pa}(v)$ is
+acyclic. For an input assignment $s : U \to \{0,1\}$, a \emph{fixed point} is a map
+$x : V \to \{0,1\}$ with $x|_U = s$ and $x_v = g_v(x)$ for all $v \in V \setminus U$. The
+\emph{synchronous dynamics} with input $s$ is $x(t+1)_u = s_u$ for $u \in U$ and
+$x(t+1)_v = g_v(x(t))$ for $v \in V \setminus U$.
+\end{definition}
+
+% lean: CausalGraphs.BCG.toBoolNet   (CausalGraphs/Chapter1/BooleanNetwork.lean)
+\begin{definition}[Boolean Network of a BCG]
+\label{def:bn-of-bcg}
+The Boolean network of a BCG $G$ is $B_G = (\mathcal{V}, \mathcal{F}, (g_n)_{n \in \mathcal{N}})$
+with
+\[
+  g_n(x) = \bigvee_{e = (S,n) \in \mathcal{E}} \Bigl( \bigwedge_{a \in S} x_a \wedge
+    \bigwedge_{(K,e) \in \mathcal{B}} \lnot \bigwedge_{c \in K} x_c \Bigr).
+\]
+Here $\mathrm{pa}(n)$ is the set of $u$ with $u \prec n$, so the relation of $B_G$ is the
+dependency graph of $G$, which is acyclic.
+\end{definition}
+
+% lean: CausalGraphs.equiv_boolean_networks_bcg   (CausalGraphs/Chapter1/BoolNetToBCG.lean)
+% lean: CausalGraphs.equiv_boolean_networks_bn   (CausalGraphs/Chapter1/BoolNetToBCG.lean)
+% lean: CausalGraphs.equiv_boolean_networks_same_nodes   (CausalGraphs/Chapter1/BoolNetToBCG.lean)
+\begin{theorem}[Equivalence to Boolean Networks]
+\label{thm:equiv-boolean-networks}
+\leavevmode
+\begin{enumerate}
+  \item Let $G$ be a BCG and $s$ a signature. A state $x$ is consistent and extends $s$ iff it is
+        a fixed point of $B_G$ for $s$. In particular $x^{s}$ is the unique fixed point.
+        Moreover, from every initial state, the synchronous dynamics of $B_G$ with input $s$
+        equals $x^{s}$ from step $d+1$ on, where $d$ is the length of the longest path in the
+        dependency graph.
+  \item Let $B = (V, U, (g_v))$ be an acyclic Boolean network with $U \neq \emptyset$. There is a BCG
+        $G$ with $\mathcal{F} = U \cup \{\top\}$, $\mathcal{N} = V \setminus U$ and $p_\top = 1$ such
+        that for every input assignment $s$, the state $x^{s'}$ of $G$, where $s'$ extends $s$ by
+        $s'_\top = 1$, restricted to $V$ is the fixed point of $B$ for $s$.
+  \item Let $B = (V, U, (g_v))$ be an acyclic Boolean network such that, for every
+        $v \in V \setminus U$, $g_v$ is $0$ at the all-OFF state and is not identically $0$. There is a
+        BCG $G$ with $\mathcal{F} = U$ and $\mathcal{N} = V \setminus U$ such that for every input
+        assignment $s$, the state $x^{s}$ of $G$ is the fixed point of $B$ for $s$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) By definition, $g_n(x) = 1$ iff some $e = (S,n) \in \mathcal{E}$ has $x_a = 1$ for all $a \in S$ and,
+for each $(K,e) \in \mathcal{B}$, some $c \in K$ with $x_c = 0$, that is, iff some incoming causal edge
+of $n$ is active in $x$. So
+$x_n = g_n(x)$ for all $n \in \mathcal{N}$ is the consistency condition, and uniqueness is
+\cref{thm:well-defined}.
+
+For the dynamics, let $\delta(v)$ be the length of the longest dependency path ending at $v$. We
+show by induction on $k$ that for $t \ge k+1$, every $v$ with $\delta(v) \le k$ has
+$x(t)_v = x^{s}_v$. If $\delta(v) = 0$, then $v$ has no dependencies; since every node of
+$\mathcal{N}$ has an incoming edge, $v \in \mathcal{F}$, and $x(t)_v = s_v$ for $t \ge 1$. If
+$\delta(v) = k > 0$, then every $u \in \mathrm{pa}(v)$ has $\delta(u) < k$, so for $t \ge k+1$
+the states $x(t-1)$ and $x^{s}$ agree on $\mathrm{pa}(v)$, and
+$x(t)_v = g_v(x(t-1)) = g_v(x^{s}) = x^{s}_v$. Taking $k = d$ gives the claim.
+
+(2) Let $v \in V \setminus U$, and regard $g_v$ as a function on $\{0,1\}^{\mathrm{pa}(v)}$. For each
+$\alpha \in \{0,1\}^{\mathrm{pa}(v)}$ with $g_v(\alpha) = 1$, let
+$S_\alpha = \{u \in \mathrm{pa}(v) : \alpha_u = 1\}$ if this set is non-empty, and
+$S_\alpha = \{\top\}$ otherwise. Add the causal edge $e_\alpha = (S_\alpha, v)$ and, for each
+$u \in \mathrm{pa}(v)$ with $\alpha_u = 0$, the blocking edge $(u, e_\alpha)$. The sets $S_\alpha$ are
+distinct for distinct $\alpha$, so the edges $e_\alpha$ are distinct. If $g_v \equiv 0$, choose an
+input $u_0 \in U$ and add instead the causal edge $(u_0, v)$ and the blocking edge
+$(\top, (u_0, v))$.
+
+This is a BCG. Every $v \in \mathcal{N}$ has an incoming causal edge. The sources of a blocking edge are
+not sources of the causal edge that it blocks. The dependency arcs into $v$ start at $\top$, at
+$u_0 \in U$ or at nodes of $\mathrm{pa}(v)$. The nodes $\top$ and $u_0$ have no incoming arcs, so a cycle
+would be a cycle of the relation of $B$, which is acyclic.
+
+Let $x = x^{s'}$ and $v \in V \setminus U$. Since $x_\top = 1$, the edge $e_\alpha$ is active in $x$ iff
+$x_u = 1$ for all $u \in \mathrm{pa}(v)$ with $\alpha_u = 1$ and $x_u = 0$ for all $u \in \mathrm{pa}(v)$
+with $\alpha_u = 0$, that is, iff $x$ agrees with $\alpha$ on $\mathrm{pa}(v)$. Hence $x_v = 1$ iff
+$g_v(x) = 1$. If $g_v \equiv 0$, the only incoming causal edge of $v$ is blocked by $\top$, so
+$x_v = 0$. So the restriction of $x$ to $V$ is a fixed point of $B$ for $s$. Fixed points of $B$ are
+unique, by the same induction on $\delta$ as in (1).
+
+(3) Use the construction of (2). By assumption, $g_v(\alpha) = 1$ implies that $\alpha$ is not all-OFF,
+and $g_v \equiv 0$ does not occur. So $\top$ is not a source of any edge, and it can be left out.
+\end{proof}
+
+\begin{remark}
+The condition in (3) that $g_v$ is $0$ at the all-OFF state comes from \cref{lem:all-off}: every node of
+a BCG is OFF when every fundamental node is OFF. If all of $\mathrm{pa}(v)$ are inputs, then $g_v$ must be
+$0$ when these inputs are OFF.
+\Cref{fig:boolean-construction} shows the construction for two update functions with
+$\mathrm{pa}(v) = \{a, b\}$. For $g_v = x_a \wedge x_b$, the only $\alpha$ with $g_v(\alpha) = 1$ is
+$(1,1)$, which gives one joint edge. For $g_v = 1$ iff $x_a = x_b$, there is in addition
+$\alpha = (0,0)$, which gives the edge $(\top, v)$ blocked by $a$ and by $b$.
+\end{remark}
+
+\begin{figure}[!ht]
+\centering
+\begin{minipage}[b]{0.45\textwidth}\centering
+\begin{tikzpicture}
+  \node[fund] (a) at (0,0.9) {$a$};
+  \node[fund] (b) at (0,-0.9) {$b$};
+  \node[var] (v) at (3.4,0) {$v$};
+  \node[joint] (j) at (1.5,0) {};
+  \draw[stem] (a) -- (j);
+  \draw[stem] (b) -- (j);
+  \draw[edge] (j) -- (v);
+\end{tikzpicture}\\[1mm]
+{\small (a) $g_v = x_a \wedge x_b$}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.45\textwidth}\centering
+\begin{tikzpicture}
+  \node[fund] (a) at (0,0.9) {$a$};
+  \node[fund] (b) at (0,-0.9) {$b$};
+  \node[var] (v) at (2.9,0) {$v$};
+  \node[fund] (T) at (5.6,0) {$\top$};
+  \node[joint] (j) at (1.4,0) {};
+  \draw[stem] (a) -- (j);
+  \draw[stem] (b) -- (j);
+  \draw[edge] (j) -- (v);
+  \draw[edge] (T) -- node[pos=0.35, blocked] (m1) {} node[pos=0.65, blocked] (m2) {} (v);
+  \draw[blockstem] (a) to[bend left=25] (m1.center);
+  \draw[blockstem] (b) to[bend right=25] (m2.center);
+\end{tikzpicture}\\[1mm]
+{\small (b) $g_v = 1$ iff $x_a = x_b$}
+\end{minipage}
+\caption{The construction in the proof of \cref{thm:equiv-boolean-networks} for two update functions, with
+inputs $a, b$.}
+\label{fig:boolean-construction}
+\end{figure}
 
 \section{Equivalences}
 Two BCGs can differ in their nodes, edges or probabilities and still behave in the same way. In this section we define two such
@@ -424,8 +537,8 @@ unrecoverable.
 
 \begin{example}[Same Wiring, Different Probabilities]
 \label{ex:obs-equiv-probabilities}
-In \cref{prop:not-identifiable} the two BCGs have the same wiring and different probability
-vectors, and are observationally equivalent.
+Let $\mathcal{O} = \{n\}$, and let $G$ and $G'$ both have the causal edges $(f_1, n)$ and $(f_2, n)$. Let $(p_{f_1}, p_{f_2})$ be $(1/2, 0)$ in $G$ and $(0, 1/2)$ in $G'$.
+In both, $n$ is ON with probability $1/2$, so $G \simeq_{\mathrm{obs}} G'$.
 \end{example}
 
 \begin{example}[Degenerate Fundamental Nodes]
@@ -474,7 +587,7 @@ $g$ is OFF in every observation.}
 \begin{example}[Exchanging Fundamental Nodes]
 \label{ex:obs-equiv-xor}
 Let $\mathcal{O} = \{a, b, c\}$ and write $\oplus$ for exclusive or, realized with blocking edges
-as in \cref{ex:nontrivial-fon-xor}. Let $G$ have fundamental nodes $f_1, f_2$ with
+as in \cref{fig:obs-equiv-xor}. Let $G$ have fundamental nodes $f_1, f_2$ with
 $p_{f_1} = p_{f_2} = 1/2$, wired so that
 \[
   a = f_1, \qquad b = f_2, \qquad c = f_1 \oplus f_2 .
@@ -484,9 +597,9 @@ Let $G'$ have fundamental nodes $g_1, g_2$ with $p_{g_1} = p_{g_2} = 1/2$, wired
   a = g_1, \qquad c = g_2, \qquad b = a \oplus c .
 \]
 The two BCGs are drawn in \cref{fig:obs-equiv-xor}. In both, the observation $(a, b, c)$ is uniformly distributed on the four vectors $(u, v, w)$
-with $w = u \oplus v$, so $G \simeq_{\mathrm{obs}} G'$. In $G$ the nodes $a, b$ are trivial
-nodes (\cref{def:trivial-node}) and $c$ is not; in $G'$ the nodes $a, c$ are trivial nodes and $b$ is not. Hence the
-observation distribution does not determine which observable nodes are trivial.
+with $w = u \oplus v$, so $G \simeq_{\mathrm{obs}} G'$. In $G$, the nodes $a$ and $b$ always have the
+state of one fundamental node, and $c$ does not. In $G'$, this holds for $a$ and $c$, and not for $b$. Hence the observation distribution does not determine which observable
+nodes always have the state of one fundamental node.
 
 The equivalence uses $p = 1/2$. If $p_{f_2} \ne 1/2$ and $0 < p_{f_1} < 1$, then in $G$
 \[
@@ -582,8 +695,36 @@ The converse is false. The next two examples give BCGs that are observationally 
 Let $G$ have the causal edges $(f, a)$ and $(a, b)$, and let $G'$ have the causal edges $(f, a)$ and $(f, b)$, with the same
 $p_f > 0$, $\mathcal{O} = \{a, b\}$ and $a \in \mathcal{C}$. In both, $a$ and $b$ have the state of $f$, so $G \simeq_{\mathrm{obs}} G'$.
 If $a$ is forced OFF, then $b$ is OFF in $G$, while $b$ is ON with probability $p_f$ in $G'$. Hence $G$ and $G'$ are not control
-equivalent. They are drawn in \cref{fig:observations-wiring}.
+equivalent (\cref{fig:observations-wiring}).
 \end{example}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+  \begin{scope}
+    \node[fund] (f) at (0,0) {$f$};
+    \node[ctrl] (a) at (1.8,0.8) {$a$};
+    \node[var] (b) at (3.6,0) {$b$};
+    \draw[edge] (f) -- (a);
+    \draw[edge] (a) -- (b);
+    \node at (1.8,-1) {(a) $G$};
+  \end{scope}
+  \begin{scope}[xshift=6.4cm]
+    \node[fund] (f) at (0,0) {$f$};
+    \node[ctrl] (a) at (1.8,0.8) {$a$};
+    \node[var] (b) at (3.6,0) {$b$};
+    \draw[edge] (f) -- (a);
+    \draw[edge] (f) -- (b);
+    \node at (1.8,-1) {(b) $G'$};
+  \end{scope}
+\end{tikzpicture}
+
+\smallskip
+$G \simeq_{\mathrm{obs}} G'$ \quad and \quad $G \not\simeq_{\mathrm{ctrl}} G'$
+\caption{The two BCGs of \cref{ex:ctrl-not-equiv-fork}, with $\mathcal{O} = \{a, b\}$ and
+$\mathcal{C} = \{a\}$. They are observationally equivalent and not control equivalent.}
+\label{fig:observations-wiring}
+\end{figure}
 
 % lean: TODO
 \begin{example}[Exchanging Fundamental Nodes, Continued]
@@ -961,466 +1102,35 @@ conditions are the same. If $|\mathcal{F}| \neq |\underline{\mathcal{F}}|$, they
 \Cref{ex:min-merge} is an instance of the second case: $\{n\}$ determines the signature in $\underline{G}$ and not in $G$.
 
 
-\section{Observations and the Fundamental Nodes}
-
-\subsection{Fundamental Observation Node Sets}
-
-\begin{notation}
-We write $G^{*}$ for a fully observable BCG, i.e.\ one with $\mathcal{O} = \mathcal{N}$.
-\end{notation}
-
-% lean: CausalGraphs.BCG.IsFON   (CausalGraphs/Chapter1/FON.lean)
-% lean: CausalGraphs.BCG.fonFamily   (CausalGraphs/Chapter1/FON.lean)
-\begin{definition}[FON Set, FON Family]
-\label{def:fon-set}
-Let $G^{*}$ be a fully observable BCG. A \emph{fundamental observation node set} (FON set) of
-$G^{*}$ is a set $O_F \subseteq \mathcal{O}$ that determines the signature. The
-\emph{FON family} of $G^{*}$ is
-\[
-  \mathfrak{F}(G^{*}) = \{\, O_F \subseteq \mathcal{O} : O_F \text{ is a FON set of } G^{*} \,\}.
-\]
-\end{definition}
-
-By \cref{lem:observation-monotone}, the FON family is closed under supersets, and by
-\cref{thm:possibly-transparent} it is non-empty iff $G^{*}$ is transparent (iff
-$\mathcal{O} = \mathcal{N} \in \mathfrak{F}(G^{*})$).
-
-% lean: CausalGraphs.BCG.IsTrivialFor   (CausalGraphs/Chapter1/FON.lean)
-% lean: CausalGraphs.BCG.IsTrivial   (CausalGraphs/Chapter1/FON.lean)
-\begin{definition}[Trivial Node]
-\label{def:trivial-node}
-A non-fundamental node $n$ is \emph{trivial for} $f \in \mathcal{F}$ if $x^{s}_n = s_f$ for every
-signature $s$, i.e.\ $n$ always has the state of $f$. It is \emph{trivial} if it is trivial for
-some $f$.
-\end{definition}
-
-Triviality pertains to the behaviour rather than to the wiring: the nodes $n_f$ of \cref{ex:private-detectors}
-are trivial, but so is, e.g., every node of a chain $f \to n_1 \to n_2 \to \dots$ without
-blocking edges.
-
-% lean: CausalGraphs.BCG.IsTrivialFor.unique   (CausalGraphs/Chapter1/FON.lean)
-\begin{proposition}
-\label{prop:trivial-node-unique-f}
-A node is trivial for at most one fundamental node.
-\end{proposition}
-
-\begin{proof}
-Suppose $n$ is trivial for $f$ and for $g$, and take the signature $s$ with only $f$ ON. Then
-$\mathrm{ON} = s_f = x^{s}_n = s_g$, so $g = f$.
-\end{proof}
-
-% lean: CausalGraphs.BCG.IsTrivialFON   (CausalGraphs/Chapter1/FON.lean)
-% lean: CausalGraphs.BCG.IsNonTrivialFON   (CausalGraphs/Chapter1/FON.lean)
-\begin{definition}[Trivial and Non-trivial FON Sets]
-\label{def:trivial-fon}
-A \emph{trivial FON set} is a set $\{n_f\}_{f \in \mathcal{F}}$ where each $n_f$ is trivial for
-$f$, i.e.\ exactly one trivial node for each fundamental node. A \emph{non-trivial FON set} is a
-FON set containing no trivial node.
-\end{definition}
-
-By \cref{prop:trivial-node-unique-f}, the $n_f$ in a trivial FON set are distinct, so it has
-exactly $|\mathcal{F}|$ elements. Some FON sets are neither trivial nor non-trivial, for instance
-a trivial FON set with any extra node added.
-
-% lean: CausalGraphs.BCG.IsTrivialFON.isFON   (CausalGraphs/Chapter1/FON.lean)
-\begin{proposition}
-\label{prop:trivial-fon-is-fon}
-Every trivial FON set is a FON set.
-\end{proposition}
-
-\begin{proof}
-For a trivial FON set $\{n_f\}$, the observation of $s$ is $(x^{s}_{n_f})_f = (s_f)_f = s$, so
-different signatures give different observations.
-\end{proof}
-
-% lean: CausalGraphs.trivialFON_exists_iff   (CausalGraphs/Chapter1/FON.lean)
-\begin{theorem}[Existence of the Trivial FON Set]
-\label{thm:trivial-fon-exists}
-$G^{*}$ has a trivial FON set if and only if every fundamental node has a trivial node.
-\end{theorem}
-
-\begin{proof}
-($\Rightarrow$) A trivial FON set $\{n_f\}$ provides a trivial node $n_f$ for every $f$.
-($\Leftarrow$) Choose, for each $f$, a trivial node $n_f$ for $f$; then $\{n_f\}_{f}$ is a
-trivial FON set.
-\end{proof}
-
-% lean: CausalGraphs.trivialFON_unique_iff   (CausalGraphs/Chapter1/FON.lean)
-\begin{theorem}[Uniqueness of the Trivial FON Set]
-\label{thm:trivial-fon-unique}
-$G^{*}$ has exactly one trivial FON set if and only if every fundamental node has exactly one
-trivial node.
-\end{theorem}
-
-\begin{proof}
-($\Leftarrow$) Existence is \cref{thm:trivial-fon-exists}. If $\{n_f\}$ and $\{n'_f\}$ are trivial
-FON sets, then $n_f$ and $n'_f$ are both trivial for $f$, hence equal by assumption; so the sets
-are equal.
-
-($\Rightarrow$) Let $\{n_f\}$ be the unique trivial FON set, so every $f$ has the trivial node
-$n_f$. Suppose $n$ is also trivial for some $f$. Replacing $n_f$ by $n$ gives another trivial
-FON set, which by uniqueness equals $\{n_g\}_g$; so $n = n_g$ for some $g$. Then $n$ is trivial
-for both $f$ and $g$, so $g = f$ by \cref{prop:trivial-node-unique-f}, and $n = n_f$.
-\end{proof}
-
-\begin{example}
-In general the trivial FON set is not unique. In the chain $f \to n_1 \to n_2$ without
-blocking edges (with $\mathcal{F} = \{f\}$), both $n_1$ and $n_2$ are trivial for $f$, so
-$\{n_1\}$ and $\{n_2\}$ are two different trivial FON sets (\cref{fig:trivial-fon}(a)).
-\end{example}
-
-% lean: CausalGraphs.privateDetectors_isTrivialFON   (CausalGraphs/Chapter1/FON.lean)
-\begin{example}[Private detectors]
-\label{ex:private-detectors}
-Let $G^{*}$ be such that for each fundamental node $f$ there is a non-fundamental node $n_f$
-whose only incoming causal edge is $(f, n_f)$, and there is no blocking edge on it. Then
-$\{n_f\}_{f \in \mathcal{F}}$ is a trivial FON set; in particular it determines the signature,
-and the observation of $s$ on it is $s$ itself. \Cref{fig:trivial-fon}(b) shows the case
-$|\mathcal{F}| = 3$.
-
-Indeed, by consistency $x^{s}_{n_f} = \mathrm{ON}$ iff some incoming edge of $n_f$ is active; the
-only one is $(f, n_f)$, which is not blocked, so it is active iff $s_f = \mathrm{ON}$. Hence
-$x^{s}_{n_f} = s_f$, i.e.\ $n_f$ is trivial for $f$, and \cref{prop:trivial-fon-is-fon} applies.
-\end{example}
-
-\begin{figure}[!ht]
-\centering
-\begin{minipage}[b]{0.45\textwidth}\centering
-\begin{tikzpicture}
-  \node[fund] (f) at (0,0) {$f$};
-  \node[var] (n1) at (1.6,0) {$n_1$};
-  \node[var] (n2) at (3.2,0) {$n_2$};
-  \draw[edge] (f) -- (n1);
-  \draw[edge] (n1) -- (n2);
-\end{tikzpicture}\\[1mm]
-{\small (a) A chain}
-\end{minipage}\hfill
-\begin{minipage}[b]{0.45\textwidth}\centering
-\begin{tikzpicture}
-  \node[fund] (f1) at (0.0,0) {$f_1$};
-  \node[var] (n1) at (0.0,-1.5) {$n_{f_1}$};
-  \draw[edge] (f1) -- (n1);
-  \node[fund] (f2) at (1.6,0) {$f_2$};
-  \node[var] (n2) at (1.6,-1.5) {$n_{f_2}$};
-  \draw[edge] (f2) -- (n2);
-  \node[fund] (f3) at (3.2,0) {$f_3$};
-  \node[var] (n3) at (3.2,-1.5) {$n_{f_3}$};
-  \draw[edge] (f3) -- (n3);
-\end{tikzpicture}\\[1mm]
-{\small (b) Private detectors}
-\end{minipage}
-\caption{Two BCGs with trivial FON sets. In (a), $\{n_1\}$ and $\{n_2\}$ are trivial FON sets. In (b),
-$\{n_{f_1}, n_{f_2}, n_{f_3}\}$ is a trivial FON set.}
-\label{fig:trivial-fon}
-\end{figure}
-
-
-\subsection{Existence of Non-trivial FON Sets}
-
-% lean: CausalGraphs.nontrivialFON_exists_iff   (CausalGraphs/Chapter1/NonTrivialFON.lean)
-\begin{proposition}[Test for non-trivial FON sets]
-\label{prop:nontrivial-fon-test}
-Let $T$ be the set of trivial nodes of $G^{*}$. Then $G^{*}$ has a non-trivial FON set if and
-only if $\mathcal{N} \setminus T$ is a FON set.
-\end{proposition}
-
-\begin{proof}
-($\Leftarrow$) $\mathcal{N} \setminus T$ is a FON set containing no trivial node.
-($\Rightarrow$) A non-trivial FON set $O$ satisfies $O \subseteq \mathcal{N} \setminus T$, so
-$\mathcal{N} \setminus T$ determines the signature by \cref{lem:observation-monotone}.
-\end{proof}
-
-In particular, to decide whether $G^*$ has a non-trivial FON set, it suffices to check whether
-the observation map of $\mathcal{N} \setminus T$ is injective.
-
-\subsubsection{Two tools}
-
-% lean: CausalGraphs.BCG.eval_allOff   (CausalGraphs/Chapter1/NonTrivialFON.lean)
-\begin{lemma}[All OFF]
-\label{lem:all-off}
-If every fundamental node is OFF, then every node is OFF.
-\end{lemma}
-
-\begin{proof}
-By induction along the dependency graph (\cref{thm:well-defined}). A non-fundamental node $n$
-that is ON needs an active incoming causal edge $(S, n)$, so every $a \in S$ is ON. The set $S$ is
-non-empty and its nodes come before $n$ in the dependency graph, so they are OFF by the induction
-hypothesis. Hence $n$ is OFF.
-\end{proof}
-
-% lean: CausalGraphs.BCG.BlockingFree   (CausalGraphs/Chapter1/NonTrivialFON.lean)
-% lean: CausalGraphs.BCG.JointFree   (CausalGraphs/Chapter1/NonTrivialFON.lean)
-% lean: CausalGraphs.BCG.FundAnc   (CausalGraphs/Chapter1/NonTrivialFON.lean)
-\begin{definition}[Blocking-free, Joint-free]
-\label{def:blocking-free}
-A BCG is \emph{blocking-free} if $\mathcal{B} = \emptyset$, and \emph{joint-free} if every causal
-edge has exactly one source. For a node $v$, its \emph{fundamental ancestors}
-$F(v) \subseteq \mathcal{F}$ are the fundamental nodes with a path to $v$ in the dependency graph
-(including $v$ itself if $v \in \mathcal{F}$).
-\end{definition}
-
-% lean: CausalGraphs.BCG.eval_allOn   (CausalGraphs/Chapter1/NonTrivialFON.lean)
-\begin{lemma}[All ON]
-\label{lem:all-on}
-In a blocking-free BCG, if every fundamental node is ON, then every node is ON.
-\end{lemma}
-
-\begin{proof}
-By induction along the dependency graph. A non-fundamental node $n$ has an incoming causal edge
-$(S, n)$. Every $a \in S$ is ON by the induction hypothesis and the edge is not blocked, so it is
-active and $n$ is ON.
-\end{proof}
-
-% lean: CausalGraphs.BCG.eval_or   (CausalGraphs/Chapter1/NonTrivialFON.lean)
-\begin{lemma}[ORs of Fundamental Ancestors]
-\label{lem:blocking-free-or}
-In a blocking-free and joint-free BCG, $x^{s}_v = \mathrm{ON}$ iff $s_g = \mathrm{ON}$ for some
-$g \in F(v)$.
-\end{lemma}
-
-\begin{proof}
-By induction along the dependency graph. For $v = f \in \mathcal{F}$, $F(f) = \{f\}$. For
-$v = n \in \mathcal{N}$, every incoming causal edge has the form $(a, n)$ and is not blocked, so it
-is active iff $a$ is ON. Hence $n$ is ON iff some parent $a$ is ON, iff (induction) some
-$g \in F(a)$ is ON for some parent $a$. The fundamental ancestors of $n$ are exactly those of its
-parents, which gives the claim.
-\end{proof}
-
-% lean: CausalGraphs.blockingFree_fon_has_trivial   (CausalGraphs/Chapter1/NonTrivialFON.lean)
-% lean: CausalGraphs.blockingFree_no_nontrivialFON   (CausalGraphs/Chapter1/NonTrivialFON.lean)
-\begin{theorem}[Blocking-free and Joint-free Graphs]
-\label{thm:blocking-free-no-nontrivial}
-Let $G^{*}$ be blocking-free and joint-free. Then every FON set contains, for every $f \in \mathcal{F}$, a
-trivial node for $f$. In particular, if $\mathcal{F} \neq \emptyset$, then $G^{*}$ has no
-non-trivial FON set.
-\end{theorem}
-
-\begin{proof}
-Let $O$ be a FON set and $f \in \mathcal{F}$. Compare the signatures $s$ (everything ON except
-$f$) and $t$ (everything ON). They differ, so some $n \in O$ has $x^{s}_n \neq x^{t}_n$.
-
-Every node has at least one fundamental ancestor (follow incoming edges back, using that every
-non-fundamental node has a parent), so by \cref{lem:blocking-free-or} $x^{t}_n = \mathrm{ON}$.
-Hence $x^{s}_n = \mathrm{OFF}$, i.e.\ no $g \in F(n)$ is ON in $s$; since only $f$ is OFF in
-$s$, $F(n) \subseteq \{f\}$, and as $F(n) \neq \emptyset$, $F(n) = \{f\}$. By
-\cref{lem:blocking-free-or} again, $x^{u}_n = u_f$ for every signature $u$: $n$ is trivial
-for $f$.
-\end{proof}
-
-% lean: CausalGraphs.single_fundamental_no_nontrivialFON   (CausalGraphs/Chapter1/NonTrivialFON.lean)
-\begin{theorem}[A single fundamental node]
-\label{thm:single-fundamental}
-If $|\mathcal{F}| = 1$, then $G^{*}$ has no non-trivial FON set, even with blocking edges and joint edges.
-\end{theorem}
-
-\begin{proof}
-Let $\mathcal{F} = \{f\}$ and $O$ a FON set. The two signatures ($f$ OFF, $f$ ON) differ, so
-some $n \in O$ separates them. With $f$ OFF, $n$ is OFF by \cref{lem:all-off}; hence $n$ is ON
-when $f$ is ON. So $x^{s}_n = s_f$ for both signatures: $n$ is trivial for $f$.
-\end{proof}
-
-\subsubsection{When non-trivial FON sets do exist}
-
-% lean: CausalGraphs.TwoFund.nontrivialFON   (CausalGraphs/Chapter1/Examples.lean)
-% lean: CausalGraphs.nontrivialFON_two_fund_needs_three   (CausalGraphs/Chapter1/Examples.lean)
-\begin{example}[Two fundamental nodes]
-\label{ex:nontrivial-fon-two}
-Let $\mathcal{F} = \{f_1, f_2\}$ and $\mathcal{N} = \{a, b, c\}$ with edges
-$(f_1, a)$ blocked by $f_2$, $(f_2, b)$ blocked by $f_1$, and the joint edge $(\{f_1, f_2\}, c)$
-(\cref{fig:nontrivial-fon-two}).
-Then
-\[
-  x_a = f_1 \wedge \lnot f_2, \qquad x_b = f_2 \wedge \lnot f_1, \qquad
-  x_c = f_1 \wedge f_2 .
-\]
-\begin{center}
-\begin{tabular}{cc|ccc}
-  \toprule
-  $f_1$ & $f_2$ & $a$ & $b$ & $c$ \\
-  \midrule
-  OFF & OFF & OFF & OFF & OFF \\
-  ON  & OFF & ON  & OFF & OFF \\
-  OFF & ON  & OFF & ON  & OFF \\
-  ON  & ON  & OFF & OFF & ON  \\
-  \bottomrule
-\end{tabular}
-\end{center}
-All four rows differ, so $\{a, b, c\}$ is a FON set. No node is trivial: with both $f_i$ ON,
-$a$ and $b$ are OFF; and $c$ is OFF in the rows where exactly one $f_i$ is ON. So
-$\{a, b, c\}$ is a non-trivial FON set.
-
-Three nodes are needed: a FON set needs at least $|\mathcal{F}| = 2$ nodes, and a node that is
-OFF on the all-OFF row (\cref{lem:all-off}) and ON on exactly two of the other three rows is
-$f_1$, $f_2$ or $f_1 \oplus f_2$; two nodes separating the three non-zero rows must be two of
-these, and any two of them include $f_1$ or $f_2$.
-\end{example}
-
-\begin{figure}[!ht]
-\centering
-\begin{tikzpicture}
-  \node[fund] (f1) at (0,0) {$f_1$};
-  \node[fund] (f2) at (3,0) {$f_2$};
-  \node[var] (c) at (1.5,2) {$c$};
-  \node[joint] (j) at (1.5,0.9) {};
-  \node[var] (a) at (0,-2.2) {$a$};
-  \node[var] (b) at (3,-2.2) {$b$};
-  \draw[edge] (f1) -- node[pos=0.5, blocked] (f1a) {} (a);
-  \draw[edge] (f2) -- node[pos=0.5, blocked] (f2b) {} (b);
-  \draw[stem] (f1) -- (j);
-  \draw[stem] (f2) -- (j);
-  \draw[edge] (j) -- (c);
-  \draw[blockstem] (f2) -- (f1a.center);
-  \draw[blockstem] (f1) -- (f2b.center);
-\end{tikzpicture}
-\caption{The BCG of \cref{ex:nontrivial-fon-two}. The set $\{a, b, c\}$ is a non-trivial FON set.}
-\label{fig:nontrivial-fon-two}
-\end{figure}
-
-% lean: CausalGraphs.ThreeFund.nontrivialFON   (CausalGraphs/Chapter1/Examples.lean)
-% lean: CausalGraphs.XorFamily.nontrivialFON   (CausalGraphs/Chapter1/Examples.lean)
-\begin{example}[Three or more fundamental nodes]
-\label{ex:nontrivial-fon-xor}
-Write $u \oplus v$ for exclusive or, realized by a node $n$ with edges $(u, n)$ blocked by $v$ and
-$(v, n)$ blocked by $u$ (\cref{fig:nontrivial-fon-xor}(a)). For $\mathcal{F} = \{f_1, f_2, f_3\}$, the nodes
-\[
-  p = f_1 \oplus f_2, \qquad q = f_2 \oplus f_3, \qquad r = p \oplus f_3 = f_1 \oplus f_2 \oplus f_3
-\]
-(\cref{fig:nontrivial-fon-xor}(b)) form a non-trivial FON set of size $|\mathcal{F}|$: the signature is recovered by
-$f_1 = r \oplus q$, $f_3 = r \oplus p$, $f_2 = p \oplus f_1$, and none of $p, q, r$ always
-equals a single $f_i$. The same construction (an invertible system of exclusive-ors with no
-single-term row) gives a non-trivial FON set for every $|\mathcal{F}| \geq 3$.
-\end{example}
-
-\begin{figure}[!ht]
-\centering
-\begin{minipage}[b]{0.45\textwidth}\centering
-\begin{tikzpicture}
-  \node[var] (u) at (0,0) {$u$};
-  \node[var] (v) at (3,0) {$v$};
-  \node[var] (n) at (1.5,-2.2) {$n$};
-  \draw[edge] (u) -- node[pos=0.5, blocked] (m1) {} (n);
-  \draw[edge] (v) -- node[pos=0.5, blocked] (m2) {} (n);
-  \draw[blockstem] (v) -- (m1.center);
-  \draw[blockstem] (u) -- (m2.center);
-\end{tikzpicture}\\[1mm]
-{\small (a) $n = u \oplus v$}
-\end{minipage}\hfill
-\begin{minipage}[b]{0.45\textwidth}\centering
-\begin{tikzpicture}
-  \node[fund] (f1) at (0,0) {$f_1$};
-  \node[fund] (f2) at (2,0) {$f_2$};
-  \node[fund] (f3) at (4,0) {$f_3$};
-  \node[var] (q) at (3,1.4) {$q$};
-  \node[var] (p) at (1,-1.4) {$p$};
-  \node[var] (r) at (2.5,-2.6) {$r$};
-  \draw[edge] (f1) -- (p);
-  \draw[edge] (f2) -- (p);
-  \draw[edge] (f2) -- (q);
-  \draw[edge] (f3) -- (q);
-  \draw[edge] (p) -- (r);
-  \draw[edge] (f3) -- (r);
-\end{tikzpicture}\\[1mm]
-{\small (b) The nodes $p, q, r$}
-\end{minipage}
-\caption{The BCG of \cref{ex:nontrivial-fon-xor}. (a) Exclusive or as two edges, each blocked by the source of the other.
-(b) The nodes $p, q, r$. Each pair of edges into a node is wired as in (a); the blocking edges are
-omitted from the drawing.}
-\label{fig:nontrivial-fon-xor}
-\end{figure}
-
-% lean: CausalGraphs.JointThree.nontrivialFON   (CausalGraphs/Chapter1/Examples.lean)
-\begin{example}[Joint edges without blocking edges]
-\label{ex:nontrivial-fon-joint}
-Let $\mathcal{F} = \{f_1, f_2, f_3\}$. For each pair $i < j$, let $o_{ij}$ have the two causal edges
-$(f_i, o_{ij})$ and $(f_j, o_{ij})$, and let $a_{ij}$ have the joint edge $(\{f_i, f_j\}, a_{ij})$
-(\cref{fig:nontrivial-fon-joint}). There are no blocking edges, and
-\[
-  x_{o_{ij}} = f_i \vee f_j, \qquad x_{a_{ij}} = f_i \wedge f_j .
-\]
-These six nodes form a non-trivial FON set. The number of nodes $o_{ij}$ that are ON is $0$, $2$, $3$,
-$3$ when the number of fundamental nodes that are ON is $0$, $1$, $2$, $3$, and the number of nodes
-$a_{ij}$ that are ON is $0$, $0$, $1$, $3$. So the six states determine how many fundamental nodes are
-ON. If exactly one is ON, there is one node $o_{ij}$ that is OFF, and the fundamental node that is ON is
-the one other than $f_i$ and $f_j$. If exactly two are ON, they are the
-pair $ij$ for which $a_{ij}$ is ON. No node is trivial, because $f_i \vee f_j$ and $f_i \wedge f_j$ each
-differ from every single $f_k$ in some signature.
-\end{example}
-
-\begin{figure}[!ht]
-\centering
-\begin{tikzpicture}
-  \node[fund] (f1) at (0,0) {$f_1$};
-  \node[fund] (f2) at (3,0) {$f_2$};
-  \node[var] (o) at (1.5,-1.8) {$o_{12}$};
-  \node[var] (a) at (1.5,2) {$a_{12}$};
-  \node[joint] (j) at (1.5,0.9) {};
-  \draw[edge] (f1) -- (o);
-  \draw[edge] (f2) -- (o);
-  \draw[stem] (f1) -- (j);
-  \draw[stem] (f2) -- (j);
-  \draw[edge] (j) -- (a);
-\end{tikzpicture}
-\caption{The part of the BCG of \cref{ex:nontrivial-fon-joint} for the pair $f_1, f_2$. The other two pairs
-are wired in the same way.}
-\label{fig:nontrivial-fon-joint}
-\end{figure}
-
-\begin{remark}
-In summary, a $G^{*}$ that is blocking-free and joint-free has no non-trivial FON set, and neither does
-any $G^{*}$ with a single fundamental node. Non-trivial FON sets can exist when there are blocking
-edges (\cref{ex:nontrivial-fon-xor}) or joint edges (\cref{ex:nontrivial-fon-joint}), and
-\cref{prop:nontrivial-fon-test} decides whether a given $G^{*}$ has one.
-\end{remark}
-
 \section{Forcings and Wiring}
 Recall that a forcing (\cref{def:forcing}) can informally be thought of as setting some of the
-controllable nodes ON or OFF. In this section we explore the connection between forcings and edges.
+controllable nodes ON or OFF. In this section we explore the connection between forcings and edges. We first
+define the wiring of a BCG.
 
-Before that, we look at the limitations of using only observations to infer edges. Consider a BCG $G$
-and suppose that we want to determine the wiring $W_Q(G)$ within a set $Q$ of observable nodes
-(\cref{def:wiring}). We show that observations do not determine $W_Q(G)$ when $Q$ has at least two nodes: there
+% lean: CausalGraphs.BCG.wiring   (CausalGraphs/Chapter1/Estimation.lean)
+% lean: CausalGraphs.BCG.wiringOn   (CausalGraphs/Chapter1/Estimation.lean)
+\begin{definition}[Wiring]
+\label{def:wiring}
+The \emph{wiring} of a BCG $G = (\mathcal{F}, \mathcal{N}, \mathcal{O}, \mathcal{C}, \mathcal{E}, \mathcal{B}, p)$
+is
+\[
+  W(G) = (\mathcal{F}, \mathcal{N}, \mathcal{O}, \mathcal{C}, \mathcal{E}, \mathcal{B}),
+\]
+that is, $G$ without $p$. For a set of nodes $Q \subseteq \mathcal{V}$, the \emph{wiring on $Q$} is
+\[
+  W_Q(G) = (\mathcal{F} \cap Q,\ \mathcal{N} \cap Q,\ \mathcal{O} \cap Q,\ \mathcal{C} \cap Q,\ \mathcal{E}_Q,\ \mathcal{B}_Q),
+\]
+where $\mathcal{E}_Q = \{(S,b) \in \mathcal{E} : S \subseteq Q,\ b \in Q\}$ and
+$\mathcal{B}_Q = \{(K,e) \in \mathcal{B} : K \subseteq Q,\ e \in \mathcal{E}_Q\}$.
+\end{definition}
+
+We begin with the limitations of using only observations to infer edges. Consider a BCG $G$
+and suppose that we want to determine the wiring $W_Q(G)$ within a set $Q$ of observable nodes. We show that observations do not determine $W_Q(G)$ when $Q$ has at least two nodes: there
 is a BCG that is observationally equivalent to $G$ (\cref{def:observationally-equivalent}) and has a
-different wiring on $Q$. We begin with two examples.
+different wiring on $Q$.
 
-% lean: TODO
-\begin{example}[Same Observations, Different Wiring]
-\label{ex:observations-wiring}
-Let $G$ have the causal edges $(f, a)$ and $(a, b)$, and let $G'$ have the causal edges $(f, a)$ and
-$(f, b)$, with the same $p_f > 0$ (\cref{fig:observations-wiring}). In both BCGs, $a$ and $b$ have the state of
-$f$ for every signature, so $G$ and $G'$ are observationally equivalent. For $Q = \{a, b\}$, the edge
-$(a, b)$ belongs to $W_Q(G)$, while $W_Q(G')$ has no edges.
-
-A forcing distinguishes the two when $a$ is controllable. If $a$ is forced OFF, then $b$ is OFF in $G$, and $b$ has
-the state of $f$ in $G'$.
-\end{example}
-
-\begin{figure}[!ht]
-\centering
-\begin{tikzpicture}
-  \begin{scope}
-    \node[fund] (f) at (0,0) {$f$};
-    \node[ctrl] (a) at (1.8,0.8) {$a$};
-    \node[var] (b) at (3.6,0) {$b$};
-    \draw[edge] (f) -- (a);
-    \draw[edge] (a) -- (b);
-    \node at (1.8,-1) {(a) $G$};
-  \end{scope}
-  \begin{scope}[xshift=6.4cm]
-    \node[fund] (f) at (0,0) {$f$};
-    \node[ctrl] (a) at (1.8,0.8) {$a$};
-    \node[var] (b) at (3.6,0) {$b$};
-    \draw[edge] (f) -- (a);
-    \draw[edge] (f) -- (b);
-    \node at (1.8,-1) {(b) $G'$};
-  \end{scope}
-\end{tikzpicture}
-
-\smallskip
-$G \simeq_{\mathrm{obs}} G'$ \quad and \quad $G \not\simeq_{\mathrm{ctrl}} G'$
-\caption{The two BCGs of \cref{ex:observations-wiring}, with $\mathcal{O} = \{a, b\}$ and
-$\mathcal{C} = \{a\}$. They are observationally equivalent and have different wirings on $\{a, b\}$.}
-\label{fig:observations-wiring}
-\end{figure}
+For instance, let $Q = \{a, b\}$ and let $G$ and $G'$ be the BCGs of \cref{ex:ctrl-not-equiv-fork}. The edge $(a, b)$ belongs to $W_Q(G)$, while
+$W_Q(G')$ has no edges. The next example has three observable nodes.
 
 % lean: TODO
 \begin{example}[Three Observable Nodes]
@@ -1537,672 +1247,6 @@ $\mathrm{obs}_{G'} = \mathrm{obs}_G$, and since $p$ is the same, $G'$ is observa
 
 Finally, $a, b \in Q$, so $(a, b)$ belongs to exactly one of $\mathcal{E}_Q$ and $\mathcal{E}'_Q$. Hence $W_Q(G') \neq W_Q(G)$.
 \end{proof}
-
-\section{Characterizing Fundamental Node Probabilities From a Known Wiring}
-\subsection{Wiring}
-Let us formally define wiring as follows.
-
-% lean: CausalGraphs.BCG.wiring   (CausalGraphs/Chapter1/Estimation.lean)
-% lean: CausalGraphs.BCG.wiringOn   (CausalGraphs/Chapter1/Estimation.lean)
-\begin{definition}[Wiring]
-\label{def:wiring}
-The \emph{wiring} of a BCG $G = (\mathcal{F}, \mathcal{N}, \mathcal{O}, \mathcal{C}, \mathcal{E}, \mathcal{B}, p)$
-is
-\[
-  W(G) = (\mathcal{F}, \mathcal{N}, \mathcal{O}, \mathcal{C}, \mathcal{E}, \mathcal{B}),
-\]
-that is, $G$ without $p$. For a set of nodes $Q \subseteq \mathcal{V}$, the \emph{wiring on $Q$} is
-\[
-  W_Q(G) = (\mathcal{F} \cap Q,\ \mathcal{N} \cap Q,\ \mathcal{O} \cap Q,\ \mathcal{C} \cap Q,\ \mathcal{E}_Q,\ \mathcal{B}_Q),
-\]
-where $\mathcal{E}_Q = \{(S,b) \in \mathcal{E} : S \subseteq Q,\ b \in Q\}$ and
-$\mathcal{B}_Q = \{(K,e) \in \mathcal{B} : K \subseteq Q,\ e \in \mathcal{E}_Q\}$.
-\end{definition}
-
-% lean: CausalGraphs.BCG.eval_eq_of_wiring_eq   (CausalGraphs/Chapter1/Estimation.lean)
-We say that the wiring of $G$ is \emph{known} if $W(G)$ is known, and that the wiring is known
-on $Q$ if $W_Q(G)$ is known. Propagation (\cref{def:propagation}) does not use $p$, so the states
-$x^{s}$ and the observation map $\mathrm{obs}_G$ are determined by $W(G)$. In particular, if the
-wiring is known then $\mathrm{obs}_G$ is known, and so is whether $G$ is transparent.
-
-% lean: CausalGraphs.SamplingModel   (CausalGraphs/Chapter1/Estimation.lean)
-\paragraph{Sampling model.} An observation of $G$ is $\mathrm{obs}_G(S)$, where $S$ is a random
-signature with
-\[
-  \Pr(S = s) = w_p(s) = \prod_{f \in \mathcal{F}} p_f^{[s_f = \mathrm{ON}]} (1 - p_f)^{[s_f = \mathrm{OFF}]},
-\]
-so that the states of the fundamental nodes are independent with $\Pr(S_f = \mathrm{ON}) = p_f$.
-We consider $m$ observations $o^{(1)}, \dots, o^{(m)}$, made from independent signatures
-$S^{(1)}, \dots, S^{(m)}$ with this distribution.
-
-Now that we can talk about wiring, let us consider the case where we know the wiring of the BCG and we would like to determine the probabilities of being ON for each fundamental node. Given $m$ observations, we can then estimate $p_f$ by $\hat{p}_m(f)$, defined as follows.
-
-% lean: CausalGraphs.BCG.estimator   (CausalGraphs/Chapter1/Estimation.lean)
-\begin{definition}[Decoding Estimator]
-\label{def:decoding-estimator}
-Let $G$ be transparent, and let $d$ be the inverse of $\mathrm{obs}_G$ on its image, so that
-$d(\mathrm{obs}_G(s)) = s$. For $f \in \mathcal{F}$, the \emph{decoding estimator} is
-\[
-  \hat{p}_m(f) = \frac{1}{m} \, \#\{k \le m : d(o^{(k)})_f = \mathrm{ON}\}.
-\]
-\end{definition}
-
-% lean: CausalGraphs.decoded_bernoulli   (CausalGraphs/Chapter1/Estimation.lean)
-\begin{lemma}
-\label{lem:decoded-bernoulli}
-If $G$ is transparent, then for every $f \in \mathcal{F}$ the indicators
-$[d(o^{(k)})_f = \mathrm{ON}]$, $k = 1, \dots, m$, are independent and each equals $1$ with
-probability $p_f$. Consequently, for $m \ge 1$, $\mathbb{E}[\hat{p}_m(f)] = p_f$ and
-$\mathrm{Var}[\hat{p}_m(f)] = p_f(1 - p_f)/m$.
-\end{lemma}
-
-\begin{proof}
-Since $\mathrm{obs}_G$ is injective, $d(o^{(k)}) = d(\mathrm{obs}_G(S^{(k)})) = S^{(k)}$, so the
-$k$-th indicator is $[S^{(k)}_f = \mathrm{ON}]$. These are independent because the $S^{(k)}$ are,
-and $\Pr(S^{(k)}_f = \mathrm{ON}) = p_f$ by the definition of $w_p$. The expectation and variance
-are those of the mean of $m$ independent Bernoulli($p_f$) variables.
-\end{proof}
-
-We now show that in the limit as $m \to \infty$, these estimates $\hat{p}_m(f)$ equal the actual
-probabilities $p_f$.
-
-% lean: CausalGraphs.decoding_consistent   (CausalGraphs/Chapter1/Estimation.lean)
-% lean: CausalGraphs.decoding_chebyshev   (CausalGraphs/Chapter1/Estimation.lean)
-\begin{theorem}[Consistency of the Decoding Estimator]
-\label{thm:decoding-consistent}
-Let $G$ be transparent and $f \in \mathcal{F}$. Then $\hat{p}_m(f) \to p_f$ almost surely as
-$m \to \infty$. Moreover, for every $\varepsilon > 0$ and every $m \ge 1$,
-\[
-  \Pr\bigl(|\hat{p}_m(f) - p_f| \ge \varepsilon\bigr) \le \frac{p_f(1-p_f)}{m \varepsilon^2}
-  \le \frac{1}{4 m \varepsilon^2}.
-\]
-\end{theorem}
-
-\begin{proof}
-By \cref{lem:decoded-bernoulli}, $\hat{p}_m(f)$ is the mean of $m$ independent Bernoulli($p_f$)
-variables. The strong law of large numbers gives almost sure convergence to $p_f$. The bound is
-Chebyshev's inequality with the variance from \cref{lem:decoded-bernoulli}, and
-$p_f(1-p_f) \le 1/4$.
-\end{proof}
-
-Transparency enables the decoding estimator. Without it, different probability vectors can give the
-same distribution of observations, and then no estimator can recover $p$.
-
-% lean: CausalGraphs.not_identifiable   (CausalGraphs/Chapter1/Estimation.lean)
-\begin{proposition}
-\label{prop:not-identifiable}
-There is a BCG $G$ and two probability vectors $p \ne p'$ such that $G$ with $p$ and $G$ with
-$p'$ give the same distribution of observations.
-\end{proposition}
-
-\begin{proof}
-Let $\mathcal{F} = \{f_1, f_2\}$, $\mathcal{N} = \mathcal{O} = \{n\}$, with edges $(f_1, n)$ and
-$(f_2, n)$ and no blocking edges. Then $x^{s}_n = \mathrm{OFF}$ iff both $f_i$ are OFF, so
-$\Pr(n = \mathrm{OFF}) = (1 - p_{f_1})(1 - p_{f_2})$, and this determines the distribution of the
-single observed node. The vectors $p = (1/2, 0)$ and $p' = (0, 1/2)$ both give
-$\Pr(n = \mathrm{OFF}) = 1/2$ (\cref{fig:not-identifiable}).
-\end{proof}
-
-\begin{figure}[!ht]
-\centering
-\begin{minipage}[b]{0.4\textwidth}\centering
-\begin{tikzpicture}
-  \node[fund] (f1) at (0,0) {$f_1$};
-  \node[fund] (f2) at (2,0) {$f_2$};
-  \node[var] (n) at (1,-1.5) {$n$};
-  \draw[edge] (f1) -- (n);
-  \draw[edge] (f2) -- (n);
-  \node[above=1mm of f1] {\small $p_{f_1} = 1/2$};
-  \node[above=1mm of f2] {\small $p_{f_2} = 0$};
-\end{tikzpicture}\\[1mm]
-{\small (a) $p = (1/2, 0)$}
-\end{minipage}
-\begin{minipage}[b]{0.4\textwidth}\centering
-\begin{tikzpicture}
-  \node[fund] (f1) at (0,0) {$f_1$};
-  \node[fund] (f2) at (2,0) {$f_2$};
-  \node[var] (n) at (1,-1.5) {$n$};
-  \draw[edge] (f1) -- (n);
-  \draw[edge] (f2) -- (n);
-  \node[above=1mm of f1] {\small $p'_{f_1} = 0$};
-  \node[above=1mm of f2] {\small $p'_{f_2} = 1/2$};
-\end{tikzpicture}\\[1mm]
-{\small (b) $p' = (0, 1/2)$}
-\end{minipage}
-\caption{The BCG in the proof of \cref{prop:not-identifiable} with the two probability
-vectors. In both, $\Pr(n = \mathrm{OFF}) = 1/2$.}
-\label{fig:not-identifiable}
-\end{figure}
-
-\begin{remark}
-Transparency is sufficient for recovering $p$ but not necessary. Let
-$\mathcal{F} = \{f_1, f_2\}$ and $\mathcal{O} = \{n_1, n_2\}$ with $x_{n_1} = x_{f_1}$ and
-$x_{n_2} = x_{f_1} \vee x_{f_2}$ (edges $(f_1, n_1)$, $(f_1, n_2)$, $(f_2, n_2)$; see
-\cref{fig:not-transparent-identifiable}). The signatures
-$(\mathrm{ON}, \mathrm{OFF})$ and $(\mathrm{ON}, \mathrm{ON})$ give the same observation, so $G$ is
-not transparent. Still, $\Pr(n_1 = \mathrm{ON}) = p_{f_1}$ and
-$\Pr(n_2 = \mathrm{OFF}) = (1 - p_{f_1})(1 - p_{f_2})$, so $p_{f_2}$ is determined by the
-distribution of observations whenever $p_{f_1} < 1$.
-\end{remark}
-
-\begin{figure}[!ht]
-\centering
-\begin{tikzpicture}
-  \node[fund] (f1) at (0,0) {$f_1$};
-  \node[fund] (f2) at (2.4,0) {$f_2$};
-  \node[var] (n1) at (0,-1.6) {$n_1$};
-  \node[var] (n2) at (2.4,-1.6) {$n_2$};
-  \draw[edge] (f1) -- (n1);
-  \draw[edge] (f1) -- (n2);
-  \draw[edge] (f2) -- (n2);
-\end{tikzpicture}
-\caption{A BCG that is not transparent and in which $p$ is determined by the distribution of
-observations when $p_{f_1} < 1$.}
-\label{fig:not-transparent-identifiable}
-\end{figure}
-
-\subsection{Examples}
-
-\begin{example}[Causal chain]
-Let $\mathcal{F} = \{f\}$, $\mathcal{N} = \{n_1, \dots, n_l\}$ with edges $(f, n_1)$ and
-$(n_{i}, n_{i+1})$ for $i < l$, no blocking edges, and $\mathcal{O} = \{n_l\}$. By induction along
-the chain, $x^{s}_{n_i} = s_f$ for all $i$, so $n_l$ is a trivial node for $f$ and $G$ is
-transparent with $d(o)_f = o_{n_l}$. The decoding estimator is the fraction of observations in
-which $n_l$ is ON.
-\end{example}
-
-\begin{example}[Trivial FON set]
-Let $G$ be as in \cref{ex:private-detectors}, with $\mathcal{O} = \{n_f : f \in \mathcal{F}\}$.
-Then $x^{s}_{n_f} = s_f$, so $d(o)_f = o_{n_f}$, and $\hat{p}_m(f)$ is the fraction of
-observations in which $n_f$ is ON.
-\end{example}
-
-\begin{example}[Minimal non-trivial FON set]
-Let $G$ be as in \cref{ex:nontrivial-fon-two}, with $\mathcal{O} = \{a, b, c\}$. From the table
-in that example, the decoding map is
-\[
-  d(o) = \begin{cases}
-    (\mathrm{ON}, \mathrm{OFF}) & \text{if } a \text{ is ON}, \\
-    (\mathrm{OFF}, \mathrm{ON}) & \text{if } b \text{ is ON}, \\
-    (\mathrm{ON}, \mathrm{ON}) & \text{if } c \text{ is ON}, \\
-    (\mathrm{OFF}, \mathrm{OFF}) & \text{if no node is ON},
-  \end{cases}
-\]
-so $\hat{p}_m(f_1)$ is the fraction of observations in which $a$ or $c$ is ON, and
-$\hat{p}_m(f_2)$ the fraction in which $b$ or $c$ is ON. Neither estimate uses a trivial node.
-\end{example}
-
-\section{Tools for Uncovering BCGs}
-In this section, we discuss tools so that we may slowly hide parts of a BCG and learn how much we can recover and how. 
-
-\subsection{Observationally Equivalent BCGs}
-The following result gives a property that observationally equivalent BCGs (\cref{def:observationally-equivalent}) share.
-
-The number of fundamental nodes can be recovered when the observation is transparent and no
-fundamental node is degenerate.
-
-% lean: CausalGraphs.card_obsSupport   (CausalGraphs/Chapter1/Independence.lean)
-% lean: CausalGraphs.card_fundamental_eq_of_obsEquiv   (CausalGraphs/Chapter1/Independence.lean)
-% lean: CausalGraphs.card_obsSupport_le   (CausalGraphs/Chapter1/Independence.lean)
-\begin{proposition}[Counting Fundamental Nodes]
-\label{prop:count-fundamental}
-Let $G$ be transparent with $0 < p_f < 1$ for every $f \in \mathcal{F}$. Then
-\[
-  |\operatorname{supp} P_G| = 2^{|\mathcal{F}|}.
-\]
-Consequently, if $G \simeq_{\mathrm{obs}} G'$ and both satisfy these conditions, then
-$|\mathcal{F}| = |\mathcal{F}'|$. Without transparency, $|\operatorname{supp} P_G| \le
-2^{|\mathcal{F}|}$.
-\end{proposition}
-
-\begin{proof}
-Since $0 < p_f < 1$ for every $f$, $w_p(s) > 0$ for every signature $s$. Hence
-$o \in \operatorname{supp} P_G$ iff $o = \mathrm{obs}_G(s)$ for some $s$, so
-$\operatorname{supp} P_G$ is the image of $\mathrm{obs}_G$. Transparency makes $\mathrm{obs}_G$
-injective, so the image has $2^{|\mathcal{F}|}$ elements. If $G \simeq_{\mathrm{obs}} G'$, the
-supports are equal, so $2^{|\mathcal{F}|} = 2^{|\mathcal{F}'|}$.
-
-Without transparency, the support is contained in the image of $\mathrm{obs}_G$, which has at
-most $2^{|\mathcal{F}|}$ elements.
-\end{proof}
-
-In \cref{ex:obs-equiv-degenerate} the larger BCG has a degenerate fundamental node, and in
-\cref{ex:obs-equiv-probabilities} the observation is not transparent, so neither contradicts
-\cref{prop:count-fundamental}.
-
-\subsection{Independence of Nodes and Sets of Nodes}
-To be able to study BCGs further and prepare to lose information about their structure (nodes and edges), we now
-look at the independence of two sets of nodes $A$ and $B$. In essence, if we care about the set of nodes $A$, we must also take into account the nodes that affect it. In this sense, testing and knowing independence is useful.
-
-First we define them.
-
-For a set of nodes $A \subseteq \mathcal{V}$ and a signature $s$, write
-$x^{s}_A = (x^{s}_v)_{v \in A}$. For $f \in \mathcal{F}$, write $s^{f}$ for the signature obtained
-from $s$ by switching the state of $f$.
-
-% lean: CausalGraphs.BCG.depSet   (CausalGraphs/Chapter1/Independence.lean)
-\begin{definition}[Dependency Set]
-\label{def:dependency-set}
-A set $A \subseteq \mathcal{V}$ \emph{depends on} $f \in \mathcal{F}$ if
-$x^{s}_A \neq x^{s^{f}}_A$ for some signature $s$. The \emph{dependency set} of $A$ is
-\[
-  D(A) = \{ f \in \mathcal{F} : A \text{ depends on } f \}.
-\]
-For a single node we write $D(v) = D(\{v\})$.
-\end{definition}
-
-From the definition, $D(A) = \bigcup_{v \in A} D(v)$, and $D(S) = S$ for $S \subseteq \mathcal{F}$.
-
-% lean: CausalGraphs.BCG.Separated   (CausalGraphs/Chapter1/Independence.lean)
-% lean: CausalGraphs.BCG.IndepUnder   (CausalGraphs/Chapter1/Independence.lean)
-\begin{definition}[Separated and Independent Sets]
-\label{def:independent-sets}
-Let $A, B \subseteq \mathcal{V}$, and let $S$ be a random signature as in the sampling model.
-\begin{enumerate}
-  \item $A$ and $B$ are \emph{separated} if $D(A) \cap D(B) = \emptyset$.
-  \item $A$ and $B$ are \emph{independent under $p$}, written $A \indep_p B$, if the random
-        vectors $x^{S}_A$ and $x^{S}_B$ are independent, i.e.\ for all $\alpha$, $\beta$,
-        \[
-          \Pr(x^{S}_A = \alpha,\ x^{S}_B = \beta)
-            = \Pr(x^{S}_A = \alpha)\, \Pr(x^{S}_B = \beta).
-        \]
-\end{enumerate}
-\end{definition}
-
-The dependency sets, and hence separation, are determined by $W(G)$. Independence under $p$ is
-determined by $W(G)$ and $p$.
-
-% lean: CausalGraphs.BCG.stateOn_congr   (CausalGraphs/Chapter1/Independence.lean)
-% lean: CausalGraphs.BCG.depSet_subset_fundAnc   (CausalGraphs/Chapter1/Independence.lean)
-% lean: CausalGraphs.BCG.depSet_eq_fundAnc   (CausalGraphs/Chapter1/Independence.lean)
-\begin{lemma}
-\label{lem:dependency-set}
-Let $A \subseteq \mathcal{V}$.
-\begin{enumerate}
-  \item If two signatures $s, t$ agree on $D(A)$, then $x^{s}_A = x^{t}_A$.
-  \item $D(v) \subseteq F(v)$ for every node $v$, where $F(v)$ is the set of fundamental
-        ancestors of $v$ (\cref{def:blocking-free}). If $G$ is blocking-free and joint-free,
-        then $D(v) = F(v)$.
-\end{enumerate}
-\end{lemma}
-
-\begin{proof}
-(1) Change $s$ into $t$ by switching, one at a time, the fundamental nodes on which they differ.
-None of these is in $D(A)$, so no step changes the states of $A$.
-
-(2) By induction along the dependency graph, $x^{s}_v$ is determined by the states in $s$ of the
-fundamental ancestors of $v$, so switching a fundamental node outside $F(v)$ does not change it.
-Now let $G$ be blocking-free and joint-free, and let $f \in F(v)$. By \cref{lem:blocking-free-or}, $v$ is OFF when
-every fundamental node is OFF, and ON when only $f$ is ON. Hence $f \in D(v)$.
-\end{proof}
-
-In general, $D(v)$ can be smaller than $F(v)$, with blocking edges or with joint edges.
-\begin{itemize}
-  \item Let $h$ and $n$ have the single incoming causal edges $(f, h)$ and $(f, n)$, where $h$ blocks
-        $(f, n)$ and there is no blocking edge on $(f, h)$. Then $h$ has the state of $f$, so $(f, n)$ is
-        not active in any consistent state. Hence $n$ is OFF in every consistent state,
-        $D(n) = \emptyset$ and $F(n) = \{f\}$.
-  \item Let $n$ have the causal edges $(f_1, n)$ and $(\{f_1, f_2\}, n)$ and no blocking edges. Then
-        $n$ is ON iff $f_1$ is ON, so $D(n) = \{f_1\}$ and $F(n) = \{f_1, f_2\}$.
-\end{itemize}
-
-% lean: CausalGraphs.separation_independence   (CausalGraphs/Chapter1/Independence.lean)
-\begin{theorem}[Separation and Independence]
-\label{thm:separation-independence}
-Let $A, B \subseteq \mathcal{V}$. The following are equivalent.
-\begin{enumerate}
-  \item $A$ and $B$ are separated.
-  \item $A \indep_p B$ for every $p \in [0,1]^{\mathcal{F}}$.
-  \item $A \indep_p B$ for every $p$ in some non-empty open subset of $(0,1)^{\mathcal{F}}$.
-\end{enumerate}
-\end{theorem}
-
-\begin{proof}
-(1 $\Rightarrow$ 2) By \cref{lem:dependency-set}, $x^{S}_A$ is a function of
-$(S_f)_{f \in D(A)}$ and $x^{S}_B$ is a function of $(S_f)_{f \in D(B)}$. These are disjoint
-families of independent variables, so $x^{S}_A$ and $x^{S}_B$ are independent.
-
-(2 $\Rightarrow$ 3) Take the subset to be $(0,1)^{\mathcal{F}}$.
-
-(3 $\Rightarrow$ 1) Suppose $f \in D(A) \cap D(B)$. Choose signatures $s, t$ with
-$x^{s}_A \neq x^{s^{f}}_A$ and $x^{t}_B \neq x^{t^{f}}_B$, and put $\alpha = x^{s}_A$,
-$\beta = x^{t}_B$. Consider, as functions of $p$,
-\[
-  a(p) = \Pr(x^{S}_A = \alpha), \qquad b(p) = \Pr(x^{S}_B = \beta), \qquad
-  c(p) = \Pr(x^{S}_A = \alpha,\ x^{S}_B = \beta).
-\]
-Each is a sum of weights $w_p(\cdot)$, so it is a polynomial in $(p_g)_{g \in \mathcal{F}}$ of
-degree at most $1$ in each variable. By (3), $c = ab$ on a non-empty open set, so $c = ab$ as
-polynomials.
-
-The polynomial $a$ has degree $1$ in $p_f$. To see this, evaluate it at the points
-$p \in \{0,1\}^{\mathcal{F}}$ corresponding to $s$ and $s^{f}$, where $S$ is equal to $s$ and to
-$s^{f}$ with probability $1$. The values are $1$ and $0$, and the two points differ only in
-$p_f$. In the same way, $b$ has degree $1$ in $p_f$. Hence $ab$ has degree $2$ in $p_f$, while
-$c$ has degree at most $1$, a contradiction.
-\end{proof}
-
-The table lists the combinations of separation and independence under a given $p$, for
-$A = \{a\}$ and $B = \{b\}$.
-
-\begin{center}
-\begin{tabular}{lll}
-\toprule
- & independent under $p$ & dependent under $p$ \\
-\midrule
-separated & \cref{ex:separated-independent} & impossible (\cref{thm:separation-independence}) \\
-not separated & \cref{ex:not-separated-independent} & \cref{ex:not-separated-dependent} \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-\begin{figure}[!ht]
-\centering
-\begin{minipage}[b]{0.31\textwidth}\centering
-\begin{tikzpicture}
-  \node[fund] (f1) at (0,0) {$f_1$};
-  \node[fund] (f2) at (1.6,0) {$f_2$};
-  \node[fund] (f3) at (3.2,0) {$f_3$};
-  \node[var] (a) at (0.8,-2) {$a$};
-  \node[var] (b) at (3.2,-2) {$b$};
-  \draw[edge] (f1) -- (a);
-  \draw[edge] (f2) -- (a);
-  \draw[edge] (f3) -- (b);
-\end{tikzpicture}\\[1mm]
-{\small (a) Separated, independent}
-\end{minipage}\hfill
-\begin{minipage}[b]{0.31\textwidth}\centering
-\begin{tikzpicture}
-  \node[fund] (f1) at (0,0) {$f_1$};
-  \node[fund] (f2) at (2.4,0) {$f_2$};
-  \node[var] (a) at (-1,-2) {$a$};
-  \node[var] (b) at (1.2,-2) {$b$};
-  \draw[edge] (f1) -- (a);
-  \draw[edge] (f1) -- node[pos=0.5, blocked] (m1) {} (b);
-  \draw[edge] (f2) -- node[pos=0.5, blocked] (m2) {} (b);
-  \draw[blockstem] (f2) -- (m1.center);
-  \draw[blockstem] (f1) -- (m2.center);
-  \node[above=1mm of f2] {\small $p_{f_2} = 1/2$};
-\end{tikzpicture}\\[1mm]
-{\small (b) Not separated, independent}
-\end{minipage}\hfill
-\begin{minipage}[b]{0.31\textwidth}\centering
-\begin{tikzpicture}
-  \node[fund] (f1) at (0,0) {$f_1$};
-  \node[fund] (f2) at (1.6,0) {$f_2$};
-  \node[fund] (f3) at (3.2,0) {$f_3$};
-  \node[var] (a) at (0.8,-2) {$a$};
-  \node[var] (b) at (2.4,-2) {$b$};
-  \draw[edge] (f1) -- (a);
-  \draw[edge] (f2) -- (a);
-  \draw[edge] (f2) -- (b);
-  \draw[edge] (f3) -- (b);
-\end{tikzpicture}\\[1mm]
-{\small (c) Not separated, dependent}
-\end{minipage}
-\caption{The BCGs of \cref{ex:separated-independent,ex:not-separated-independent,ex:not-separated-dependent},
-with $A = \{a\}$ and $B = \{b\}$.}
-\label{fig:separation-independence}
-\end{figure}
-
-\begin{example}[Separated and Independent]
-\label{ex:separated-independent}
-In \cref{fig:separation-independence}(a), $x_a = f_1 \vee f_2$ and $x_b = f_3$. Then
-$D(a) = \{f_1, f_2\}$ and $D(b) = \{f_3\}$ are disjoint, so $\{a\}$ and $\{b\}$ are separated. By
-\cref{thm:separation-independence}, they are independent under every $p$.
-\end{example}
-
-\begin{example}[Not Separated and Independent]
-\label{ex:not-separated-independent}
-In \cref{fig:separation-independence}(b), $x_a = f_1$ and $x_b = f_1 \oplus f_2$. Then
-$D(a) \cap D(b) = \{f_1\}$, so $\{a\}$ and $\{b\}$ are not separated. Given $a$ ON, $b$ is ON iff
-$f_2$ is OFF; given $a$ OFF, $b$ is ON iff $f_2$ is ON. For $0 < p_{f_1} < 1$,
-\[
-  \Pr(b = \mathrm{ON} \mid a = \mathrm{ON}) = 1 - p_{f_2}, \qquad
-  \Pr(b = \mathrm{ON} \mid a = \mathrm{OFF}) = p_{f_2},
-\]
-so $\{a\} \indep_p \{b\}$ iff $p_{f_2} = 1/2$.
-\end{example}
-
-\begin{example}[Not Separated and Dependent]
-\label{ex:not-separated-dependent}
-In \cref{fig:separation-independence}(c), $x_a = f_1 \vee f_2$ and $x_b = f_2 \vee f_3$. Then
-$D(a) \cap D(b) = \{f_2\}$, so $\{a\}$ and $\{b\}$ are not separated. Writing
-$q_i = 1 - p_{f_i}$,
-\[
-  \Pr(a = b = \mathrm{OFF}) = q_1 q_2 q_3, \qquad
-  \Pr(a = \mathrm{OFF})\, \Pr(b = \mathrm{OFF}) = q_1 q_2^2 q_3 .
-\]
-If $0 < p_f < 1$ for every $f$, these differ, so $\{a\}$ and $\{b\}$ are dependent under $p$. If
-$p_{f_2} \in \{0, 1\}$, then $f_2$ has a constant state and $\{a\} \indep_p \{b\}$.
-\end{example}
-
-\begin{example}[Independence from Each Node of a Set]
-\label{ex:independent-pairwise}
-In \cref{fig:separation-independence}(b), let $p_{f_1} = p_{f_2} = 1/2$. Then
-$\{b\} \indep_p \{f_1\}$ and $\{b\} \indep_p \{f_2\}$. The states of $f_1$ and $f_2$ together
-determine the state of $b$, and $b$ is ON with probability $1/2$, so $\{b\}$ is not independent
-of $\{f_1, f_2\}$.
-\end{example}
-
-We then take a look at the dependence or independence between any set of non-fundamental nodes $N \subseteq \mathcal{N}$ and the set of fundamental nodes $\mathcal{F}$.
-
-% lean: CausalGraphs.independence_from_fundamental   (CausalGraphs/Chapter1/Independence.lean)
-\begin{theorem}[Independence from the Fundamental Nodes]
-\label{thm:independence-from-fundamental}
-Let $N \subseteq \mathcal{N}$ and suppose $0 < p_f < 1$ for every $f \in \mathcal{F}$. The
-following are equivalent.
-\begin{enumerate}
-  \item $N \indep_p \mathcal{F}$.
-  \item $N$ and $\mathcal{F}$ are separated, i.e.\ $D(N) = \emptyset$.
-  \item Every node of $N$ is OFF in every consistent state.
-\end{enumerate}
-\end{theorem}
-
-\begin{proof}
-(1 $\Rightarrow$ 3) Let $s$ be a signature and $\alpha = x^{s}_N$. Since $S = s$ implies
-$x^{S}_N = \alpha$, independence gives
-\[
-  \Pr(S = s) = \Pr(x^{S}_N = \alpha,\ S = s) = \Pr(x^{S}_N = \alpha)\, \Pr(S = s).
-\]
-As $\Pr(S = s) = w_p(s) > 0$, we get $\Pr(x^{S}_N = \alpha) = 1$. Every signature has positive
-probability, so $x^{t}_N = \alpha$ for every signature $t$. Taking $t$ to be the signature with
-every fundamental node OFF, \cref{lem:all-off} shows that every entry of $\alpha$ is OFF.
-
-(3 $\Rightarrow$ 2) If $x^{s}_N$ is the same for every $s$, then $N$ depends on no $f$.
-
-(2 $\Rightarrow$ 1) Since $D(\mathcal{F}) = \mathcal{F}$, separation from $\mathcal{F}$ means
-$D(N) = \emptyset$, and \cref{thm:separation-independence} applies.
-\end{proof}
-
-% lean: CausalGraphs.blockingFree_not_indep_fundamental   (CausalGraphs/Chapter1/Independence.lean)
-\begin{corollary}
-\label{cor:blocking-free-dependent}
-Let $G$ be blocking-free with $0 < p_f < 1$ for every $f \in \mathcal{F}$. Then every non-empty
-$N \subseteq \mathcal{N}$ is dependent on $\mathcal{F}$, i.e.\ $N \indep_p \mathcal{F}$ does not
-hold.
-\end{corollary}
-
-\begin{proof}
-Let $n \in N$. By \cref{lem:all-on}, $n$ is ON when every fundamental node is ON. Hence (3) of
-\cref{thm:independence-from-fundamental} does not hold, and neither does (1).
-\end{proof}
-
-% lean: CausalGraphs.depSet_eq_univ_of_determines   (CausalGraphs/Chapter1/Independence.lean)
-\begin{proposition}
-\label{prop:determines-dependency}
-If $N \subseteq \mathcal{N}$ determines the signature, then $D(N) = \mathcal{F}$.
-\end{proposition}
-
-\begin{proof}
-For every $f$ and $s$ we have $s \neq s^{f}$, so $x^{s}_N \neq x^{s^{f}}_N$ and $f \in D(N)$.
-\end{proof}
-
-The converse does not hold. For the BCG in the proof of \cref{prop:not-identifiable},
-$D(n) = \{f_1, f_2\} = \mathcal{F}$, and $\{n\}$ does not determine the signature.
-
-
-
-\section{Discovering the Fundamental Nodes}
-While previously we looked at finding the associated probability of each fundamental node when we knew the graph structure, here we take a look at what happens when we know neither the wiring of the fundamental nodes nor how many fundamental nodes there are. 
-
-Before that, we introduce more notation. $G^+$ means that the BCG's observable nodes form a non-trivial FON.
-
-We now look at the case of $G^*$ and, after that, $G^+$.
-
-For a fully observable BCG $G^*$, we further categorize based on the number of trivial nodes it has. One case is when the number of trivial nodes is at least the number of fundamental nodes and each fundamental node has an observable trivial node. The other case is when we have fewer.
-
-% do
-
-
-
-\section{Discovering the Wiring}
-
-
-
-
-\section{Remarks on Equivalences to Other Graphical Structures}
-
-We look at the equivalence to Boolean networks.
-
-In this section we identify ON with $1$ and OFF with $0$.
-
-% lean: CausalGraphs.BoolNet   (CausalGraphs/Chapter1/BooleanNetwork.lean)
-% lean: CausalGraphs.BoolNet.FixedPoint   (CausalGraphs/Chapter1/BooleanNetwork.lean)
-% lean: CausalGraphs.BoolNet.step   (CausalGraphs/Chapter1/BooleanNetwork.lean)
-\begin{definition}[Acyclic Boolean Network]
-\label{def:boolean-network}
-An \emph{acyclic Boolean network with inputs} is a tuple $B = (V, U, (g_v)_{v \in V \setminus U})$
-where $V$ is a finite set, $U \subseteq V$ is the set of \emph{inputs}, and each
-$g_v : \{0,1\}^V \to \{0,1\}$ depends only on the coordinates in a set
-$\mathrm{pa}(v) \subseteq V$, such that the relation $u \to v \iff u \in \mathrm{pa}(v)$ is
-acyclic. For an input assignment $s : U \to \{0,1\}$, a \emph{fixed point} is a map
-$x : V \to \{0,1\}$ with $x|_U = s$ and $x_v = g_v(x)$ for all $v \in V \setminus U$. The
-\emph{synchronous dynamics} with input $s$ is $x(t+1)_u = s_u$ for $u \in U$ and
-$x(t+1)_v = g_v(x(t))$ for $v \in V \setminus U$.
-\end{definition}
-
-% lean: CausalGraphs.BCG.toBoolNet   (CausalGraphs/Chapter1/BooleanNetwork.lean)
-\begin{definition}[Boolean Network of a BCG]
-\label{def:bn-of-bcg}
-The Boolean network of a BCG $G$ is $B_G = (\mathcal{V}, \mathcal{F}, (g_n)_{n \in \mathcal{N}})$
-with
-\[
-  g_n(x) = \bigvee_{e = (S,n) \in \mathcal{E}} \Bigl( \bigwedge_{a \in S} x_a \wedge
-    \bigwedge_{(K,e) \in \mathcal{B}} \lnot \bigwedge_{c \in K} x_c \Bigr).
-\]
-Here $\mathrm{pa}(n)$ is the set of $u$ with $u \prec n$, so the relation of $B_G$ is the
-dependency graph of $G$, which is acyclic.
-\end{definition}
-
-% lean: CausalGraphs.equiv_boolean_networks_bcg   (CausalGraphs/Chapter1/BoolNetToBCG.lean)
-% lean: CausalGraphs.equiv_boolean_networks_bn   (CausalGraphs/Chapter1/BoolNetToBCG.lean)
-% lean: CausalGraphs.equiv_boolean_networks_same_nodes   (CausalGraphs/Chapter1/BoolNetToBCG.lean)
-\begin{theorem}[Equivalence to Boolean Networks]
-\label{thm:equiv-boolean-networks}
-\leavevmode
-\begin{enumerate}
-  \item Let $G$ be a BCG and $s$ a signature. A state $x$ is consistent and extends $s$ iff it is
-        a fixed point of $B_G$ for $s$. In particular $x^{s}$ is the unique fixed point.
-        Moreover, from every initial state, the synchronous dynamics of $B_G$ with input $s$
-        equals $x^{s}$ from step $d+1$ on, where $d$ is the length of the longest path in the
-        dependency graph.
-  \item Let $B = (V, U, (g_v))$ be an acyclic Boolean network with $U \neq \emptyset$. There is a BCG
-        $G$ with $\mathcal{F} = U \cup \{\top\}$, $\mathcal{N} = V \setminus U$ and $p_\top = 1$ such
-        that for every input assignment $s$, the state $x^{s'}$ of $G$, where $s'$ extends $s$ by
-        $s'_\top = 1$, restricted to $V$ is the fixed point of $B$ for $s$.
-  \item Let $B = (V, U, (g_v))$ be an acyclic Boolean network such that, for every
-        $v \in V \setminus U$, $g_v$ is $0$ at the all-OFF state and is not identically $0$. There is a
-        BCG $G$ with $\mathcal{F} = U$ and $\mathcal{N} = V \setminus U$ such that for every input
-        assignment $s$, the state $x^{s}$ of $G$ is the fixed point of $B$ for $s$.
-\end{enumerate}
-\end{theorem}
-
-\begin{proof}
-(1) By definition, $g_n(x) = 1$ iff some $e = (S,n) \in \mathcal{E}$ has $x_a = 1$ for all $a \in S$ and,
-for each $(K,e) \in \mathcal{B}$, some $c \in K$ with $x_c = 0$, that is, iff some incoming causal edge
-of $n$ is active in $x$. So
-$x_n = g_n(x)$ for all $n \in \mathcal{N}$ is the consistency condition, and uniqueness is
-\cref{thm:well-defined}.
-
-For the dynamics, let $\delta(v)$ be the length of the longest dependency path ending at $v$. We
-show by induction on $k$ that for $t \ge k+1$, every $v$ with $\delta(v) \le k$ has
-$x(t)_v = x^{s}_v$. If $\delta(v) = 0$, then $v$ has no dependencies; since every node of
-$\mathcal{N}$ has an incoming edge, $v \in \mathcal{F}$, and $x(t)_v = s_v$ for $t \ge 1$. If
-$\delta(v) = k > 0$, then every $u \in \mathrm{pa}(v)$ has $\delta(u) < k$, so for $t \ge k+1$
-the states $x(t-1)$ and $x^{s}$ agree on $\mathrm{pa}(v)$, and
-$x(t)_v = g_v(x(t-1)) = g_v(x^{s}) = x^{s}_v$. Taking $k = d$ gives the claim.
-
-(2) Let $v \in V \setminus U$, and regard $g_v$ as a function on $\{0,1\}^{\mathrm{pa}(v)}$. For each
-$\alpha \in \{0,1\}^{\mathrm{pa}(v)}$ with $g_v(\alpha) = 1$, let
-$S_\alpha = \{u \in \mathrm{pa}(v) : \alpha_u = 1\}$ if this set is non-empty, and
-$S_\alpha = \{\top\}$ otherwise. Add the causal edge $e_\alpha = (S_\alpha, v)$ and, for each
-$u \in \mathrm{pa}(v)$ with $\alpha_u = 0$, the blocking edge $(u, e_\alpha)$. The sets $S_\alpha$ are
-distinct for distinct $\alpha$, so the edges $e_\alpha$ are distinct. If $g_v \equiv 0$, choose an
-input $u_0 \in U$ and add instead the causal edge $(u_0, v)$ and the blocking edge
-$(\top, (u_0, v))$.
-
-This is a BCG. Every $v \in \mathcal{N}$ has an incoming causal edge. The sources of a blocking edge are
-not sources of the causal edge that it blocks. The dependency arcs into $v$ start at $\top$, at
-$u_0 \in U$ or at nodes of $\mathrm{pa}(v)$. The nodes $\top$ and $u_0$ have no incoming arcs, so a cycle
-would be a cycle of the relation of $B$, which is acyclic.
-
-Let $x = x^{s'}$ and $v \in V \setminus U$. Since $x_\top = 1$, the edge $e_\alpha$ is active in $x$ iff
-$x_u = 1$ for all $u \in \mathrm{pa}(v)$ with $\alpha_u = 1$ and $x_u = 0$ for all $u \in \mathrm{pa}(v)$
-with $\alpha_u = 0$, that is, iff $x$ agrees with $\alpha$ on $\mathrm{pa}(v)$. Hence $x_v = 1$ iff
-$g_v(x) = 1$. If $g_v \equiv 0$, the only incoming causal edge of $v$ is blocked by $\top$, so
-$x_v = 0$. So the restriction of $x$ to $V$ is a fixed point of $B$ for $s$. Fixed points of $B$ are
-unique, by the same induction on $\delta$ as in (1).
-
-(3) Use the construction of (2). By assumption, $g_v(\alpha) = 1$ implies that $\alpha$ is not all-OFF,
-and $g_v \equiv 0$ does not occur. So $\top$ is not a source of any edge, and it can be left out.
-\end{proof}
-
-\begin{remark}
-The condition in (3) that $g_v$ is $0$ at the all-OFF state comes from \cref{lem:all-off}: every node of
-a BCG is OFF when every fundamental node is OFF. If all of $\mathrm{pa}(v)$ are inputs, then $g_v$ must be
-$0$ when these inputs are OFF.
-\Cref{fig:boolean-construction} shows the construction for two update functions with
-$\mathrm{pa}(v) = \{a, b\}$. For $g_v = x_a \wedge x_b$, the only $\alpha$ with $g_v(\alpha) = 1$ is
-$(1,1)$, which gives one joint edge. For $g_v = 1$ iff $x_a = x_b$, there is in addition
-$\alpha = (0,0)$, which gives the edge $(\top, v)$ blocked by $a$ and by $b$.
-\end{remark}
-
-\begin{figure}[!ht]
-\centering
-\begin{minipage}[b]{0.45\textwidth}\centering
-\begin{tikzpicture}
-  \node[fund] (a) at (0,0.9) {$a$};
-  \node[fund] (b) at (0,-0.9) {$b$};
-  \node[var] (v) at (3.4,0) {$v$};
-  \node[joint] (j) at (1.5,0) {};
-  \draw[stem] (a) -- (j);
-  \draw[stem] (b) -- (j);
-  \draw[edge] (j) -- (v);
-\end{tikzpicture}\\[1mm]
-{\small (a) $g_v = x_a \wedge x_b$}
-\end{minipage}\hfill
-\begin{minipage}[b]{0.45\textwidth}\centering
-\begin{tikzpicture}
-  \node[fund] (a) at (0,0.9) {$a$};
-  \node[fund] (b) at (0,-0.9) {$b$};
-  \node[var] (v) at (2.9,0) {$v$};
-  \node[fund] (T) at (5.6,0) {$\top$};
-  \node[joint] (j) at (1.4,0) {};
-  \draw[stem] (a) -- (j);
-  \draw[stem] (b) -- (j);
-  \draw[edge] (j) -- (v);
-  \draw[edge] (T) -- node[pos=0.35, blocked] (m1) {} node[pos=0.65, blocked] (m2) {} (v);
-  \draw[blockstem] (a) to[bend left=25] (m1.center);
-  \draw[blockstem] (b) to[bend right=25] (m2.center);
-\end{tikzpicture}\\[1mm]
-{\small (b) $g_v = 1$ iff $x_a = x_b$}
-\end{minipage}
-\caption{The construction in the proof of \cref{thm:equiv-boolean-networks} for two update functions, with
-inputs $a, b$.}
-\label{fig:boolean-construction}
-\end{figure}
-
 
 \section{Applications and Case Studies}
 \label{sec:applications}
@@ -2641,6 +1685,10 @@ The model leaves out much of the chemistry, and the equivalences are statements 
 \end{enumerate}
 \end{remark}
 
+
+\subsection{Separating Control Equivalent BCGs}
+In each of these cases, some of the proposed mechanisms are control equivalent for the given $\mathcal{O}$ and $\mathcal{C}$. This leads to a further question: if several BCGs are control equivalent, which additional observable or
+controllable nodes separate them, and how few of them are sufficient? We leave this question open here.
 
 \section{References}
 \printbibliography[heading=none]
