@@ -14,7 +14,8 @@ layout, refactoring, and LEAN verification.
   - `npm run dev` → http://0.0.0.0:5173 (`PORT` env overrides). `npm run build && npm start` for prod.
   - `/view` serves the compiled `main.pdf`; `/edit` is the editor.
   - `server/` — API: `GET /api/tree`, `GET|PUT /api/file`, `POST /api/compile`, `GET /api/pdf`.
-    Compile = `pdflatex` ×2 in `files/` (no latexmk installed), serialized.
+    Compile = `pdflatex`, `biber`, `pdflatex` in `files/` (no latexmk installed), serialized.
+    Bibliography: one `.bib` per chapter (`files/chapters/c1_bib.bib`), listed in `main.tex`.
   - `shared/types.ts` — types shared by server and client (`FileNode`, `CompileResult`, ...).
   - `src/components/` — MenuBar, FileTree, Outline, Editor (CodeMirror 6 + stex mode), PdfViewer (pdfjs-dist), Toast, StatusBar.
   - `src/lib/` — pure logic: `api.ts`, `outline.ts` (section structure), `texCompletions.ts`.
