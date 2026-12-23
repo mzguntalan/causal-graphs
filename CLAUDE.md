@@ -19,6 +19,11 @@ layout, refactoring, and LEAN verification.
   - `src/components/` — MenuBar, FileTree, Outline, Editor (CodeMirror 6 + stex mode), PdfViewer (pdfjs-dist), Toast, StatusBar.
   - `src/lib/` — pure logic: `api.ts`, `outline.ts` (section structure), `texCompletions.ts`.
   - Check with `npx tsc --noEmit`.
+- `apps/interactive-gallery/` — React + Vite, client only: simulates the BCGs of the book's examples.
+  - `npm run dev` → http://0.0.0.0:5174. `/` is the Example Gallery, `/example/<slug>` a simulation.
+  - `src/lib/` — `bcg.ts` (types, definition check), `simulate.ts` (propagation, forcing), `geometry.ts` (TikZ-like curves).
+  - `src/examples/` — one file per example: the graph and its drawing, in TikZ coordinates.
+  - Check with `npx tsc --noEmit` and `npm test`.
 
 ## Coding style (user preference)
 

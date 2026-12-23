@@ -1,0 +1,95 @@
+@font-face { font-family: "Latin Modern"; src: url("./fonts/lmroman10-regular.otf"); }
+@font-face { font-family: "Latin Modern"; font-style: italic; src: url("./fonts/lmroman10-italic.otf"); }
+
+:root {
+  --bg: #1e1f22; --panel: #26282c; --border: #3a3d42; --fg: #d8dade; --muted: #9a9ea5; --accent: #6ea8fe;
+  --on: #fff1a9; --blocking: #990000; --math: "Latin Modern", "Times New Roman", serif;
+  font-family: system-ui, sans-serif; font-size: 13px; color: var(--fg); background: var(--bg);
+}
+* { box-sizing: border-box; }
+html, body, #root { margin: 0; height: 100%; }
+button { background: #33363b; color: var(--fg); border: 1px solid var(--border); border-radius: 4px; padding: 3px 12px; font: inherit; cursor: pointer; }
+button:hover:not(:disabled) { background: #3d4046; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.active { border-color: var(--accent); }
+button.primary { background: #2f5fa8; border-color: #4b7fd0; color: #fff; }
+button.primary:hover { background: #376dc0; }
+button:disabled { opacity: .5; cursor: default; }
+
+.app { display: grid; grid-template-rows: 34px minmax(0, 1fr); height: 100%; }
+.menubar { display: flex; align-items: center; gap: 12px; padding: 0 10px; background: var(--panel); border-bottom: 1px solid var(--border); }
+.menubar-title { font-weight: 600; }
+
+/* Lengths on the page are in cqw: the page is 21cm wide, with the book's 1in margins and 11pt text. */
+.page { display: block; container-type: inline-size; width: 100%; aspect-ratio: 210 / 297; background: #fff; color: #000; box-shadow: 0 2px 8px #0007; }
+.page-text { display: block; padding: 12.1cqw; }
+.page-figure { display: block; margin: 0 auto; }
+.page-caption { display: block; margin-top: 1.7cqw; font-family: var(--math); font-size: 1.83cqw; line-height: 1.24; text-align: justify; hyphens: auto; }
+.formula sub { font-size: .73em; line-height: 0; }
+
+.gallery { overflow: auto; padding: 24px; }
+.gallery h1 { font-size: 20px; margin: 0 0 16px; }
+.gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; max-width: 1200px; }
+.card { display: flex; flex-direction: column; gap: 4px; padding: 12px; text-align: left; background: var(--panel); border-radius: 6px; max-width: 320px; }
+.card:hover:not(:disabled) { border-color: var(--accent); background: var(--panel); }
+.card .page { margin-bottom: 6px; }
+.card-title { font-weight: 600; font-size: 14px; }
+.card-reference { color: var(--muted); }
+
+.example { display: grid; grid-template-columns: minmax(0, 1fr) 300px; min-height: 0; }
+.example-stage { display: grid; grid-template-rows: 40px minmax(0, 1fr); min-height: 0; }
+.toolbar { display: flex; align-items: center; gap: 6px; padding: 0 10px; background: var(--panel); border-bottom: 1px solid var(--border); }
+.toolbar-status { margin-left: 8px; color: var(--muted); }
+.desk { background: #3b3e43; padding: 20px; min-height: 0; overflow: auto; }
+.desk .page { max-width: 900px; margin: 0 auto; }
+.figure { display: block; width: 100%; height: 100%; }
+.side { background: var(--panel); border-left: 1px solid var(--border); padding: 16px; overflow: auto; line-height: 1.5; }
+.side h2 { font-size: 16px; margin: 0 0 8px; }
+.side h3 { font-size: 13px; margin: 20px 0 6px; }
+.side p { margin: 0; }
+.side table { width: 100%; border-collapse: collapse; }
+.side th { text-align: left; font-weight: 400; color: var(--muted); }
+.side td, .side th { padding: 3px 0; border-bottom: 1px solid var(--border); }
+.math { font-family: var(--math); font-size: 17px; line-height: 1; }
+.math sub { font-size: 11px; }
+.state { display: inline-block; min-width: 38px; padding: 0 6px; border-radius: 3px; text-align: center; }
+.state-ON { background: var(--on); color: #222; }
+.state-OFF { background: #fff; color: #222; }
+.state-unknown { color: var(--muted); }
+.forcing { display: flex; align-items: center; gap: 6px; }
+.forcing .math { width: 24px; }
+
+.region { stroke: #000; stroke-width: .014; stroke-dasharray: .105 .105; }
+.region-none { fill: none; }
+.region-light { fill: #f5f5f5; }
+.region-medium { fill: #e4e4e4; }
+.region-label { font-family: "Latin Modern Math", "STIX Two Math", "Cambria Math", var(--math); font-size: .32px; fill: #4d4d4d; text-anchor: middle; dominant-baseline: central; }
+.causal-line, .blocking-line { fill: none; stroke: #000; stroke-width: .028; }
+.blocking-line { stroke: var(--blocking); }
+.cross { fill: none; stroke: var(--blocking); stroke-width: .042; }
+.joint, .arrow-tip { fill: #000; }
+.joint-blocking { fill: var(--blocking); }
+
+.node-disc { fill: #fff; stroke: #000; stroke-width: .014; transition: fill .2s ease-out .6s; }
+.node-fundamental .node-disc { fill: #ececec; }
+.node-on .node-disc { fill: var(--on); }
+.node-immediate .node-disc { transition: none; }
+.node-inner { fill: none; stroke: #000; stroke-width: .014; }
+.node-forced { fill: none; stroke: #2f5fa8; stroke-width: .04; stroke-dasharray: .1 .06; }
+.node-label { font-family: var(--math); font-size: .38px; fill: #000; text-anchor: middle; dominant-baseline: central; }
+.math-name { font-style: italic; }
+.math-index { font-size: .26px; }
+
+.signal { fill: none; stroke-width: .17; stroke-dasharray: 1 1; }
+.signal-cause { stroke: var(--on); }
+.signal-block { stroke: #f0a39b; }
+.signal-direct { transition: stroke-dashoffset .6s linear; }
+.signal-stem { transition: stroke-dashoffset .3s linear; }
+.signal-after-stem { transition: stroke-dashoffset .3s linear .3s; }
+
+@media (max-width: 760px) {
+  .example { display: block; overflow: auto; }
+  .desk { padding: 10px; }
+  .side { border-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .signal, .node-disc { transition: none; } }
