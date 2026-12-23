@@ -375,6 +375,358 @@ signatures and OFF in the other. Since both signatures are possible, $p_f > 0$ a
 contradicts $p_f \in \{0,1\}$.
 \end{proof}
 
+\section{Equivalences}
+Two BCGs can differ in their nodes, edges or probabilities and still behave in the same way. In this section we define two such
+equivalences: one for BCGs that are only observed, and one for BCGs that are also controlled.
+
+\subsection{Observational Equivalence}
+Let $S$ be a random signature in which each fundamental node $f$ is ON with probability $p_f$, independently of
+the others. The probability of a signature $s$ is then
+\[
+  \Pr(S = s) = w_p(s) = \prod_{f \in \mathcal{F}} p_f^{[s_f = \mathrm{ON}]} (1 - p_f)^{[s_f = \mathrm{OFF}]}.
+\]
+
+% lean: CausalGraphs.BCG.obsProb   (CausalGraphs/Chapter1/Estimation.lean)
+% lean: CausalGraphs.BCG.obsSupport   (CausalGraphs/Chapter1/Independence.lean)
+\begin{definition}[Observation Distribution]
+\label{def:observation-distribution}
+The \emph{observation distribution} of a BCG $G$ is the probability distribution of
+$\mathrm{obs}_G(S)$: for $o \in \{\mathrm{ON}, \mathrm{OFF}\}^{\mathcal{O}}$,
+\[
+  P_G(o) = \Pr\bigl(\mathrm{obs}_G(S) = o\bigr) = \sum_{s \,:\, \mathrm{obs}_G(s) = o} w_p(s).
+\]
+Its \emph{support} is $\operatorname{supp} P_G = \{ o : P_G(o) > 0 \}$.
+\end{definition}
+
+% lean: CausalGraphs.BCG.ObsEquiv   (CausalGraphs/Chapter1/Independence.lean)
+\begin{definition}[Observationally Equivalent]
+\label{def:observationally-equivalent}
+Let $G$ and $G'$ be BCGs with the same set of observable nodes $\mathcal{O}$. They are
+\emph{observationally equivalent}, written $G \simeq_{\mathrm{obs}} G'$, if $P_G = P_{G'}$.
+\end{definition}
+
+The fundamental nodes, the other non-fundamental nodes, the controllable nodes, the causal edges, the blocking edges and the
+probabilities of $G$ and $G'$ may all differ; only the observable nodes are shared. Since the
+definition compares two distributions for equality, $\simeq_{\mathrm{obs}}$ is an equivalence
+relation on BCGs with observable set $\mathcal{O}$.
+
+Observations do not distinguish observationally equivalent BCGs. Whatever
+can be recovered from observations alone is therefore a property shared by every BCG in an
+equivalence class. The examples below show several ways in which
+equivalent BCGs can differ.
+
+\begin{example}[Renaming]
+\label{ex:obs-equiv-renaming}
+If $G'$ is obtained from $G$ by renaming the fundamental nodes and the non-observable
+non-fundamental nodes, then $G \simeq_{\mathrm{obs}} G'$. The names of the unobservable nodes are
+unrecoverable.
+\end{example}
+
+\begin{example}[Same Wiring, Different Probabilities]
+\label{ex:obs-equiv-probabilities}
+In \cref{prop:not-identifiable} the two BCGs have the same wiring and different probability
+vectors, and are observationally equivalent.
+\end{example}
+
+\begin{example}[Degenerate Fundamental Nodes]
+\label{ex:obs-equiv-degenerate}
+Let $G'$ be obtained from $G$ by adding a fundamental node $g$ with $p_g = 0$ and an edge
+$(g, n)$ to some non-fundamental node $n$ (\cref{fig:obs-equiv-degenerate}). In every consistent state $g$ is OFF, so the new
+edge is never active and every node has the same state as in $G$. Hence
+$G \simeq_{\mathrm{obs}} G'$, and $G'$ has one more fundamental node than $G$. The same holds
+for $p_g = 1$ if $n$ is already ON in every consistent state of $G$.
+
+A fundamental node $f$ is \emph{degenerate} if $p_f \in \{0, 1\}$. This example shows that
+the number of degenerate fundamental nodes cannot be recovered from observations.
+\end{example}
+
+\begin{figure}[!ht]
+\centering
+\begin{minipage}[b]{0.4\textwidth}\centering
+\begin{tikzpicture}
+  \node[fund] (f) at (0,0) {$f$};
+  \node[var] (n) at (1.2,-1.5) {$n$};
+  \draw[edge] (f) -- (n);
+  \node[above=1mm of f] {\small $p_f$};
+\end{tikzpicture}\\[1mm]
+{\small (a) $G$}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.4\textwidth}\centering
+\begin{tikzpicture}
+  \node[fund] (f) at (0,0) {$f$};
+  \node[var] (n) at (1.2,-1.5) {$n$};
+  \draw[edge] (f) -- (n);
+  \node[above=1mm of f] {\small $p_f$};
+  \node[fund] (g) at (2.4,0) {$g$};
+  \draw[edge] (g) -- (n);
+  \node[above=1mm of g] {\small $p_g = 0$};
+\end{tikzpicture}\\[1mm]
+{\small (b) $G'$}
+\end{minipage}
+\caption{An instance of \cref{ex:obs-equiv-degenerate} with one fundamental node $f$ in $G$. The node
+$g$ is OFF in every observation.}
+\label{fig:obs-equiv-degenerate}
+\end{figure}
+
+\begin{example}[Exchanging Fundamental Nodes]
+\label{ex:obs-equiv-xor}
+Let $\mathcal{O} = \{a, b, c\}$ and write $\oplus$ for exclusive or, realized with blocking edges
+as in \cref{ex:nontrivial-fon-xor}. Let $G$ have fundamental nodes $f_1, f_2$ with
+$p_{f_1} = p_{f_2} = 1/2$, wired so that
+\[
+  a = f_1, \qquad b = f_2, \qquad c = f_1 \oplus f_2 .
+\]
+Let $G'$ have fundamental nodes $g_1, g_2$ with $p_{g_1} = p_{g_2} = 1/2$, wired so that
+\[
+  a = g_1, \qquad c = g_2, \qquad b = a \oplus c .
+\]
+The two BCGs are drawn in \cref{fig:obs-equiv-xor}. In both, the observation $(a, b, c)$ is uniformly distributed on the four vectors $(u, v, w)$
+with $w = u \oplus v$, so $G \simeq_{\mathrm{obs}} G'$. In $G$ the nodes $a, b$ are trivial
+nodes (\cref{def:trivial-node}) and $c$ is not; in $G'$ the nodes $a, c$ are trivial nodes and $b$ is not. Hence the
+observation distribution does not determine which observable nodes are trivial.
+
+The equivalence uses $p = 1/2$. If $p_{f_2} \ne 1/2$ and $0 < p_{f_1} < 1$, then in $G$
+\[
+  \Pr(a = c = \mathrm{ON}) = p_{f_1}(1 - p_{f_2}) \ne \Pr(a = \mathrm{ON}) \Pr(c = \mathrm{ON}),
+\]
+so $a$ and $c$ are not independent, while in $G'$ they are. Then $G'$ is not equivalent to
+$G$ for any choice of $p_{g_1}, p_{g_2}$.
+\end{example}
+
+\begin{figure}[!ht]
+\centering
+\begin{minipage}[b]{0.47\textwidth}\centering
+\begin{tikzpicture}
+  \node[fund] (f1) at (0,0) {$f_1$};
+  \node[fund] (f2) at (3,0) {$f_2$};
+  \node[var] (a) at (-1,-2.2) {$a$};
+  \node[var] (b) at (4,-2.2) {$b$};
+  \node[var] (c) at (1.5,-2.2) {$c$};
+  \draw[edge] (f1) -- (a);
+  \draw[edge] (f2) -- (b);
+  \draw[edge] (f1) -- node[pos=0.5, blocked] (m1) {} (c);
+  \draw[edge] (f2) -- node[pos=0.5, blocked] (m2) {} (c);
+  \draw[blockstem] (f2) -- (m1.center);
+  \draw[blockstem] (f1) -- (m2.center);
+\end{tikzpicture}\\[1mm]
+{\small (a) $G$}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.47\textwidth}\centering
+\begin{tikzpicture}
+  \node[fund] (g1) at (0,1.5) {$g_1$};
+  \node[fund] (g2) at (3,1.5) {$g_2$};
+  \node[var] (a) at (0,0) {$a$};
+  \node[var] (c) at (3,0) {$c$};
+  \node[var] (b) at (1.5,-2.2) {$b$};
+  \draw[edge] (g1) -- (a);
+  \draw[edge] (g2) -- (c);
+  \draw[edge] (a) -- node[pos=0.5, blocked] (m1) {} (b);
+  \draw[edge] (c) -- node[pos=0.5, blocked] (m2) {} (b);
+  \draw[blockstem] (c) -- (m1.center);
+  \draw[blockstem] (a) -- (m2.center);
+\end{tikzpicture}\\[1mm]
+{\small (b) $G'$}
+\end{minipage}
+\caption{The two BCGs of \cref{ex:obs-equiv-xor}. They are observationally equivalent when all
+probabilities are $1/2$.}
+\label{fig:obs-equiv-xor}
+\end{figure}
+
+\subsection{Control Equivalence}
+Observational equivalence concerns passive observation of the nodes. We can also ask how a BCG responds
+when it is controlled. If the same forcings lead to the same observations in $G$ and $G'$, we call $G$ and
+$G'$ control equivalent. To define this, we first extend the observation distribution to forcings.
+
+% lean: CausalGraphs.BCG.obsUnder   (CausalGraphs/Chapter1/Control.lean)
+% lean: CausalGraphs.BCG.obsProbUnder   (CausalGraphs/Chapter1/Control.lean)
+\begin{definition}[Observation Distribution Under a Forcing]
+\label{def:observation-under-forcing}
+Let $\iota$ be a forcing of $G$. The \emph{observation of $G$ under $\iota$} is
+$\mathrm{obs}_{G,\iota}(s) = (x^{s,\iota}_n)_{n \in \mathcal{O}}$, and $P_{G,\iota}$ is the probability distribution of
+$\mathrm{obs}_{G,\iota}(S)$.
+\end{definition}
+
+% lean: CausalGraphs.BCG.CtrlEquiv   (CausalGraphs/Chapter1/Control.lean)
+\begin{definition}[Control Equivalent]
+\label{def:control-equivalent}
+Let $G$ and $G'$ be BCGs with the same set of observable nodes $\mathcal{O}$ and the same set of controllable
+nodes $\mathcal{C}$. They are \emph{control equivalent}, written $G \simeq_{\mathrm{ctrl}} G'$, if
+$P_{G,\iota} = P_{G',\iota}$ for every forcing $\iota$.
+\end{definition}
+
+A forcing assigns states to nodes of $\mathcal{C}$, so $G$ and $G'$ have the same forcings. As before, their
+fundamental nodes, unobservable non-fundamental nodes, causal edges, blocking edges and probabilities may differ.
+
+% lean: CausalGraphs.BCG.CtrlEquiv.obsEquiv   (CausalGraphs/Chapter1/Control.lean)
+\begin{proposition}[Control Equivalence is Stronger than Observational Equivalence]
+\label{prop:control-implies-observational}
+If $G \simeq_{\mathrm{ctrl}} G'$, then $G \simeq_{\mathrm{obs}} G'$.
+\end{proposition}
+
+\begin{proof}
+Let $\iota$ be the forcing that forces no node. Then $x^{s,\iota} = x^{s}$ for every signature $s$, so
+$P_G = P_{G,\iota} = P_{G',\iota} = P_{G'}$.
+\end{proof}
+
+The converse is false. The next two examples give BCGs that are observationally equivalent and not control equivalent.
+
+% lean: TODO
+\begin{example}[A Direct Cause and a Common Cause]
+\label{ex:ctrl-not-equiv-fork}
+Let $G$ have the causal edges $(f, a)$ and $(a, b)$, and let $G'$ have the causal edges $(f, a)$ and $(f, b)$, with the same
+$p_f > 0$, $\mathcal{O} = \{a, b\}$ and $a \in \mathcal{C}$. In both, $a$ and $b$ have the state of $f$, so $G \simeq_{\mathrm{obs}} G'$.
+If $a$ is forced OFF, then $b$ is OFF in $G$, while $b$ is ON with probability $p_f$ in $G'$. Hence $G$ and $G'$ are not control
+equivalent. They are drawn in \cref{fig:observations-wiring}.
+\end{example}
+
+% lean: TODO
+\begin{example}[Exchanging Fundamental Nodes, Continued]
+\label{ex:ctrl-not-equiv-xor}
+Let $G$ and $G'$ be the BCGs of \cref{ex:obs-equiv-xor}, with all probabilities $1/2$ and $a \in \mathcal{C}$. Force $a$ ON. In $G$ we
+have $b = f_2$ and $c = f_1 \oplus f_2$, so $b$ and $c$ are both ON with probability $1/4$. In $G'$ the node $b$ is ON exactly
+when $c$ is OFF, so $b$ and $c$ are never both ON. Hence $G$ and $G'$ are observationally equivalent and not control
+equivalent.
+\end{example}
+
+Control equivalent BCGs can also differ in their edges, even when every observable node is controllable. The following
+examples show three ways in which this happens.
+
+% lean: TODO
+\begin{example}[An Unobservable Node in Between]
+\label{ex:ctrl-equiv-between}
+Let $\mathcal{O} = \mathcal{C} = \{a, b\}$. Let $G$ have the causal edges $(f, a)$ and $(a, b)$, and let $G'$ have the causal edges
+$(f, a)$, $(a, m)$ and $(m, b)$, with the same $p_f$ (\cref{fig:ctrl-equiv-between}). The node $m$ has the state of $a$ under every forcing. Therefore, when $b$
+is not forced, it has the state of $a$ in both BCGs, and $G \simeq_{\mathrm{ctrl}} G'$.
+\end{example}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+  \begin{scope}[xshift=0cm]
+    \node[fund] (f) at (0,0) {$f$};
+    \node[ctrl] (a) at (1.6,0) {$a$};
+    \node[ctrl] (b) at (4.8,0) {$b$};
+    \draw[edge] (f) -- (a);
+    \draw[edge] (a) -- (b);
+    \node at (2.4,-1) {(a) $G$};
+  \end{scope}
+  \begin{scope}[xshift=7.2cm]
+    \node[fund] (f) at (0,0) {$f$};
+    \node[ctrl] (a) at (1.6,0) {$a$};
+    \node[var] (m) at (3.2,0) {$m$};
+    \node[ctrl] (b) at (4.8,0) {$b$};
+    \draw[edge] (f) -- (a);
+    \draw[edge] (a) -- (m);
+    \draw[edge] (m) -- (b);
+    \node at (2.4,-1) {(b) $G'$};
+  \end{scope}
+\end{tikzpicture}
+\caption{The two BCGs of \cref{ex:ctrl-equiv-between}. The node $m$ is unobservable.}
+\label{fig:ctrl-equiv-between}
+\end{figure}
+
+% lean: TODO
+\begin{example}[An Additional Joint Edge]
+\label{ex:ctrl-equiv-redundant}
+Let $\mathcal{O} = \mathcal{C} = \{a, b, c\}$. Let $G$ have the causal edges $(f_1, a)$, $(f_2, c)$ and $(a, b)$, and let $G'$ be obtained from
+$G$ by adding the joint edge $(\{a, c\}, b)$ (\cref{fig:ctrl-equiv-redundant}). When the joint edge is active, $a$ is ON, so $(a, b)$ is
+active as well. The added edge does not change the state of $b$ under any forcing, and $G \simeq_{\mathrm{ctrl}} G'$.
+\end{example}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+  \begin{scope}[xshift=0cm]
+    \node[fund] (f1) at (0,1.6) {$f_1$};
+    \node[fund] (f2) at (2.8,1.6) {$f_2$};
+    \node[ctrl] (a) at (0,0) {$a$};
+    \node[ctrl] (c) at (2.8,0) {$c$};
+    \node[ctrl] (b) at (1.4,-1.8) {$b$};
+    \draw[edge] (f1) -- (a);
+    \draw[edge] (f2) -- (c);
+    \draw[edge] (a) -- (b);
+    \node at (1.4,-2.8) {(a) $G$};
+  \end{scope}
+  \begin{scope}[xshift=6cm]
+    \node[fund] (f1) at (0,1.6) {$f_1$};
+    \node[fund] (f2) at (2.8,1.6) {$f_2$};
+    \node[ctrl] (a) at (0,0) {$a$};
+    \node[ctrl] (c) at (2.8,0) {$c$};
+    \node[ctrl] (b) at (1.4,-1.8) {$b$};
+    \draw[edge] (f1) -- (a);
+    \draw[edge] (f2) -- (c);
+    \draw[edge] (a) to[bend right=25] (b);
+    \node[joint] (j) at (1.4,-0.6) {};
+    \draw[stem] (a) -- (j);
+    \draw[stem] (c) -- (j);
+    \draw[edge] (j) -- (b);
+    \node at (1.4,-2.8) {(b) $G'$};
+  \end{scope}
+\end{tikzpicture}
+\caption{The two BCGs of \cref{ex:ctrl-equiv-redundant}. The joint edge $(\{a, c\}, b)$ in $G'$ is active only when $(a, b)$ is.}
+\label{fig:ctrl-equiv-redundant}
+\end{figure}
+
+% lean: TODO
+\begin{example}[Different Blocking Edges]
+\label{ex:ctrl-equiv-rule}
+Let $\mathcal{O} = \mathcal{C} = \{a, b, c, n\}$, and let both $G$ and $G'$ have the causal edges $(f_1, a)$, $(f_2, b)$, $(f_3, c)$, $(a, n)$,
+$(b, n)$ and $(c, n)$, with the same probabilities. They have the following blocking edges (\cref{fig:ctrl-equiv-rule}).
+\begin{itemize}
+  \item In $G$: $(b, (a, n))$, $(c, (b, n))$ and $(a, (c, n))$.
+  \item In $G'$: $(c, (a, n))$, $(a, (b, n))$ and $(b, (c, n))$.
+\end{itemize}
+Suppose that $n$ is not forced. If $a$, $b$ and $c$ are all OFF, no edge towards $n$ has its source ON, and if they are all ON,
+every edge towards $n$ is blocked. In both cases $n$ is OFF. Otherwise, in each BCG at least one of $a$, $b$, $c$ is ON while the source of the blocking edge on its
+edge towards $n$ is OFF, so $n$ is ON. Thus $n$ follows the same rule in both BCGs, and $G \simeq_{\mathrm{ctrl}} G'$.
+\end{example}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+  \begin{scope}[xshift=0cm]
+    \node[ctrl] (n) at (0,0) {$n$};
+    \node[ctrl] (a) at (90:2) {$a$};
+    \node[fund] (f1) at (90:3.4) {$f_1$};
+    \draw[edge] (f1) -- (a);
+    \node[ctrl] (b) at (210:2) {$b$};
+    \node[fund] (f2) at (210:3.4) {$f_2$};
+    \draw[edge] (f2) -- (b);
+    \node[ctrl] (c) at (330:2) {$c$};
+    \node[fund] (f3) at (330:3.4) {$f_3$};
+    \draw[edge] (f3) -- (c);
+    \draw[edge] (a) -- node[pos=0.5, blocked] (ma) {} (n);
+    \draw[edge] (b) -- node[pos=0.5, blocked] (mb) {} (n);
+    \draw[edge] (c) -- node[pos=0.5, blocked] (mc) {} (n);
+    \draw[blockstem] (b) -- (ma.center);
+    \draw[blockstem] (c) -- (mb.center);
+    \draw[blockstem] (a) -- (mc.center);
+    \node at (0,-2.8) {(a) $G$};
+  \end{scope}
+  \begin{scope}[xshift=7.4cm]
+    \node[ctrl] (n) at (0,0) {$n$};
+    \node[ctrl] (a) at (90:2) {$a$};
+    \node[fund] (f1) at (90:3.4) {$f_1$};
+    \draw[edge] (f1) -- (a);
+    \node[ctrl] (b) at (210:2) {$b$};
+    \node[fund] (f2) at (210:3.4) {$f_2$};
+    \draw[edge] (f2) -- (b);
+    \node[ctrl] (c) at (330:2) {$c$};
+    \node[fund] (f3) at (330:3.4) {$f_3$};
+    \draw[edge] (f3) -- (c);
+    \draw[edge] (a) -- node[pos=0.5, blocked] (ma) {} (n);
+    \draw[edge] (b) -- node[pos=0.5, blocked] (mb) {} (n);
+    \draw[edge] (c) -- node[pos=0.5, blocked] (mc) {} (n);
+    \draw[blockstem] (c) -- (ma.center);
+    \draw[blockstem] (a) -- (mb.center);
+    \draw[blockstem] (b) -- (mc.center);
+    \node at (0,-2.8) {(b) $G'$};
+  \end{scope}
+\end{tikzpicture}
+\caption{The two BCGs of \cref{ex:ctrl-equiv-rule}. In both, $n$ is ON exactly when $a$, $b$ and $c$ do not all have the same state.}
+\label{fig:ctrl-equiv-rule}
+\end{figure}
+
 
 \section{Observations and the Fundamental Nodes}
 
@@ -787,6 +1139,166 @@ edges (\cref{ex:nontrivial-fon-xor}) or joint edges (\cref{ex:nontrivial-fon-joi
 \cref{prop:nontrivial-fon-test} decides whether a given $G^{*}$ has one.
 \end{remark}
 
+\section{Forcings and Wiring}
+Recall that a forcing (\cref{def:forcing}) can informally be thought of as setting some of the
+controllable nodes ON or OFF. In this section we explore the connection between forcings and edges.
+
+Before that, we look at the limitations of using only observations to infer edges. Consider a BCG $G$
+and suppose that we want to determine the wiring $W_Q(G)$ within a set $Q$ of observable nodes
+(\cref{def:wiring}). We show that observations do not determine $W_Q(G)$ when $Q$ has at least two nodes: there
+is a BCG that is observationally equivalent to $G$ (\cref{def:observationally-equivalent}) and has a
+different wiring on $Q$. We begin with two examples.
+
+% lean: TODO
+\begin{example}[Same Observations, Different Wiring]
+\label{ex:observations-wiring}
+Let $G$ have the causal edges $(f, a)$ and $(a, b)$, and let $G'$ have the causal edges $(f, a)$ and
+$(f, b)$, with the same $p_f > 0$ (\cref{fig:observations-wiring}). In both BCGs, $a$ and $b$ have the state of
+$f$ for every signature, so $G$ and $G'$ are observationally equivalent. For $Q = \{a, b\}$, the edge
+$(a, b)$ belongs to $W_Q(G)$, while $W_Q(G')$ has no edges.
+
+A forcing distinguishes the two when $a$ is controllable. If $a$ is forced OFF, then $b$ is OFF in $G$, and $b$ has
+the state of $f$ in $G'$.
+\end{example}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+  \begin{scope}
+    \node[fund] (f) at (0,0) {$f$};
+    \node[ctrl] (a) at (1.8,0.8) {$a$};
+    \node[var] (b) at (3.6,0) {$b$};
+    \draw[edge] (f) -- (a);
+    \draw[edge] (a) -- (b);
+    \node at (1.8,-1) {(a) $G$};
+  \end{scope}
+  \begin{scope}[xshift=6.4cm]
+    \node[fund] (f) at (0,0) {$f$};
+    \node[ctrl] (a) at (1.8,0.8) {$a$};
+    \node[var] (b) at (3.6,0) {$b$};
+    \draw[edge] (f) -- (a);
+    \draw[edge] (f) -- (b);
+    \node at (1.8,-1) {(b) $G'$};
+  \end{scope}
+\end{tikzpicture}
+\caption{The two BCGs of \cref{ex:observations-wiring}, with $\mathcal{O} = \{a, b\}$ and
+$\mathcal{C} = \{a\}$. They are observationally equivalent and have different wirings on $\{a, b\}$.}
+\label{fig:observations-wiring}
+\end{figure}
+
+% lean: TODO
+\begin{example}[Three Observable Nodes]
+\label{ex:observations-wiring-three}
+Let $\mathcal{O} = Q = \{a, b, c\}$ and $\mathcal{C} = \{a, b\}$, and let $f$ be the only fundamental node, with $p_f > 0$.
+Consider the following BCGs (\cref{fig:observations-wiring-three}).
+\begin{itemize}
+  \item $G_1$ has the causal edges $(f, a)$, $(a, b)$, $(b, c)$.
+  \item $G_2$ has the causal edges $(f, a)$, $(a, b)$, $(a, c)$.
+  \item $G_3$ has the causal edges $(f, c)$, $(c, b)$, $(b, a)$.
+\end{itemize}
+In all three, $a$, $b$ and $c$ have the state of $f$ for every signature, so the BCGs are observationally
+equivalent. Their wirings on $Q$ are pairwise different.
+
+The following table gives the states of the nodes that are not forced, where $s_f$ is the state of $f$.
+\begin{center}
+\begin{tabular}{lccc}
+\hline
+ & $G_1$ & $G_2$ & $G_3$ \\
+\hline
+$a$ forced OFF & $b, c$ OFF & $b, c$ OFF & $x_b = x_c = s_f$ \\
+$b$ forced OFF & $x_a = s_f$, $c$ OFF & $x_a = x_c = s_f$ & $a$ OFF, $x_c = s_f$ \\
+\hline
+\end{tabular}
+\end{center}
+Forcing $a$ OFF distinguishes $G_3$ from the other two and does not distinguish $G_1$ from $G_2$. Forcing $b$ OFF
+distinguishes all three.
+\end{example}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+  \begin{scope}[xshift=0cm]
+    \node[fund] (f) at (0,1.5) {$f$};
+    \node[ctrl] (a) at (-1.4,0) {$a$};
+    \node[ctrl] (b) at (0,0) {$b$};
+    \node[var] (c) at (1.4,0) {$c$};
+    \draw[edge] (f) -- (a);
+    \draw[edge] (a) -- (b);
+    \draw[edge] (b) -- (c);
+    \node at (0,-1.3) {(a) $G_1$};
+  \end{scope}
+  \begin{scope}[xshift=5cm]
+    \node[fund] (f) at (0,1.5) {$f$};
+    \node[ctrl] (a) at (-1.4,0) {$a$};
+    \node[ctrl] (b) at (0,0) {$b$};
+    \node[var] (c) at (1.4,0) {$c$};
+    \draw[edge] (f) -- (a);
+    \draw[edge] (a) -- (b);
+    \draw[edge] (a) to[bend right=40] (c);
+    \node at (0,-1.3) {(b) $G_2$};
+  \end{scope}
+  \begin{scope}[xshift=10cm]
+    \node[fund] (f) at (0,1.5) {$f$};
+    \node[ctrl] (a) at (-1.4,0) {$a$};
+    \node[ctrl] (b) at (0,0) {$b$};
+    \node[var] (c) at (1.4,0) {$c$};
+    \draw[edge] (f) -- (c);
+    \draw[edge] (c) -- (b);
+    \draw[edge] (b) -- (a);
+    \node at (0,-1.3) {(c) $G_3$};
+  \end{scope}
+\end{tikzpicture}
+\caption{The three BCGs of \cref{ex:observations-wiring-three}. They are observationally equivalent and have
+pairwise different wirings on $\{a, b, c\}$.}
+\label{fig:observations-wiring-three}
+\end{figure}
+
+% lean: TODO
+\begin{proposition}[Observations Do Not Determine the Wiring]
+\label{prop:observations-wiring}
+Let $G$ be a BCG and let $Q \subseteq \mathcal{O}$.
+\begin{enumerate}
+  \item If $Q = \emptyset$, then $W_Q(G) = (\emptyset, \emptyset, \emptyset, \emptyset, \emptyset, \emptyset)$.
+  \item If $Q = \{q\}$, then $W_Q(G) = (\emptyset, \{q\}, \{q\}, \mathcal{C} \cap \{q\}, \emptyset, \emptyset)$.
+  \item If $|Q| \geq 2$, then there is a BCG $G'$ with the same $\mathcal{F}$, $p$, $\mathcal{O}$ and $\mathcal{C}$
+        as $G$ such that $G'$ is observationally equivalent to $G$ and $W_Q(G') \neq W_Q(G)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Since $Q \subseteq \mathcal{O} \subseteq \mathcal{N}$, we have $\mathcal{F} \cap Q = \emptyset$ and
+$\mathcal{N} \cap Q = \mathcal{O} \cap Q = Q$.
+
+(1) No edge has its target in $\emptyset$, so $\mathcal{E}_Q = \mathcal{B}_Q = \emptyset$.
+
+(2) The sources of a causal edge form a non-empty set, so the only possible element of $\mathcal{E}_Q$ is
+$(\{q\}, q)$. This edge would give a cycle in the dependency graph, so $\mathcal{E}_Q = \emptyset$, and
+therefore $\mathcal{B}_Q = \emptyset$.
+
+(3) Let $a, b \in Q$ be distinct. The dependency graph is acyclic, so it does not have both a path from $a$ to
+$b$ and a path from $b$ to $a$. By exchanging the names if necessary, assume that there is no path from
+$b$ to $a$. We obtain $G'$ from $G$ by adding an unobservable non-fundamental node $m$ with the single incoming causal edge
+$(a, m)$, which has no blocking edges, and by changing the edge $(a, b)$ as follows.
+\begin{itemize}
+  \item \emph{If $(a,b) \notin \mathcal{E}$}, add the causal edge $(a, b)$ and the blocking edge $(m, (a, b))$.
+  \item \emph{If $(a,b) \in \mathcal{E}$}, replace the causal edge $(a, b)$ by $(m, b)$, and replace each blocking
+        edge $(K, (a, b))$ by $(K, (m, b))$.
+\end{itemize}
+
+We check that $G'$ is a BCG. Every non-fundamental node still has an incoming causal edge. No node blocks an edge
+of which it is a source, since $m \neq a$ and $m$ is not in any $K$ of $G$. In both cases, a cycle in the
+dependency graph of $G'$ would give a cycle in that of $G$ or a path from $b$ to $a$ in it, and neither exists.
+
+Next, we compare the states for a signature $s$. Let $x$ be the state of $G$ that is consistent and extends
+$s$, and extend it to $m$ by $x_m = x_a$. This state satisfies the propagation rule of $G'$ at $m$. In the first case, the added
+edge $(a, b)$ is not active: if $a$ is ON, then $m$ is ON and blocks it. In the second case,
+$(m, b)$ is active exactly when $(a, b)$ is active in $G$. The other edges are unchanged, so in both
+cases the extended state is consistent in $G'$. By \cref{thm:well-defined}, it is the state of $G'$ for $s$. Hence
+$\mathrm{obs}_{G'} = \mathrm{obs}_G$, and since $p$ is the same, $G'$ is observationally equivalent to $G$.
+
+Finally, $a, b \in Q$, so $(a, b)$ belongs to exactly one of $\mathcal{E}_Q$ and $\mathcal{E}'_Q$. Hence $W_Q(G') \neq W_Q(G)$.
+\end{proof}
+
 \section{Characterizing Fundamental Node Probabilities From a Known Wiring}
 \subsection{Wiring}
 Let us formally define wiring as follows.
@@ -985,155 +1497,7 @@ $\hat{p}_m(f_2)$ the fraction in which $b$ or $c$ is ON. Neither estimate uses a
 In this section, we discuss tools so that we may slowly hide parts of a BCG and learn how much we can recover and how. 
 
 \subsection{Observationally Equivalent BCGs}
-We begin by discussing equivalence by observation. 
-
-Throughout, observations are drawn as in the sampling model of the previous section: a signature
-$S$ with $\Pr(S = s) = w_p(s)$, observed through $\mathrm{obs}_G$.
-
-% lean: CausalGraphs.BCG.obsProb   (CausalGraphs/Chapter1/Estimation.lean)
-% lean: CausalGraphs.BCG.obsSupport   (CausalGraphs/Chapter1/Independence.lean)
-\begin{definition}[Observation Distribution]
-\label{def:observation-distribution}
-The \emph{observation distribution} of a BCG $G$ is the probability distribution of
-$\mathrm{obs}_G(S)$: for $o \in \{\mathrm{ON}, \mathrm{OFF}\}^{\mathcal{O}}$,
-\[
-  P_G(o) = \Pr\bigl(\mathrm{obs}_G(S) = o\bigr) = \sum_{s \,:\, \mathrm{obs}_G(s) = o} w_p(s).
-\]
-Its \emph{support} is $\operatorname{supp} P_G = \{ o : P_G(o) > 0 \}$.
-\end{definition}
-
-% lean: CausalGraphs.BCG.ObsEquiv   (CausalGraphs/Chapter1/Independence.lean)
-\begin{definition}[Observationally Equivalent]
-\label{def:observationally-equivalent}
-Let $G$ and $G'$ be BCGs with the same set of observable nodes $\mathcal{O}$. They are
-\emph{observationally equivalent}, written $G \simeq_{\mathrm{obs}} G'$, if $P_G = P_{G'}$.
-\end{definition}
-
-The fundamental nodes, the other non-fundamental nodes, the controllable nodes, the causal edges, the blocking edges and the
-probabilities of $G$ and $G'$ may all differ; only the observable nodes are shared. Since the
-definition compares two distributions for equality, $\simeq_{\mathrm{obs}}$ is an equivalence
-relation on BCGs with observable set $\mathcal{O}$.
-
-Observations do not distinguish observationally equivalent BCGs. Whatever
-can be recovered from observations alone is therefore a property shared by every BCG in an
-equivalence class. The examples below show several ways in which equivalent BCGs differ.
-
-\begin{example}[Renaming]
-\label{ex:obs-equiv-renaming}
-If $G'$ is obtained from $G$ by renaming the fundamental nodes and the non-observable
-non-fundamental nodes, then $G \simeq_{\mathrm{obs}} G'$. The names of the unobservable nodes are
-unrecoverable.
-\end{example}
-
-\begin{example}[Same Wiring, Different Probabilities]
-\label{ex:obs-equiv-probabilities}
-In \cref{prop:not-identifiable} the two BCGs have the same wiring and different probability
-vectors, and are observationally equivalent.
-\end{example}
-
-\begin{example}[Degenerate Fundamental Nodes]
-\label{ex:obs-equiv-degenerate}
-Let $G'$ be obtained from $G$ by adding a fundamental node $g$ with $p_g = 0$ and an edge
-$(g, n)$ to some non-fundamental node $n$ (\cref{fig:obs-equiv-degenerate}). In every consistent state $g$ is OFF, so the new
-edge is never active and every node has the same state as in $G$. Hence
-$G \simeq_{\mathrm{obs}} G'$, and $G'$ has one more fundamental node than $G$. The same holds
-for $p_g = 1$ if $n$ is already ON in every consistent state of $G$.
-
-A fundamental node $f$ is \emph{degenerate} if $p_f \in \{0, 1\}$. This example shows that
-the number of degenerate fundamental nodes cannot be recovered from observations.
-\end{example}
-
-\begin{figure}[!ht]
-\centering
-\begin{minipage}[b]{0.4\textwidth}\centering
-\begin{tikzpicture}
-  \node[fund] (f) at (0,0) {$f$};
-  \node[var] (n) at (1.2,-1.5) {$n$};
-  \draw[edge] (f) -- (n);
-  \node[above=1mm of f] {\small $p_f$};
-\end{tikzpicture}\\[1mm]
-{\small (a) $G$}
-\end{minipage}\hfill
-\begin{minipage}[b]{0.4\textwidth}\centering
-\begin{tikzpicture}
-  \node[fund] (f) at (0,0) {$f$};
-  \node[var] (n) at (1.2,-1.5) {$n$};
-  \draw[edge] (f) -- (n);
-  \node[above=1mm of f] {\small $p_f$};
-  \node[fund] (g) at (2.4,0) {$g$};
-  \draw[edge] (g) -- (n);
-  \node[above=1mm of g] {\small $p_g = 0$};
-\end{tikzpicture}\\[1mm]
-{\small (b) $G'$}
-\end{minipage}
-\caption{An instance of \cref{ex:obs-equiv-degenerate} with one fundamental node $f$ in $G$. The node
-$g$ is OFF in every observation.}
-\label{fig:obs-equiv-degenerate}
-\end{figure}
-
-\begin{example}[Exchanging Fundamental Nodes]
-\label{ex:obs-equiv-xor}
-Let $\mathcal{O} = \{a, b, c\}$ and write $\oplus$ for exclusive or, realized with blocking edges
-as in \cref{ex:nontrivial-fon-xor}. Let $G$ have fundamental nodes $f_1, f_2$ with
-$p_{f_1} = p_{f_2} = 1/2$, wired so that
-\[
-  a = f_1, \qquad b = f_2, \qquad c = f_1 \oplus f_2 .
-\]
-Let $G'$ have fundamental nodes $g_1, g_2$ with $p_{g_1} = p_{g_2} = 1/2$, wired so that
-\[
-  a = g_1, \qquad c = g_2, \qquad b = a \oplus c .
-\]
-The two BCGs are drawn in \cref{fig:obs-equiv-xor}. In both, the observation $(a, b, c)$ is uniformly distributed on the four vectors $(u, v, w)$
-with $w = u \oplus v$, so $G \simeq_{\mathrm{obs}} G'$. In $G$ the nodes $a, b$ are trivial
-nodes and $c$ is not; in $G'$ the nodes $a, c$ are trivial nodes and $b$ is not. Hence the
-observation distribution does not determine which observable nodes are trivial.
-
-The equivalence uses $p = 1/2$. If $p_{f_2} \ne 1/2$ and $0 < p_{f_1} < 1$, then in $G$
-\[
-  \Pr(a = c = \mathrm{ON}) = p_{f_1}(1 - p_{f_2}) \ne \Pr(a = \mathrm{ON}) \Pr(c = \mathrm{ON}),
-\]
-so $a$ and $c$ are not independent, while in $G'$ they are. Then $G'$ is not equivalent to
-$G$ for any choice of $p_{g_1}, p_{g_2}$.
-\end{example}
-
-\begin{figure}[!ht]
-\centering
-\begin{minipage}[b]{0.47\textwidth}\centering
-\begin{tikzpicture}
-  \node[fund] (f1) at (0,0) {$f_1$};
-  \node[fund] (f2) at (3,0) {$f_2$};
-  \node[var] (a) at (-1,-2.2) {$a$};
-  \node[var] (b) at (4,-2.2) {$b$};
-  \node[var] (c) at (1.5,-2.2) {$c$};
-  \draw[edge] (f1) -- (a);
-  \draw[edge] (f2) -- (b);
-  \draw[edge] (f1) -- node[pos=0.5, blocked] (m1) {} (c);
-  \draw[edge] (f2) -- node[pos=0.5, blocked] (m2) {} (c);
-  \draw[blockstem] (f2) -- (m1.center);
-  \draw[blockstem] (f1) -- (m2.center);
-\end{tikzpicture}\\[1mm]
-{\small (a) $G$}
-\end{minipage}\hfill
-\begin{minipage}[b]{0.47\textwidth}\centering
-\begin{tikzpicture}
-  \node[fund] (g1) at (0,1.5) {$g_1$};
-  \node[fund] (g2) at (3,1.5) {$g_2$};
-  \node[var] (a) at (0,0) {$a$};
-  \node[var] (c) at (3,0) {$c$};
-  \node[var] (b) at (1.5,-2.2) {$b$};
-  \draw[edge] (g1) -- (a);
-  \draw[edge] (g2) -- (c);
-  \draw[edge] (a) -- node[pos=0.5, blocked] (m1) {} (b);
-  \draw[edge] (c) -- node[pos=0.5, blocked] (m2) {} (b);
-  \draw[blockstem] (c) -- (m1.center);
-  \draw[blockstem] (a) -- (m2.center);
-\end{tikzpicture}\\[1mm]
-{\small (b) $G'$}
-\end{minipage}
-\caption{The two BCGs of \cref{ex:obs-equiv-xor}. They are observationally equivalent when all
-probabilities are $1/2$.}
-\label{fig:obs-equiv-xor}
-\end{figure}
+We now look at what observationally equivalent BCGs (\cref{def:observationally-equivalent}) have in common.
 
 The number of fundamental nodes can be recovered when the observation is transparent and no
 fundamental node is degenerate.
