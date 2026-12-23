@@ -90,11 +90,13 @@ type NodeShapeProps = {
 
 const NodeShape = ({ node, at, on, forced, immediate }: NodeShapeProps) => {
   const controllable = node.kind === "nonFundamental" && node.observability === "controllable";
+  const unobservable = node.kind === "nonFundamental" && node.observability === "unobservable";
   const classes = ["node", `node-${node.kind}`, on ? "node-on" : "", immediate ? "node-immediate" : ""].join(" ");
   return (
     <g className={classes} transform={`translate(${at.x},${-at.y})`}>
       {forced && <circle r={NODE_RADIUS + 0.12} className="node-forced" />}
       <circle r={NODE_RADIUS} className="node-disc" />
+      {unobservable && <circle r={NODE_RADIUS} fill="url(#unobservable-shading)" />}
       {controllable && <circle r={NODE_RADIUS - 0.05} className="node-inner" />}
       <text className="node-label"><SvgNodeLabel id={node.id} /></text>
     </g>
@@ -144,6 +146,11 @@ const GraphFigure = ({ example, progress, forced }: Props) => {
       role="img"
       aria-label={example.title}
     >
+      <defs>
+        <pattern id="unobservable-shading" width="0.1" height="0.1" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0.05" x2="0.05" y2="0.1" className="shading-line" />
+        </pattern>
+      </defs>
       {figure.regions.map((region) => <RegionShape key={region.label} region={region} />)}
       {causal.map(({ edge, lines, reach }) => <Signal key={edge.id} lines={lines} reach={reach} tone="cause" />)}
       {blocking.map(({ edge, lines, isBlocking }) => (

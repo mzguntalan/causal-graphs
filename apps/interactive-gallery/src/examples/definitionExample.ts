@@ -7,7 +7,7 @@ export const definitionExample: Example = {
   chapter: 1,
   figureNumber: "1.4",
   caption:
-    "A BCG with $ℱ = {f_1, f_2, f_3}$, $𝒩 = {h, a, b, c}$, $𝒪 = {a, b, c}$ and $𝒞 = {a}$. From the centre outwards, the three shells contain the fundamental nodes, the unobservable non-fundamental nodes and the observable nodes. The controllable node $a$ is drawn with a double line. The causal edges are the joint edge $({f_1, f_2}, h)$ and the edges $(h, a)$, $(f_2, b)$, $(f_3, b)$, $(f_3, c)$. The blocking edge $(h, (f_2, b))$ is drawn as a line ending in a cross on the edge $(f_2, b)$.",
+    "A BCG with $ℱ = {f_1, f_2, f_3}$, $𝒩 = {h, a, b, c}$, $𝒪 = {a, b, c}$ and $𝒞 = {a}$. From the centre outwards, the three shells contain the fundamental nodes (grey), the unobservable non-fundamental nodes (diagonally shaded) and the observable nodes (white). The controllable node $a$ is drawn with a double line. The causal edges are the joint edge $({f_1, f_2}, h)$ and the edges $(h, a)$, $(f_2, b)$, $(f_3, b)$, $(f_3, c)$. The blocking edge $(h, (f_2, b))$ is drawn as a line ending in a cross on the edge $(f_2, b)$.",
   note: "The book does not give probabilities for this figure. Here each fundamental node is ON with probability 1/2.",
   graph: {
     nodes: [

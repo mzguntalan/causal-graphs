@@ -74,6 +74,7 @@ button:disabled { opacity: .5; cursor: default; }
 .node-fundamental .node-disc { fill: #ececec; }
 .node-on .node-disc { fill: var(--on); }
 .node-immediate .node-disc { transition: none; }
+.shading-line { stroke: #8c8c8c; stroke-width: .022; }
 .node-inner { fill: none; stroke: #000; stroke-width: .014; }
 .node-forced { fill: none; stroke: #2f5fa8; stroke-width: .04; stroke-dasharray: .1 .06; }
 .node-label { font-family: var(--math); font-size: .38px; fill: #000; text-anchor: middle; dominant-baseline: central; }
