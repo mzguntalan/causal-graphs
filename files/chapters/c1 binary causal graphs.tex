@@ -328,6 +328,54 @@ $\mathcal{N}$ by \cref{lem:observation-monotone}.
 \end{proof}
 
 
+\subsection{Deterministic and Non-Deterministic BCGs}
+Fundamental nodes play a key role in the kind of observations that we can have. When every
+fundamental node has probability $0$ or $1$, only one observation can occur, and we call the BCG
+fundamentally deterministic. When at least one fundamental node has a probability in $(0,1)$, the
+observations may vary, and we call the BCG fundamentally non-deterministic. BCGs may further be
+categorized as observationally deterministic or observationally non-deterministic, according to
+whether more than one observation can occur. We formalize these definitions below.
+
+% lean: CausalGraphs.BCG.Possible   (CausalGraphs/Chapter1/Deterministic.lean)
+% lean: CausalGraphs.BCG.possible_iff_sigWeight_pos   (CausalGraphs/Chapter1/Deterministic.lean)
+\begin{definition}[Possible Signature]
+\label{def:possible-signature}
+A signature $s$ of $G$ is \emph{possible} if $p_f > 0$ for every $f \in \mathcal{F}$ with
+$s_f = \mathrm{ON}$, and $p_f < 1$ for every $f \in \mathcal{F}$ with $s_f = \mathrm{OFF}$. Since the
+fundamental nodes are independent, these are the signatures that have positive probability.
+\end{definition}
+
+% lean: CausalGraphs.BCG.FundamentallyDeterministic   (CausalGraphs/Chapter1/Deterministic.lean)
+\begin{definition}[Fundamentally Deterministic and Non-Deterministic]
+\label{def:fundamentally-deterministic}
+$G$ is \emph{fundamentally deterministic} if $p_f \in \{0,1\}$ for every $f \in \mathcal{F}$.
+Otherwise, $G$ is \emph{fundamentally non-deterministic}.
+\end{definition}
+
+% lean: CausalGraphs.BCG.ObservationallyDeterministic   (CausalGraphs/Chapter1/Deterministic.lean)
+\begin{definition}[Observationally Deterministic and Non-Deterministic]
+\label{def:observationally-deterministic}
+$G$ is \emph{observationally deterministic} if $\mathrm{obs}_G(s) = \mathrm{obs}_G(t)$ for all
+possible signatures $s$ and $t$. Otherwise, $G$ is \emph{observationally non-deterministic}.
+\end{definition}
+
+% lean: CausalGraphs.BCG.FundamentallyDeterministic.observationallyDeterministic   (CausalGraphs/Chapter1/Deterministic.lean)
+\begin{theorem}
+\label{thm:fundamentally-observationally-deterministic}
+Every fundamentally deterministic BCG is observationally deterministic.
+\end{theorem}
+
+\begin{proof}
+Let $G$ be fundamentally deterministic, and suppose for contradiction that $G$ is observationally
+non-deterministic. Then there are possible signatures $s$ and $t$ with
+$\mathrm{obs}_G(s) \neq \mathrm{obs}_G(t)$, so some node $a \in \mathcal{O}$ has
+$x^{s}_a \neq x^{t}_a$. By \cref{thm:well-defined}, the signature determines the state of every node,
+so $s \neq t$, and there is a fundamental node $f$ with $s_f \neq t_f$. Thus $f$ is ON in one of the two
+signatures and OFF in the other. Since both signatures are possible, $p_f > 0$ and $p_f < 1$. This
+contradicts $p_f \in \{0,1\}$.
+\end{proof}
+
+
 \section{Observations and the Fundamental Nodes}
 
 \subsection{Fundamental Observation Node Sets}
