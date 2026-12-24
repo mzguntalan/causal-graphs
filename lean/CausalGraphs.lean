@@ -13,3 +13,7 @@ import CausalGraphs.Chapter1.Independence
 import CausalGraphs.Chapter1.Deterministic
 import CausalGraphs.Chapter1.Control
 import CausalGraphs.Chapter1.Simplification
+import CausalGraphs.Chapter1.ControlTools
+import CausalGraphs.Chapter1.ControlExamples
+import CausalGraphs.Chapter1.Minimal
+import CausalGraphs.Chapter1.WiringFromObservations

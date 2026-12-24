@@ -584,6 +584,8 @@ $g$ is OFF in every observation.}
 \label{fig:obs-equiv-degenerate}
 \end{figure}
 
+% lean: CausalGraphs.Xor.obsEquiv   (CausalGraphs/Chapter1/ControlExamples.lean)
+% lean: TODO   (the case p_{f_2} != 1/2)
 \begin{example}[Exchanging Fundamental Nodes]
 \label{ex:obs-equiv-xor}
 Let $\mathcal{O} = \{a, b, c\}$ and write $\oplus$ for exclusive or, realized with blocking edges
@@ -689,7 +691,8 @@ $P_G = P_{G,\iota} = P_{G',\iota} = P_{G'}$.
 
 The converse is false. The next two examples give BCGs that are observationally equivalent and not control equivalent.
 
-% lean: TODO
+% lean: CausalGraphs.Fork.obsEquiv   (CausalGraphs/Chapter1/ControlExamples.lean)
+% lean: CausalGraphs.Fork.not_ctrlEquiv   (CausalGraphs/Chapter1/ControlExamples.lean)
 \begin{example}[A Direct Cause and a Common Cause]
 \label{ex:ctrl-not-equiv-fork}
 Let $G$ have the causal edges $(f, a)$ and $(a, b)$, and let $G'$ have the causal edges $(f, a)$ and $(f, b)$, with the same
@@ -726,7 +729,7 @@ $\mathcal{C} = \{a\}$. They are observationally equivalent and not control equiv
 \label{fig:observations-wiring}
 \end{figure}
 
-% lean: TODO
+% lean: CausalGraphs.Xor.not_ctrlEquiv   (CausalGraphs/Chapter1/ControlExamples.lean)
 \begin{example}[Exchanging Fundamental Nodes, Continued]
 \label{ex:ctrl-not-equiv-xor}
 Let $G$ and $G'$ be the BCGs of \cref{ex:obs-equiv-xor}, with all probabilities $1/2$ and $a \in \mathcal{C}$. Force $a$ ON. In $G$ we
@@ -738,7 +741,7 @@ equivalent.
 Control equivalent BCGs can also differ in their edges, even when every observable node is controllable. The following
 examples show three ways in which this happens.
 
-% lean: TODO
+% lean: CausalGraphs.Between.ctrlEquiv   (CausalGraphs/Chapter1/ControlExamples.lean)
 \begin{example}[An Unobservable Node in Between]
 \label{ex:ctrl-equiv-between}
 Let $\mathcal{O} = \mathcal{C} = \{a, b\}$. Let $G$ have the causal edges $(f, a)$ and $(a, b)$, and let $G'$ have the causal edges
@@ -775,7 +778,7 @@ $G \simeq_{\mathrm{ctrl}} G'$
 \label{fig:ctrl-equiv-between}
 \end{figure}
 
-% lean: TODO
+% lean: CausalGraphs.Redundant.ctrlEquiv   (CausalGraphs/Chapter1/ControlExamples.lean)
 \begin{example}[An Additional Joint Edge]
 \label{ex:ctrl-equiv-redundant}
 Let $\mathcal{O} = \mathcal{C} = \{a, b, c\}$. Let $G$ have the causal edges $(f_1, a)$, $(f_2, c)$ and $(a, b)$, and let $G'$ be obtained from
@@ -820,7 +823,7 @@ $G \simeq_{\mathrm{ctrl}} G'$
 \label{fig:ctrl-equiv-redundant}
 \end{figure}
 
-% lean: TODO
+% lean: CausalGraphs.Circle.ctrlEquiv   (CausalGraphs/Chapter1/ControlExamples.lean)
 \begin{example}[Different Blocking Edges]
 \label{ex:ctrl-equiv-rule}
 Let $\mathcal{O} = \mathcal{C} = \{a, b, c, n\}$, and let both $G$ and $G'$ have the causal edges $(f_1, a)$, $(f_2, b)$, $(f_3, c)$, $(a, n)$,
@@ -892,7 +895,7 @@ A BCG can be minimal in its number of nodes, of causal edges or of blocking edge
 consider other notions of minimality later. For now, we minimize the following numbers one after the other, and keep $\mathcal{O}$ and
 $\mathcal{C}$ fixed. A blocking edge $(K, e)$ is called \emph{joint} if $|K| \geq 2$.
 
-% lean: TODO
+% lean: CausalGraphs.ObsBCG.MIN   (CausalGraphs/Chapter1/Minimal.lean)
 \begin{algorithm}[Simplification of $G$]
 \label{alg:simplification}
 \emph{Input:} a BCG $G$. \emph{Output:} a set of BCGs $\mathrm{MIN}(G)$.
@@ -912,7 +915,7 @@ Although $M_0$ is infinite, the search is over finitely many wirings: $G$ itself
 have to be considered, and up to renaming the unobservable nodes there are finitely many wirings on these. For each wiring, one has to decide whether some
 probabilities make it control equivalent to $G$. This is a finite system of polynomial equations in the probabilities.
 
-% lean: TODO
+% lean: CausalGraphs.ObsBCG.MinimallyCtrlEquiv   (CausalGraphs/Chapter1/Minimal.lean)
 \begin{definition}[Minimally Control Equivalent]
 \label{def:minimally-control-equivalent}
 A BCG $\underline{G}$ is \emph{minimally control equivalent} to $G$ if $\underline{G} \in \mathrm{MIN}(G)$.
@@ -920,7 +923,9 @@ A BCG $\underline{G}$ is \emph{minimally control equivalent} to $G$ if $\underli
 
 The next theorem bounds the size of the output of \cref{alg:simplification}.
 
-% lean: TODO
+% lean: CausalGraphs.ObsBCG.MIN_nonempty   (CausalGraphs/Chapter1/Minimal.lean)
+% lean: CausalGraphs.ObsBCG.MIN_same_size   (CausalGraphs/Chapter1/Minimal.lean)
+% lean: CausalGraphs.ObsBCG.card_wirings_MIN_le   (CausalGraphs/Chapter1/Minimal.lean)
 \begin{theorem}[Size of $\mathrm{MIN}(G)$]
 \label{thm:size-min}
 The set $\mathrm{MIN}(G)$ is non-empty, and all its members have the same number $v \leq |\mathcal{V}|$ of nodes, the same number
@@ -1005,7 +1010,7 @@ the reverse, which is $G'$.
 
 The next proposition concerns the unobservable nodes that lie between other nodes.
 
-% lean: TODO
+% lean: CausalGraphs.ObsBCG.MIN_no_unobservable   (CausalGraphs/Chapter1/Minimal.lean)
 \begin{proposition}[Simplification Removes Unobservable Intermediate Nodes]
 \label{prop:simplification-unobservable}
 Suppose that for every $n \in \mathcal{O}$ there is a forcing that does not force $n$ and under which $n$ is ON with positive probability. Then no member of $\mathrm{MIN}(G)$ has an unobservable
@@ -1132,7 +1137,11 @@ different wiring on $Q$.
 For instance, let $Q = \{a, b\}$ and let $G$ and $G'$ be the BCGs of \cref{ex:ctrl-not-equiv-fork}. The edge $(a, b)$ belongs to $W_Q(G)$, while
 $W_Q(G')$ has no edges. The next example has three observable nodes.
 
-% lean: TODO
+% lean: CausalGraphs.Three.obsEquiv   (CausalGraphs/Chapter1/ControlExamples.lean)
+% lean: CausalGraphs.Three.wiringOn_ne   (CausalGraphs/Chapter1/ControlExamples.lean)
+% lean: CausalGraphs.Three.force_a_same   (CausalGraphs/Chapter1/ControlExamples.lean)
+% lean: CausalGraphs.Three.force_a_distinguishes   (CausalGraphs/Chapter1/ControlExamples.lean)
+% lean: CausalGraphs.Three.force_b_distinguishes   (CausalGraphs/Chapter1/ControlExamples.lean)
 \begin{example}[Three Observable Nodes]
 \label{ex:observations-wiring-three}
 Let $\mathcal{O} = Q = \{a, b, c\}$ and $\mathcal{C} = \{a, b\}$, and let $f$ be the only fundamental node, with $p_f > 0$.
@@ -1202,7 +1211,9 @@ pairwise different wirings on $\{a, b, c\}$.}
 \label{fig:observations-wiring-three}
 \end{figure}
 
-% lean: TODO
+% lean: CausalGraphs.wiringOn_empty   (CausalGraphs/Chapter1/WiringFromObservations.lean)
+% lean: CausalGraphs.wiringOn_singleton   (CausalGraphs/Chapter1/WiringFromObservations.lean)
+% lean: CausalGraphs.observations_do_not_determine_wiring   (CausalGraphs/Chapter1/WiringFromObservations.lean)
 \begin{proposition}[Observations Do Not Determine the Wiring]
 \label{prop:observations-wiring}
 Let $G$ be a BCG and let $Q \subseteq \mathcal{O}$.
