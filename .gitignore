@@ -3,3 +3,4 @@ dist/
 files/build/
 apps/tex-viewer/.ui-state.json
 MEMORY.md
+/tmp/
