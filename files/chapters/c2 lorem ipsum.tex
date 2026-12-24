@@ -6,6 +6,126 @@ Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor i
 \end{chapterabstract}
 
 \section{Motivation}
+\label{sec:c2-motivation}
+In the previous chapter, we looked at how to simplify a BCG. Say that we have done so and would now like to understand more about the phenomenon that we are studying. How do we come up with the next BCG?
+
+Let us take a simplified example from genetics. Mendel studied, among other things, the traits of peas and how these were passed on to their offspring \cite{mendel1866}. We can study the inheritance of a trait without being able to read the DNA of the organism. Later, with DNA sequencing \cite{sanger1977}, we could also look at the DNA. Now, with tools such as CRISPR--Cas9 \cite{jinek2012}, we can also change parts of it.
+
+\paragraph{Observing the phenotype.} Say that we observe whether or not an organism shows a certain trait $t$. A fraction $p$ of the population shows the trait, where $0 < p < 1$. If this is all that we know, we can model this by a fundamental node $f$ with $p_f = p$ and a causal edge from $f$ to $t$ (\cref{fig:c2-phenotype}(a)).
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+  \node[fund] (f) at (0,0) {$f$};
+  \node[var] (t) at (3.6,0) {$t$};
+  \draw[edge] (f) -- (t);
+  \node at (1.8,-1) {(a)};
+  \begin{scope}[xshift=6cm]
+    \node[fund] (f) at (0,0) {$f$};
+    \node[unobs] (d) at (1.8,0.8) {$d$};
+    \node[var] (t) at (3.6,0) {$t$};
+    \draw[edge] (f) -- (d);
+    \draw[edge] (d) -- (t);
+    \node at (1.8,-1) {(b)};
+  \end{scope}
+\end{tikzpicture}
+\caption{In (a) and (b) we can only observe $t$. In (b) we postulate an intermediate node $d$.}
+\label{fig:c2-phenotype}
+\end{figure}
+
+Suppose now that we think that the organism inherits something from its parents which in turn causes it to show the trait. We can already draw a BCG for this hypothesis, as in \cref{fig:c2-phenotype}(b), even if we do not know what it is. We let $d$ be ON when the organism has inherited it. We might later find a way to make $d$ observable. We will informally call such a node a \emph{hidden node}.
+
+What happens if we simplify (b)? In both BCGs, $\mathcal{O} = \{t\}$ and $\mathcal{C} = \emptyset$, and $t$ has the state of $f$ for every signature. As in \cref{ex:min-merge}, $\mathrm{MIN}$ of (b) consists of (a) alone, up to renaming. So we are back to the BCG that we started with. In this case, the very node that we would like to investigate further is removed by simplification.
+
+\paragraph{Reading DNA.} Say that we now suspect that what is inherited is a certain variant of the DNA. We can check for this variant by sequencing, so we make $d$ observable. Suppose that we find that all the organisms that show the trait have the variant and all those that do not show the trait do not have it. Does this mean that the variant causes the trait?
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+  \begin{scope}
+    \node[fund] (f) at (0,0) {$f$};
+    \node[var] (d) at (1.8,0.8) {$d$};
+    \node[var] (t) at (3.6,0) {$t$};
+    \draw[edge] (f) -- (d);
+    \draw[edge] (d) -- (t);
+    \node at (1.8,-1) {(a) $G_{\mathrm{cause}}$};
+  \end{scope}
+  \begin{scope}[xshift=5cm]
+    \node[fund] (f) at (0,0) {$f$};
+    \node[var] (d) at (1.8,0.8) {$d$};
+    \node[var] (t) at (3.6,0) {$t$};
+    \draw[edge] (f) -- (d);
+    \draw[edge] (f) -- (t);
+    \node at (1.8,-1) {(b) $G_{\mathrm{marker}}$};
+  \end{scope}
+  \begin{scope}[xshift=10cm]
+    \node[fund] (f) at (0,0) {$f$};
+    \node[var] (d) at (1.8,0.8) {$d$};
+    \node[var] (t) at (3.6,0) {$t$};
+    \draw[edge] (f) -- (t);
+    \draw[edge] (t) -- (d);
+    \node at (1.8,-1) {(c) $G_{\mathrm{rev}}$};
+  \end{scope}
+\end{tikzpicture}
+
+\caption{We can now observe both $d$ and $t$. In all three BCGs, $d$ and $t$ have the state of $f$.}
+\label{fig:c2-dna}
+\end{figure}
+
+Our hypothesis agrees with this observation (\cref{fig:c2-dna}(a)). However, it could also be that a second variant causes the trait and is inherited together with $d$. Then $d$ only marks the presence of this second variant (\cref{fig:c2-dna}(b)). We can even draw the BCG in which the trait causes the variant (\cref{fig:c2-dna}(c)).
+
+With $\mathcal{O} = \{d,t\}$ and $\mathcal{C} = \emptyset$, the three BCGs are control equivalent. A member of $\mathrm{MIN}(G_{\mathrm{cause}})$ has a fundamental node and the nodes $d$ and $t$, so at least $3$ nodes, and one causal edge with one source towards each of $d$ and $t$. A source of one of the two edges is $f$, and by acyclicity the two edges do not point at each other. Hence
+\[
+  \mathrm{MIN}(G_{\mathrm{cause}}) = \{G_{\mathrm{cause}}, G_{\mathrm{marker}}, G_{\mathrm{rev}}\}
+\]
+up to renaming. Observing $d$ brings the variant into the minimal models, and all three explanations remain.
+
+\paragraph{Editing DNA.} We can observe $d$ but so far we cannot force it. If we think that we might be able to make $d$ controllable, we will informally call it a \emph{locked node}. Say that we can now edit the DNA to introduce or remove the variant. We make $d$ controllable in each of the three BCGs (\cref{fig:c2-edit}).
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+  \begin{scope}
+    \node[fund] (f) at (0,0) {$f$};
+    \node[ctrl] (d) at (1.8,0.8) {$d$};
+    \node[var] (t) at (3.6,0) {$t$};
+    \draw[edge] (f) -- (d);
+    \draw[edge] (d) -- (t);
+    \node at (1.8,-0.85) {(a) $G_{\mathrm{cause}}$};
+  \end{scope}
+  \begin{scope}[xshift=5cm]
+    \node[fund] (f) at (0,0) {$f$};
+    \node[ctrl] (d) at (1.8,0.8) {$d$};
+    \node[var] (t) at (3.6,0) {$t$};
+    \draw[edge] (f) -- (d);
+    \draw[edge] (f) -- (t);
+    \node at (1.8,-0.85) {(b) $G_{\mathrm{marker}}$};
+  \end{scope}
+  \begin{scope}[xshift=10cm]
+    \node[fund] (f) at (0,0) {$f$};
+    \node[ctrl] (d) at (1.8,0.8) {$d$};
+    \node[var] (t) at (3.6,0) {$t$};
+    \draw[edge] (f) -- (t);
+    \draw[edge] (t) -- (d);
+    \node at (1.8,-0.85) {(c) $G_{\mathrm{rev}}$};
+  \end{scope}
+\end{tikzpicture}
+
+\caption{We can now force $d$. If we force $d$ OFF, $t$ is OFF in (a) and has the state of $f$ in (b) and (c).}
+\label{fig:c2-edit}
+\end{figure}
+
+Which experiment should we do? If we want to find out whether the variant causes the trait, we can remove the variant and observe the trait. By \cref{ex:ctrl-not-equiv-fork}, under this forcing $t$ is ON with probability $0$ in $G_{\mathrm{cause}}$ and with probability $p_f$ in both $G_{\mathrm{marker}}$ and $G_{\mathrm{rev}}$. Can we distinguish the latter two by introducing the variant instead? In both, $t$ has the state of $f$ whatever we force $d$ to be. So $G_{\mathrm{marker}} \simeq_{\mathrm{ctrl}} G_{\mathrm{rev}}$, and
+\[
+  \mathrm{MIN}(G_{\mathrm{cause}}) = \{G_{\mathrm{cause}}\}, \qquad \mathrm{MIN}(G_{\mathrm{marker}}) = \{G_{\mathrm{marker}}, G_{\mathrm{rev}}\}
+\]
+up to renaming. If $t$ is OFF whenever $d$ is forced OFF, the edge towards $t$ is $(d, t)$, and otherwise its source is $f$.
+
+\paragraph{Choosing the next experiment.} We would usually discard $G_{\mathrm{rev}}$ on the grounds that we do not expect the trait to change the inherited DNA of the organism. This is knowledge that we bring in from outside the experiment. If we wanted to separate $G_{\mathrm{marker}}$ and $G_{\mathrm{rev}}$ by an experiment, we could ask whether we can make $t$ controllable. What would we expect to observe at $d$ if we forced $t$ OFF?
+
+We have left out much of genetics in this example. In particular, we have said very little about how we came to suspect that a variant of the DNA was involved in the first place. Many things could have been put in place of $d$ in \cref{fig:c2-phenotype}(b) without changing the distribution of $t$. Simplifying (a) would not have suggested which of these to look for.
+
+In this chapter, we look at how to use BCGs to formulate hypotheses and design experiments. When we postulate a new node or a different wiring, in what respects should the new BCG agree with the old one? Given several BCGs that agree with what we have observed so far, which forcings would distinguish them? If they are control equivalent, which nodes should we try to make observable or controllable, and how few such additions would suffice?
 
 % draft
 \section{Case of the HepG2 Signalling Network}
