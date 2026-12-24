@@ -1,9 +1,429 @@
-\chapter{Lorem Ipsum}
+\chapter{Casual Structure Finding}
 \label{ch:lorem-ipsum}
 
 \begin{chapterabstract}
 Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
 \end{chapterabstract}
 
-\section{Lorem Ipsum}
-Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+\section{Motivation}
+
+% draft
+\section{Case of the HepG2 Signalling Network}
+\label{sec:hepg2}
+Guziolowski, Videla et al.\ study a network of proteins that carries signals from the outside of a cell to its inside, in the liver cancer cell line HepG2 \cite{guziolowski2013}. They ask which wirings of this network
+are compatible with an existing data set, and which further experiments would distinguish them. In this section we write their wirings as BCGs, compare their notion of distinguishable wirings with control equivalence, and
+use this to look at the number of experiments.
+
+We separate three kinds of statements. Statements attributed to the paper are taken from its text, figures and supplement. Modelling assumptions are marked as such. The remaining statements are derived from the BCGs, by a
+proof or by computer enumeration over all assignments of the inputs. Some of the enumerations use wirings that we obtained by running the authors' software, as described in \cref{sec:hepg2-91}.
+
+\subsection{The Question and the Candidate Wirings}
+\label{sec:hepg2-question}
+The paper is computational. It uses measurements by Alexopoulos et al.\ \cite{alexopoulos2010}, in which cells are exposed to combinations of \emph{stimuli}, which are molecules that bind to the cell from the outside, and of \emph{inhibitors}, which are
+drugs that switch off one protein each. There are $7$ stimuli, $7$ inhibitors, $64$ experimental conditions and $15$ measured proteins, called \emph{readouts}.
+
+A candidate wiring, called a logic model in the paper, assigns to each protein a rule in terms of the proteins that act on it, written as an OR of ANDs with possible negations. The candidates are built from a network of known interactions, which allows $130$ possible terms. Hence there are
+$2^{130}$ candidates. Each candidate is compared with the data by its mean squared error (MSE), and among candidates with the same error the smaller ones are preferred, where the size is the total number of sources of all terms. The paper reports the following.
+\begin{itemize}
+  \item There are $16$ optimal wirings, with MSE $0.0499$ and size $28$. They arise from four independent choices between two alternatives.
+  \item If an error up to $10\%$ above the optimum is accepted, with size at most $28$, there are $11\,700$ wirings. Of the $130$ terms, $14$ occur in all of them, $59$ in none and $57$ in some.
+  \item Two wirings are compared by their predicted readouts for all $2^{14} = 16\,384$ combinations of stimuli and inhibitors. The resulting table is called the \emph{global truth table} (GTT). The $16$ optimal wirings have the same GTT, and the
+        $11\,700$ wirings have $91$ different GTTs.
+  \item At least $7$ experiments are needed to discriminate between all $91$ GTTs. One experiment discriminates between the optimal GTT and the two most common ones.
+\end{itemize}
+The authors conclude that the whole family of compatible wirings should be studied rather than a single optimal one, and that the $16$ optimal wirings can be distinguished only if new species are perturbed or measured.
+
+\subsection{The BCG of a Logic Model}
+\label{sec:hepg2-bcg}
+We make the following modelling assumptions.
+\begin{itemize}
+  \item \emph{Proteins.} Each protein is a non-fundamental node, which is ON when the protein is active. This is the convention of the paper, which treats the measured values as the steady state shortly after stimulation.
+  \item \emph{Stimuli.} Each stimulus is a controllable node, which is ON when the stimulus is added.
+  \item \emph{Inhibitors.} Each inhibitor is also a controllable node. The inhibitor $d_v$ of a protein $v$ blocks every causal edge towards $v$ (\cref{fig:hepg2-drug}), so $v$ is OFF when $d_v$ is ON.
+  \item \emph{Fundamental nodes.} Each stimulus $n$ and each inhibitor $n$ is caused by its own fundamental node $f_n$, with a probability in $(0,1)$. There are no other fundamental nodes. The probabilities represent how often the experimenter uses each input. They have no
+        counterpart in the paper.
+  \item \emph{Observable nodes.} These are the stimuli, the inhibitors and the readouts. The experimenter knows which substances were added, and measures the readouts. The remaining proteins are unobservable and non-fundamental.
+\end{itemize}
+
+The paper regards the inhibited proteins themselves as inputs. Three of them, pi3k, mtor and ikk, are not measured, while \cref{def:binary-causal-graph} requires $\mathcal{C} \subseteq \mathcal{O}$. For this reason we take the inhibitor rather than the protein as the controllable node.
+This choice also expresses that the drugs can switch a protein OFF and cannot switch it ON.
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[prot/.style={minimum size=9.5mm, font=\scriptsize}]
+  \begin{scope}
+    \node[ctrl, prot] (i) at (0,1.5) {igf1};
+    \node[ctrl, prot] (t) at (0,-1.5) {tgfa};
+    \node[unobs, prot, preaction={fill=white}] (p) at (4,0) {pi3k};
+    \node[var, prot] (a) at (6.2,0) {akt};
+    \node[ctrl, prot] (d) at (2.4,0) {$d_{\mathrm{pi3k}}$};
+    \draw[edge] (i) to[bend left=12] node[pos=0.55, blocked] (m1) {} (p);
+    \draw[edge] (t) to[bend right=12] node[pos=0.55, blocked] (m2) {} (p);
+    \draw[blockstem] (d) -- (m1.center);
+    \draw[blockstem] (d) -- (m2.center);
+    \draw[edge] (p) -- (a);
+    \node[fund, prot] (fi) at (-1.8,1.5) {$f_{\mathrm{igf1}}$};
+    \node[fund, prot] (ft) at (-1.8,-1.5) {$f_{\mathrm{tgfa}}$};
+    \node[fund, prot] (fd) at (-1.8,0) {$f_{d}$};
+    \draw[edge] (fi) -- (i);
+    \draw[edge] (ft) -- (t);
+    \draw[edge] (fd) -- (d);
+  \end{scope}
+\end{tikzpicture}
+\caption{A part of one candidate wiring. The stimuli igf1 and tgfa each cause pi3k, and the inhibitor $d_{\mathrm{pi3k}}$ blocks both edges. The protein pi3k is unobservable and akt is a readout.}
+\label{fig:hepg2-drug}
+\end{figure}
+
+A term of a rule, with the set $S$ of proteins that have to be active and the set $K$ of proteins that have to be inactive, becomes the causal edge $(S, v)$ with the blocking edges $(k, (S, v))$ for $k \in K$. This is the correspondence of \cref{thm:equiv-boolean-networks}. Two cases need care: a term
+with $S = \emptyset$ needs an additional fundamental node $\top$ with probability $1$, and terms for the same $v$ with the same $S$ and different $K$ are combined into one causal edge with joint blocking edges. Neither case occurs in the $11\,700$ wirings of \cref{sec:hepg2-91}, and all of them
+are acyclic. A protein without a term is inactive under every condition in the paper's models. A BCG does not allow a non-fundamental node without an incoming causal edge, so we leave out such proteins together with the terms that require them to be active, and we record a readout that is left out as OFF.
+With this convention, each wiring is a BCG.
+
+For BCGs of this form, the GTT corresponds to the equivalences of \cref{ch:bcg}. Let $\mathcal{I} = \mathcal{C}$ be the set of inputs and $\mathcal{R}$ the set of readouts, so $\mathcal{O} = \mathcal{I} \cup \mathcal{R}$. An assignment of the inputs determines the state of every other
+node. The GTT is the resulting map $\{\mathrm{ON},\mathrm{OFF}\}^{\mathcal{I}} \to \{\mathrm{ON},\mathrm{OFF}\}^{\mathcal{R}}$.
+
+% lean: TODO
+\begin{proposition}[Global Truth Tables and Control Equivalence]
+\label{prop:gtt-control}
+Let $G$ and $G'$ be BCGs with the same $\mathcal{I} = \mathcal{C}$ and $\mathcal{O} = \mathcal{I} \cup \mathcal{R}$. In both, let every $n \in \mathcal{I}$ have the single causal edge $(f_n, n)$, without blocking edges, let the $f_n$ be distinct and be the only fundamental nodes, let
+every other causal or blocking edge have its sources in $\mathcal{N}$, and let $p_{f_n} \in (0,1)$ be the same in both. Then the following are equivalent.
+\begin{enumerate}
+  \item $G$ and $G'$ have the same GTT.
+  \item $G \simeq_{\mathrm{ctrl}} G'$.
+  \item $G \simeq_{\mathrm{obs}} G'$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+$(1) \Rightarrow (2)$. Let $\iota$ be a forcing. An input has the state $\iota(n)$ if it is forced and the state of $f_n$ otherwise, so the inputs have the same distribution in $G$ and $G'$. The states of the readouts are the same function of the inputs in both.
+Hence $P_{G,\iota} = P_{G',\iota}$.
+
+$(2) \Rightarrow (3)$ is \cref{prop:control-implies-observational}.
+
+$(3) \Rightarrow (1)$. Every assignment $u$ of the inputs has positive probability, since the $f_n$ are independent with probabilities in $(0,1)$. For each $u$, the support of $P_G$ contains exactly one observation that agrees with $u$ on $\mathcal{I}$, and its restriction to
+$\mathcal{R}$ is the value of the GTT at $u$. So $P_G$ determines the GTT.
+\end{proof}
+
+The equivalence of (2) and (3) comes from the form of these BCGs, in which the inputs have no causes in common with anything else. An experiment is an assignment of all inputs. Forcing the inputs determines which assignments are seen, and gives no information that would
+be absent if all assignments occurred by themselves. To separate control equivalent wirings, $\mathcal{O}$ or $\mathcal{C}$ has to be enlarged.
+
+\subsection{The Sixteen Optimal Wirings}
+\label{sec:hepg2-sixteen}
+\Cref{fig:hepg2-network} shows the $16$ optimal wirings, read from Figure S1 of the paper. The solid edges belong to all of them. For each $i \in \{1,2,3,4\}$, a wiring contains one of the two dashed edges $i$A and $i$B. We denote a wiring by its four choices, for
+instance $\mathrm{ABBA}$. All edges are causal edges with one source, and the only blocking edges are those of the inhibitors. The stimuli ifng and lps and the readout histh3 have no edges in these wirings. We leave them out.
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[prot/.style={minimum size=10mm, font=\tiny}, x=1.28cm, y=1.5cm,
+    alt/.style={edge, dashed, blue!60!black}, tag/.style={font=\scriptsize, fill=white, inner sep=1pt, text=blue!60!black},
+    un/.style={unobs, preaction={fill=white}}]
+  \node[ctrl, prot] (igf1) at (0,0) {igf1};
+  \node[ctrl, prot] (tgfa) at (2,0) {tgfa};
+  \node[ctrl, prot] (il1a) at (6.2,0) {il1a};
+  \node[ctrl, prot] (tnfa) at (9.4,0) {tnfa};
+  \node[ctrl, prot] (il6) at (11,0) {il6};
+  \node[un, prot] (ras) at (3.2,-1) {ras};
+  \node[un, prot] (pi3k) at (1,-2) {pi3k*};
+  \node[un, prot] (traf6) at (6.2,-1) {traf6};
+  \node[un, prot] (map3k7) at (9.4,-1.6) {map3k7};
+  \node[var, prot] (stat3) at (11,-1) {stat3};
+  \node[var, prot] (akt) at (1,-3) {akt};
+  \node[un, prot] (map3k1) at (7,-2.2) {map3k1};
+  \node[un, prot] (ikk) at (9.4,-3) {ikk*};
+  \node[un, prot] (mkk4) at (7,-3.5) {mkk4};
+  \node[var, prot] (mek12) at (3.9,-3) {mek12*};
+  \node[var, prot] (gsk3) at (0,-4) {gsk3*};
+  \node[un, prot] (mtor) at (1.4,-4.1) {mtor*};
+  \node[var, prot] (p90rsk) at (3.9,-4.5) {p90rsk};
+  \node[var, prot] (irs1s) at (2.5,-3.3) {irs1s};
+  \node[var, prot] (p70s6) at (1.9,-5.5) {p70s6};
+  \node[un, prot] (msk12) at (5.3,-5.1) {msk12};
+  \node[var, prot] (creb) at (4.3,-6.1) {creb};
+  \node[var, prot] (p38) at (6.6,-4.7) {p38*};
+  \node[var, prot] (hsp27) at (6.6,-6.1) {hsp27};
+  \node[var, prot] (jnk12) at (8.4,-4.5) {jnk12*};
+  \node[var, prot] (p53) at (7.9,-6.1) {p53};
+  \node[var, prot] (cjun) at (9,-6.1) {cjun};
+  \node[var, prot] (ikb) at (10.3,-4.2) {ikb};
+  \draw[edge] (igf1) -- (pi3k);
+  \draw[edge] (tgfa) -- (ras);
+  \draw[alt] (tgfa) -- node[tag] {1A} (pi3k);
+  \draw[alt] (ras) -- node[tag] {1B} (pi3k);
+  \draw[edge] (pi3k) -- (akt);
+  \draw[edge] (akt) -- (gsk3);
+  \draw[edge] (akt) -- (mtor);
+  \draw[edge] (mtor) -- (p70s6);
+  \draw[edge] (ras) -- (mek12);
+  \draw[edge] (traf6) -- (mek12);
+  \draw[edge] (mek12) -- (irs1s);
+  \draw[edge] (mek12) -- (p70s6);
+  \draw[edge] (mek12) -- (p90rsk);
+  \draw[alt] (mek12) -- node[tag] {4B} (msk12);
+  \draw[alt] (p90rsk) -- node[tag, pos=0.42] {4A} (creb);
+  \draw[edge] (msk12) -- (creb);
+  \draw[edge] (il6) -- (stat3);
+  \draw[edge] (il1a) -- (traf6);
+  \draw[edge] (tnfa) -- (map3k7);
+  \draw[alt] (traf6) -- node[tag] {2B} (map3k7);
+  \draw[edge] (map3k7) -- (ikk);
+  \draw[alt] (map3k1) -- node[tag] {2A} (ikk);
+  \draw[edge] (ikk) -- (ikb);
+  \draw[edge] (traf6) -- (map3k1);
+  \draw[edge] (map3k1) -- (mkk4);
+  \draw[edge] (mkk4) -- (p38);
+  \draw[alt] (mkk4) -- node[tag] {3A} (jnk12);
+  \draw[alt] (map3k1) -- node[tag] {3B} (jnk12);
+  \draw[edge] (jnk12) -- (p53);
+  \draw[edge] (jnk12) -- (cjun);
+  \draw[edge] (p38) -- (hsp27);
+  \draw[edge] (p38) -- (msk12);
+\end{tikzpicture}
+\caption{The $16$ optimal wirings, after Figure S1 of \cite{guziolowski2013}. A wiring contains the solid edges and, for each $i$, one of the dashed edges $i$A and $i$B. A star marks a protein $v$ with an inhibitor $d_v$, which blocks all edges towards $v$. The inhibitors and the
+fundamental nodes are not drawn.}
+\label{fig:hepg2-network}
+\end{figure}
+
+% lean: TODO
+\begin{proposition}[The Optimal Wirings are Control Equivalent]
+\label{prop:hepg2-sixteen}
+The $16$ BCGs of \cref{fig:hepg2-network}, with the inhibitors of the seven starred proteins and the same probabilities, are pairwise control equivalent.
+\end{proposition}
+
+\begin{proof}
+By \cref{prop:gtt-control}, it suffices to compare the readouts for each assignment of the inputs. The nodes ras, traf6, map3k1, mkk4 and p90rsk have one source each and no inhibitor. So in all $16$ wirings, ras has the state of tgfa, the nodes traf6, map3k1 and mkk4 have the state of il1a, and p90rsk has the state
+of mek12.
+\begin{enumerate}
+  \item The edges 1A and 1B are active for the same assignments, since ras has the state of tgfa and both are blocked by $d_{\mathrm{pi3k}}$.
+  \item With 2A, map3k7 has the state of tnfa and ikk is caused by map3k1 or map3k7. With 2B, map3k7 is ON iff il1a or tnfa is ON. If $d_{\mathrm{ikk}}$ is OFF, then ikk is ON in both cases iff il1a or tnfa is ON.
+  \item The edges 3A and 3B are active for the same assignments, since mkk4 has the state of map3k1.
+  \item With 4A, creb is ON iff p90rsk or p38 is ON. With 4B, creb is ON iff mek12 or p38 is ON. These agree.
+\end{enumerate}
+In each case, the only nodes whose states may differ are map3k7, whose only outgoing edge ends in ikk, and msk12, whose only outgoing edge ends in creb. Hence the readouts agree.
+\end{proof}
+
+The proposition agrees with the paper, which reports one GTT for the $16$ wirings. We also checked it by enumeration of the $2^{12}$ assignments of the inputs in \cref{fig:hepg2-network}. It follows that no further condition with the same stimuli, inhibitors and readouts separates them.
+
+The four cases have a common form: a signal reaches its target directly or through an intermediate protein. In cases 1 and 3, the two alternatives are the wirings of \cref{ex:ctrl-not-equiv-fork}, with the intermediate protein ras or mkk4 in the place of $a$.
+
+Since the $16$ wirings are control equivalent, they have the same set $\mathrm{MIN}(G)$. By \cref{prop:simplification-unobservable}, its members contain none of the unobservable proteins, while the differences between the $16$ wirings are edges at these proteins. The paper minimizes a different quantity. It keeps the intermediate proteins of
+the known network and minimizes the number of sources, and by this criterion all $16$ are optimal.
+
+\subsubsection{Additions That Separate the Sixteen Wirings}
+We consider three kinds of additions to the experiment, each concerning one protein $v$ of \cref{fig:hepg2-network}.
+\begin{itemize}
+  \item \emph{Making $v$ observable}: $v$ is added to $\mathcal{O}$.
+  \item \emph{Inhibiting} $v$: a new input $d_v$ is added, which blocks every causal edge towards $v$.
+  \item \emph{Activating} $v$: a new input $a_v$ is added, with the causal edge $(a_v, v)$.
+\end{itemize}
+
+% lean: TODO
+\begin{proposition}[Four Additions]
+\label{prop:hepg2-four}
+A set of additions of these three kinds makes the $16$ wirings pairwise not control equivalent only if it contains at least one entry from each row of the following table.
+\begin{center}
+\begin{tabular}{clll}
+\toprule
+Pair & Make observable & Inhibit & Activate \\
+\midrule
+1 & -- & ras & ras \\
+2 & map3k7 & map3k1 or map3k7 & map3k1 \\
+3 & -- & mkk4 & mkk4 \\
+4 & msk12 & p90rsk or msk12 & p90rsk \\
+\bottomrule
+\end{tabular}
+\end{center}
+In particular, at least four additions are needed. Each of the $64$ choices of one entry per row is sufficient.
+\end{proposition}
+
+\begin{proof}
+Suppose that no entry of row $i$ is present, and consider two wirings that differ only in pair $i$. We show that all observable nodes agree.
+
+For $i = 1$, ras still has the state of tgfa, so 1A and 1B are active for the same assignments. For $i = 3$, mkk4 still has the state of map3k1, and the same holds for 3A and 3B.
+
+For $i = 2$, map3k1 has the state of traf6. If map3k7 is activated, then map3k7 is ON in both wirings, and ikk has the same state in both. If it is not activated, ikk is caused in both when traf6 or tnfa is ON. The only node whose state differs is map3k7, which is not observable.
+
+For $i = 4$, p90rsk has the state of mek12. If msk12 is activated, then creb is caused in both wirings. If it is not activated, creb is caused in both when mek12 or p38 is ON. The only node whose state differs is msk12, which is not observable.
+
+The rows have no entry in common, so at least four additions are needed. The sufficiency of the $64$ choices was verified by enumeration of all assignments of the inputs.
+\end{proof}
+
+Making ras or mkk4 observable is not sufficient for pairs 1 and 3, because each has the same state in both alternatives. The protein has to be changed independently of its cause. For pairs 2 and 4, making map3k7 and msk12 observable is sufficient.
+
+% lean: TODO
+\begin{example}[One Experiment for the Sixteen Wirings]
+\label{ex:hepg2-one}
+Make map3k7 and msk12 observable in addition to the readouts, and add inhibitors of ras and mkk4. Set tgfa, il1a, $d_{\mathrm{ras}}$ and $d_{\mathrm{mkk4}}$ ON and all other inputs OFF. Then ras and mkk4 are OFF, map3k1 is ON, p38 is OFF, and mek12 is ON because of traf6. The four
+choices are read from four different proteins:
+\begin{center}
+\begin{tabular}{clcc}
+\toprule
+Pair & Protein & State with $i$A & State with $i$B \\
+\midrule
+1 & akt & ON & OFF \\
+2 & map3k7 & OFF & ON \\
+3 & jnk12 & OFF & ON \\
+4 & msk12 & OFF & ON \\
+\bottomrule
+\end{tabular}
+\end{center}
+Hence this single experiment separates all $16$ wirings in the model.
+\end{example}
+
+If the only additions are new observable nodes and inhibitors, the table of \cref{prop:hepg2-four} gives $9$ choices of four additions. By enumeration, one experiment is sufficient for $6$ of them. The other $3$ contain the inhibitor of map3k1 and need two experiments: this inhibitor also switches off mkk4,
+which pair 3 needs in a different state.
+
+\subsection{A Pair That Requires Activation}
+\label{sec:hepg2-akt}
+The $11\,700$ wirings also contain pairs of alternatives. In one of them, described in Figure 2B of the paper, the edge $(\mathrm{ras}, \mathrm{mek12})$ is replaced by two edges: the edge $(\mathrm{ras}, \mathrm{mek12})$ blocked by akt, and the joint edge
+$(\{\mathrm{ras}, \mathrm{pi3k}\}, \mathrm{mek12})$ (\cref{fig:hepg2-akt}).
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[prot/.style={minimum size=9.5mm, font=\scriptsize}, un/.style={unobs, preaction={fill=white}}]
+  \begin{scope}
+    \node[un, prot] (r) at (0,0) {ras};
+    \node[un, prot] (p) at (0,-2.4) {pi3k};
+    \node[var, prot] (a) at (2.2,2) {akt};
+    \node[var, prot] (m) at (4.4,0) {mek12};
+    \draw[edge] (r) -- node[pos=0.5, blocked] (x) {} (m);
+    \draw[blockstem] (a) -- (x.center);
+    \node[joint] (j) at (1.8,-1.4) {};
+    \draw[stem] (r) -- (j);
+    \draw[stem] (p) -- (j);
+    \draw[edge] (j) -- (m);
+    \draw[edge] (p.west) to[out=150, in=180, looseness=1.5] (a.west);
+    \node at (2.2,-3.5) {(a) $H_{\mathrm{A}}$};
+  \end{scope}
+  \begin{scope}[xshift=7.6cm]
+    \node[un, prot] (r) at (0,0) {ras};
+    \node[un, prot] (p) at (0,-2.4) {pi3k};
+    \node[var, prot] (a) at (2.2,-2.4) {akt};
+    \node[var, prot] (m) at (4.4,0) {mek12};
+    \draw[edge] (r) -- (m);
+    \draw[edge] (p) -- (a);
+    \node at (2.2,-3.5) {(b) $H_{\mathrm{B}}$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Two alternatives for the edges from ras to mek12. The other edges, including those of the inhibitors and the edge $(\mathrm{traf6}, \mathrm{mek12})$, are not drawn.}
+\label{fig:hepg2-akt}
+\end{figure}
+
+% lean: TODO
+\begin{example}[Inhibition and Activation of akt]
+\label{ex:hepg2-akt}
+Let $H_{\mathrm{B}}$ be the wiring $\mathrm{BBBB}$, and let $H_{\mathrm{A}}$ be obtained from it by this replacement. In $H_{\mathrm{A}}$, one of the two edges is active iff ras is ON and, in addition, akt is OFF or pi3k is ON. The only causal edge towards akt is $(\mathrm{pi3k}, \mathrm{akt})$, so akt has the state of pi3k and the additional condition holds. Hence
+$H_{\mathrm{A}} \simeq_{\mathrm{ctrl}} H_{\mathrm{B}}$.
+
+An inhibitor of akt does not separate them, since the additional condition also holds when akt is OFF. The condition fails iff akt is ON and pi3k is OFF. If akt is activated by a new input, tgfa is ON and the other inputs are OFF except for $d_{\mathrm{pi3k}}$, then mek12 is OFF in $H_{\mathrm{A}}$ and ON in $H_{\mathrm{B}}$. By enumeration, activating akt
+is the only single addition of the three kinds that separates $H_{\mathrm{A}}$ from $H_{\mathrm{B}}$.
+\end{example}
+
+Thus this pair cannot be separated by adding one inhibitor or by making one protein observable.
+
+\subsection{The Ninety-One Behaviours}
+\label{sec:hepg2-91}
+The paper does not list the $11\,700$ wirings, so we recomputed them with the authors' software caspo \cite{videla2017}, version 4.0.3 from its official distribution. The input is the data set \texttt{ExtLiver} that is distributed with it. The network of known interactions, after the compression by caspo, has $130$ possible terms, and the
+data have $64$ conditions, as in the paper. We then evaluated each wiring as a BCG with our own program. \Cref{tab:hepg2-caspo} gives the number of wirings for each tolerance.
+
+\begin{table}[!ht]
+\centering
+\begin{tabular}{lrrrrrr}
+\toprule
+Tolerance & $0\%$ & $2\%$ & $4\%$ & $6\%$ & $8\%$ & $10\%$ \\
+\midrule
+Paper (caspo 1.3) & 16 & 192 & 918 & 6\,048 & 7\,378 & 11\,700 \\
+caspo 4.0.3, unmodified & 16 & 144 & 2\,150 & 2\,306 & 3\,524 & 5\,306 \\
+caspo 4.0.3, two rules removed & 16 & 192 & 5\,828 & 6\,048 & 8\,266 & 11\,700 \\
+The same, data rounded down & 16 & 192 & 918 & 6\,048 & 7\,378 & 11\,700 \\
+\bottomrule
+\end{tabular}
+\caption{The number of wirings with size at most $28$. The first row is taken from the paper and its supplement. The other rows are our runs of caspo.}
+\label{tab:hepg2-caspo}
+\end{table}
+
+The optimal wirings agree: caspo returns the $16$ wirings of \cref{fig:hepg2-network}. For larger tolerances, the unmodified version 4.0.3 returns fewer wirings at $2\%$, $6\%$, $8\%$ and $10\%$. It contains two rules that are not in the program printed in the supplement: every protein that is used has to be reachable from a stimulus, and it has to lead to a readout. After we
+removed these two rules in a copy of the program, and rounded the data down to two decimals instead of to the nearest value, all six numbers agree with the paper. We infer from this that the original computation rounded down. The paper does not state it in the parts that we read.
+
+Our BCG evaluation of the $11\,700$ wirings gives $91$ classes under control equivalence, and the largest two have $3126$ and $2090$ members, as in the paper. The $5306$ wirings of the unmodified version give the same $91$ classes of behaviour. There is one difference. We find that all wirings make the same prediction for $5088$ of the $16\,384$
+assignments ($31\%$), and the paper gives $4915$ ($30\%$). The stimuli ifng and lps have no edge in any of the wirings, so with our assumptions the number has to be divisible by $4$, which $4915$ is not. We do not know the reason for the difference.
+
+\subsection{The Number of Experiments}
+\label{sec:hepg2-efficiency}
+We say that a set of experiments \emph{separates} a family of behaviours if any two of them differ in at least one readout in at least one of the experiments. This is the criterion that the paper uses for the $91$ GTTs. The numbers below hold for the $91$ behaviours computed above, for readouts without error, and for experiments that are assignments of the
+$14$ inputs of the paper.
+
+\begin{table}[!ht]
+\centering
+\begin{tabular}{p{4.3cm}p{4.6cm}p{5.4cm}}
+\toprule
+Aim & Paper & Enumeration \\
+\midrule
+Separate the $16$ optimal wirings & not possible with the given inputs and readouts & four additions are needed, and then one experiment is sufficient for a suitable choice \\[1mm]
+Separate the optimal behaviour and the two most common ones & one experiment with $2$ stimuli and $2$ inhibitors, chosen for the most differences & one experiment with $1$ stimulus and $1$ inhibitor is sufficient, with fewer differences \\[1mm]
+Separate all $91$ behaviours & $7$ experiments, which is the minimum & the minimum of $7$ is confirmed for experiments fixed in advance. If each is chosen after the previous results, $4$ are sufficient in the worst case, and $3$ are not \\[1mm]
+Readouts for all $91$ behaviours & $15$ measured & $6$ are sufficient, and $5$ are not \\
+\bottomrule
+\end{tabular}
+\caption{Aims and the experiments that achieve them.}
+\label{tab:hepg2-efficiency}
+\end{table}
+
+\paragraph{Three behaviours.} The paper looks for the conditions with the largest number of pairwise differences between the three behaviours, then with the fewest stimuli, and then with the fewest inhibitors. Our enumeration gives the same intermediate numbers ($192$ conditions, of which $8$ have the fewest stimuli) and the same two experiments: il1a together with
+tgfa or igf1, and the inhibitors of mek12 and mtor. If it is only required that each two of the three behaviours differ in some readout, then il1a and the inhibitor of mek12 are sufficient:
+\begin{center}
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{3}{c}{Experiments of the paper} & il1a, $d_{\mathrm{mek12}}$ \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-5}
+Behaviour & p70s6 & creb & p53 & (creb, p53) \\
+\midrule
+Optimal & OFF & ON & ON & (ON, ON) \\
+Most common & ON & OFF & ON & (OFF, ON) \\
+Second most common & OFF & OFF & OFF & (OFF, OFF) \\
+\bottomrule
+\end{tabular}
+\end{center}
+In the experiments of the paper, any two behaviours differ in two readouts. In the smaller experiment, two of the three pairs differ in one readout only. A single wrong reading can then lead to the wrong behaviour. The choice of the paper is therefore larger for a reason, and the smaller experiment is not a better one in general.
+
+\paragraph{Ninety-one behaviours.} The $7$ experiments listed in the supplement separate the $91$ behaviours, and none of them can be left out of that list. An integer program and a separate logic program both confirm that $6$ experiments are not sufficient. The sequential number is smaller because the
+result of an experiment removes behaviours from consideration. In the model, the $64$ conditions of the original data set separate the $91$ behaviours into $24$ groups. Under error-free readouts, repeating the original conditions would therefore not separate the $91$ behaviours, while the $7$ experiments do.
+
+\paragraph{Readouts.} The behaviours are also separated when only p70s6, creb, histh3, hsp27, irs1s and p53 are measured, provided that the conditions can be chosen freely. This is the only set of six readouts with this property. The minimum with these six is again $7$ experiments fixed in advance. The other readouts were needed to
+obtain the $11\,700$ wirings in the first place, so this does not show that they were superfluous in the original experiment.
+
+\paragraph{Practical limits.} These numbers count experiments and additions. They do not include the following.
+\begin{itemize}
+  \item \emph{Feasibility.} \Cref{prop:hepg2-four} assumes that an inhibitor of ras or mkk4 acts on this protein only, and that map3k7 and msk12 can be measured. Whether suitable substances and measurements exist is a question for the laboratory.
+  \item \emph{Cost.} Four experiments in sequence can take longer than seven in parallel, and measuring $15$ proteins may cost little more than measuring $6$.
+  \item \emph{Noise.} The supplement gives an error of about $0.1$ for the measurement technique, on a scale from $0$ to $1$. Replicates and redundant differences between readouts protect against such errors. A minimal design has little redundancy.
+  \item \emph{Dose and time.} An inhibitor may act partially, and the time of the measurement matters.
+  \item \emph{The family.} The numbers refer to the $91$ behaviours. If the actual mechanism is outside the family, the experiments may not reveal it.
+\end{itemize}
+Counts of this kind refer to the model. A BCG can indicate that an experiment cannot separate two wirings, and it does not show that an experiment that separates them in the model will do so in practice.
+
+\subsection{Use and Limits of BCGs for This Design}
+\label{sec:hepg2-limits}
+The logic models of the paper are Boolean networks, and by \cref{thm:equiv-boolean-networks} the BCGs contain the same information. The GTT is control equivalence by \cref{prop:gtt-control}. For the search over $2^{130}$ candidates, the fit to the data and the grouping into behaviours, BCGs add nothing to the method of the paper. The authors have also developed the design of experiments further
+\cite{videla2015}, and caspo contains a command for it. For the three behaviours, this command returned the same two experiments as the paper in our run. For the $91$ behaviours, it did not finish within the time that we allowed, which was less than five minutes.
+
+The formulation as BCGs makes the following steps explicit.
+\begin{enumerate}
+  \item The sets $\mathcal{O}$ and $\mathcal{C}$ are part of the definition. The statement that two wirings are indistinguishable is then a statement about given sets $\mathcal{O}$ and $\mathcal{C}$, and one can ask which additions change it. For the $16$ wirings, this leads to the table of \cref{prop:hepg2-four}. The paper states that new species have to be perturbed or
+        measured, and the table lists which ones.
+  \item The difference between making a node observable and forcing it is visible in the graph. An intermediate protein that has the same state in both alternatives has to be forced, and for one that has different states it is sufficient to make it observable.
+  \item A blocking edge ends on a causal edge rather than on a protein. In \cref{fig:hepg2-akt}, this shows which edge akt acts on, and under which states of akt and pi3k the two wirings differ.
+  \item If two wirings differ only at unobservable proteins and are control equivalent, the experiments give no evidence for one over the other. In the family of $11\,700$ wirings, the frequency of an edge depends on how many equivalent wirings contain it, and also on the rules of the search: the unmodified caspo gives the same $91$
+        behaviours with $5306$ wirings. We therefore do not read such a frequency as a probability.
+\end{enumerate}
+The same tables could be computed from the logic models without the notion of a BCG.
+
+BCGs also lose information or do not apply in the following respects.
+\begin{enumerate}
+  \item \emph{Graded values.} The data are numbers between $0$ and $1$, and the choice of the wirings uses their distance to the predictions. No candidate fits exactly, since the smallest MSE is $0.0499$. A BCG does not contain the fit. The tolerance of $10\%$ is a decision that comes before the BCG, and the $91$ behaviours depend on it.
+  \item \emph{Feedback.} BCGs are acyclic. The paper reports the same $16$ optimal wirings when feedback loops are added to the known network, so the restriction does not affect the optimal ones there. Signalling networks can contain feedback, and wirings with cycles would need another formalism.
+  \item \emph{Time.} The model describes one steady state. Differences in the order or speed of events are absent.
+  \item \emph{Probabilities.} The fundamental nodes only represent the choices of the experimenter. Variation between cells would need further fundamental nodes, for which the paper gives no data.
+\end{enumerate}
+
+\section{References}
+\printbibliography[heading=none]
