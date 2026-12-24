@@ -9,7 +9,7 @@ Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor i
 \label{sec:c2-motivation}
 In the previous chapter, we looked at how to simplify a BCG. Say that we have done so and would now like to understand more about the phenomenon that we are studying. How do we come up with the next BCG?
 
-Let us take a simplified example from genetics. Mendel studied, among other things, the traits of peas and how these were passed on to their offspring \cite{mendel1866}. We can study the inheritance of a trait without being able to read the DNA of the organism. Later, with DNA sequencing \cite{sanger1977}, we could also look at the DNA. Now, with tools such as CRISPR--Cas9 \cite{jinek2012}, we can also change parts of it.
+Let us take a simplified example from genetics. Mendel studied, among other things, the traits of peas and how these were passed on to their offspring \cite{mendel1866}. We can study the inheritance of a trait without being able to read the DNA of the organism. Later, with DNA sequencing \cite{sanger1977}, we could also look at the DNA. Now, with tools such as CRISPR--Cas9 \cite{jinek2012,jinek2013}, we can also change parts of it.
 
 \paragraph{Observing the phenotype.} Say that we observe whether or not an organism shows a certain trait $t$. A fraction $p$ of the population shows the trait, where $0 < p < 1$. If this is all that we know, we can model this by a fundamental node $f$ with $p_f = p$ and a causal edge from $f$ to $t$ (\cref{fig:c2-phenotype}(a)).
 
@@ -35,7 +35,7 @@ Let us take a simplified example from genetics. Mendel studied, among other thin
 
 Suppose now that we think that the organism inherits something from its parents which in turn causes it to show the trait. We can already draw a BCG for this hypothesis, as in \cref{fig:c2-phenotype}(b), even if we do not know what it is. We let $d$ be ON when the organism has inherited it. We might later find a way to make $d$ observable. We will informally call such a node a \emph{hidden node}.
 
-What happens if we simplify (b)? In both BCGs, $\mathcal{O} = \{t\}$ and $\mathcal{C} = \emptyset$, and $t$ has the state of $f$ for every signature. As in \cref{ex:min-merge}, $\mathrm{MIN}$ of (b) consists of (a) alone, up to renaming. So we are back to the BCG that we started with. In this case, the very node that we would like to investigate further is removed by simplification.
+What happens if we simplify (b)? In both BCGs, $\mathcal{O} = \{t\}$ and $\mathcal{C} = \emptyset$, and $t$ has the state of $f$ for every signature. Since $t$ is ON with positive probability without forcing, \cref{prop:simplification-unobservable} tells us that $d$ is removed by simplification. By the same argument as in \cref{ex:min-merge}, $\mathrm{MIN}$ of (b) consists of (a) alone, up to renaming. So we are back to the BCG that we started with. In this case, the very node that we would like to investigate further is removed by simplification.
 
 \paragraph{Reading DNA.} Say that we now suspect that what is inherited is a certain variant of the DNA. We can check for this variant by sequencing, so we make $d$ observable. Suppose that we find that all the organisms that show the trait have the variant and all those that do not show the trait do not have it. Does this mean that the variant causes the trait?
 
@@ -140,7 +140,7 @@ proof or by computer enumeration over all assignments of the inputs. Some of the
 \subsection{The Question and the Candidate Wirings}
 \label{sec:hepg2-question}
 The paper is computational. It uses measurements by Alexopoulos et al.\ \cite{alexopoulos2010}, in which cells are exposed to combinations of \emph{stimuli}, which are molecules that bind to the cell from the outside, and of \emph{inhibitors}, which are
-drugs that switch off one protein each. There are $7$ stimuli, $7$ inhibitors, $64$ experimental conditions and $15$ measured proteins, called \emph{readouts}.
+drugs used to inhibit the activity of particular proteins. In the logic models we take each drug to switch off its target completely and to have no direct effect on the other proteins. There are $7$ stimuli, $7$ inhibitors, $64$ experimental conditions and $15$ measured proteins, called \emph{readouts}.
 
 A candidate wiring, called a logic model in the paper, assigns to each protein a rule in terms of the proteins that act on it, written as an OR of ANDs with possible negations. The candidates are built from a network of known interactions, which allows $130$ possible terms. Hence there are
 $2^{130}$ candidates. Each candidate is compared with the data by its mean squared error (MSE), and among candidates with the same error the smaller ones are preferred, where the size is the total number of sources of all terms. The paper reports the following.
@@ -157,7 +157,7 @@ The authors conclude that the whole family of compatible wirings should be studi
 \label{sec:hepg2-bcg}
 We make the following modelling assumptions.
 \begin{itemize}
-  \item \emph{Proteins.} Each protein is a non-fundamental node, which is ON when the protein is active. This is the convention of the paper, which treats the measured values as the steady state shortly after stimulation.
+  \item \emph{Proteins.} Each protein is a non-fundamental node, which is ON when the protein is active. The paper compares the measurements made shortly after stimulation with the predictions of the logic model at a quasi-steady state.
   \item \emph{Stimuli.} Each stimulus is a controllable node, which is ON when the stimulus is added.
   \item \emph{Inhibitors.} Each inhibitor is also a controllable node. The inhibitor $d_v$ of a protein $v$ blocks every causal edge towards $v$ (\cref{fig:hepg2-drug}), so $v$ is OFF when $d_v$ is ON.
   \item \emph{Fundamental nodes.} Each stimulus $n$ and each inhibitor $n$ is caused by its own fundamental node $f_n$, with a probability in $(0,1)$. There are no other fundamental nodes. The probabilities represent how often the experimenter uses each input. They have no
@@ -325,7 +325,7 @@ The proposition agrees with the paper, which reports one GTT for the $16$ wiring
 
 The four cases have a common form: a signal reaches its target directly or through an intermediate protein. In cases 1 and 3, the two alternatives are the wirings of \cref{ex:ctrl-not-equiv-fork}, with the intermediate protein ras or mkk4 in the place of $a$.
 
-Since the $16$ wirings are control equivalent, they have the same set $\mathrm{MIN}(G)$. By \cref{prop:simplification-unobservable}, its members contain none of the unobservable proteins, while the differences between the $16$ wirings are edges at these proteins. The paper minimizes a different quantity. It keeps the intermediate proteins of
+Since the $16$ wirings are control equivalent, they have the same set $\mathrm{MIN}(G)$. To apply \cref{prop:simplification-unobservable}, recall that we left out histh3. With all stimuli ON and all inhibitors OFF, every remaining readout is ON in all $16$ wirings, as can be seen by following the edges in \cref{fig:hepg2-network}. Without forcing, this assignment has positive probability, as does the assignment with all inputs ON, since the fundamental nodes are independent and their probabilities are in $(0,1)$. Thus the hypothesis of the proposition holds even with the empty forcing. It follows that the members of $\mathrm{MIN}(G)$ contain none of the unobservable proteins, while the differences between the $16$ wirings are edges at these proteins. The paper minimizes a different quantity. It keeps the intermediate proteins of
 the known network and minimizes the number of sources, and by this criterion all $16$ are optimal.
 
 \subsubsection{Additions That Separate the Sixteen Wirings}
@@ -462,7 +462,7 @@ The same, data rounded down & 16 & 192 & 918 & 6\,048 & 7\,378 & 11\,700 \\
 \end{table}
 
 The optimal wirings agree: caspo returns the $16$ wirings of \cref{fig:hepg2-network}. For larger tolerances, the unmodified version 4.0.3 returns fewer wirings at $2\%$, $6\%$, $8\%$ and $10\%$. It contains two rules that are not in the program printed in the supplement: every protein that is used has to be reachable from a stimulus, and it has to lead to a readout. After we
-removed these two rules in a copy of the program, and rounded the data down to two decimals instead of to the nearest value, all six numbers agree with the paper. We infer from this that the original computation rounded down. The paper does not state it in the parts that we read.
+removed these two rules in a copy of the program, and rounded the data down to two decimals instead of to the nearest value, all six numbers agree with the paper. This suggests that the data may have been rounded down in the original computation. Agreement of the six counts alone does not determine how the data were rounded. We have not found the rounding convention in the paper.
 
 Our BCG evaluation of the $11\,700$ wirings gives $91$ classes under control equivalence, and the largest two have $3126$ and $2090$ members, as in the paper. The $5306$ wirings of the unmodified version give the same $91$ classes of behaviour. There is one difference. We find that all wirings make the same prediction for $5088$ of the $16\,384$
 assignments ($31\%$), and the paper gives $4915$ ($30\%$). The stimuli ifng and lps have no edge in any of the wirings, so with our assumptions the number has to be divisible by $4$, which $4915$ is not. We do not know the reason for the difference.
@@ -523,8 +523,9 @@ Counts of this kind refer to the model. A BCG can indicate that an experiment ca
 
 \subsection{Use and Limits of BCGs for This Design}
 \label{sec:hepg2-limits}
-The logic models of the paper are Boolean networks, and by \cref{thm:equiv-boolean-networks} the BCGs contain the same information. The GTT is control equivalence by \cref{prop:gtt-control}. For the search over $2^{130}$ candidates, the fit to the data and the grouping into behaviours, BCGs add nothing to the method of the paper. The authors have also developed the design of experiments further
-\cite{videla2015}, and caspo contains a command for it. For the three behaviours, this command returned the same two experiments as the paper in our run. For the $91$ behaviours, it did not finish within the time that we allowed, which was less than five minutes.
+The logic models of the paper are Boolean networks, and by \cref{thm:equiv-boolean-networks} the BCGs contain the same information. The GTT is control equivalence by \cref{prop:gtt-control}. For the search over $2^{130}$ candidates, the fit to the data and the grouping into behaviours, BCGs add nothing to the method of the paper. Videla et al.\ \cite{videla2015} look for a smallest set of experiments that distinguishes the behaviours and, among such sets, favour those with more differences between the predictions. The choice of experiments is subject to the restrictions of the experimental setup. For the $16$ optimal wirings there is only one behaviour to begin with. Here we first ask what we would have to change in the setup to obtain different behaviours. We can then ask which experiments to do with the new inputs and readouts.
+
+The program caspo has a command for experimental design. For the three behaviours, this command returned the same two experiments as the paper in our run. For the $91$ behaviours, it did not finish within the time that we allowed, which was less than five minutes.
 
 The formulation as BCGs makes the following steps explicit.
 \begin{enumerate}

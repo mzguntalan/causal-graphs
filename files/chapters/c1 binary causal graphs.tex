@@ -1376,7 +1376,7 @@ and $\mathcal{C} = \{x, y\}$. For every choice of inputs, we require that $a$ an
   \Pr\bigl(a \oplus b = x \wedge y\bigr) = 1 - q .
 \end{equation}
 This is the symmetric form of the correlations. The CHSH quantity is $S = 4(1 - 2q)$. The bound for local theories is $S \leq 2$, which is $q \geq 1/4$. The experiment found $S = 2.42 \pm 0.20$
-\cite{phys-hensen2015}, which corresponds to $q \approx 0.20$.
+\cite{phys-hensen2015}, which gives $q \approx 0.20$ in our symmetric model. The value of $S$ alone does not tell us that the two outputs have uniform marginal distributions or that the probability in \cref{eq:cs-phys-chsh} is the same for all four choices of inputs.
 
 % lean: TODO
 \begin{proposition}[A Remote Influence is Needed]
@@ -1485,9 +1485,8 @@ The conclusion depends on the assumptions of the model.
         such explanations, and explanations with influences backwards in time, next to superluminal influences \cite{phys-woodspekkens2015}.
   \item A BCG assigns a state to every node in every run. Interpretations of quantum mechanics that reject this are not described by BCGs, so \cref{prop:cs-phys-remote} is a statement about BCGs and not a proof
         that remote influences exist.
-  \item In $G_{x \to b}$, the input $x$ has no visible effect on the distribution of $b$, and this holds only because $p_\ell = 1/2$. Wood and Spekkens show that causal explanations of these correlations need such
-        special probabilities, and they regard this as a reason to be dissatisfied with them \cite{phys-woodspekkens2015}.
-  \item The result concerns two boxes. Bancal et al.\ show that with more parties, influences of any finite speed would lead to observable signals faster than light \cite{phys-bancal2012}.
+  \item In $G_{x \to b}$, the input $x$ has no visible effect on the distribution of $b$, and this holds only because $p_\ell = 1/2$. If we vary $p_\ell$, the distribution of $b$ can depend on $x$. This is an example of what Wood and Spekkens call fine-tuning. They show that, within the framework they consider, a causal explanation of Bell-inequality violations requires fine-tuning \cite{phys-woodspekkens2015}.
+  \item The result concerns two boxes. Bancal et al.\ consider models in which hidden influences travel at a finite speed greater than that of light and reproduce the quantum correlations when there is time for the influences to arrive. They show that in an arrangement with four parties such models allow faster-than-light signalling \cite{phys-bancal2012}.
 \end{enumerate}
 \end{remark}
 
@@ -1506,7 +1505,7 @@ also dissociate reversibly into iodine atoms. We consider two mechanisms.
 In 1959, Sullivan wrote that the reaction had long been considered to consist only of the molecular step and its reverse \cite{chem-sullivan1959}. In his
 experiments, the concentrations of both gases and the temperature were varied, between $633$ and $738$ K. In 1967, he irradiated the mixture with light of
 wavelength $578$ nm at lower temperatures, between $418$ and $520$ K, and found that hydrogen iodide is produced at a rate proportional to the square of the
-concentration of iodine atoms. He concluded that the molecular step does not occur \cite{chem-sullivan1967}.
+concentration of iodine atoms. He concluded that the thermal data could also be accounted for without the molecular step \cite{chem-sullivan1967}.
 
 \paragraph{Experiments with heat.} Let $a$ and $b$ be ON when hydrogen and iodine are present, let $t$ be ON when the temperature is in the higher range, and let $p$ be ON when hydrogen iodide is produced in an appreciable amount. The
 experimenter sets the first three, so $\mathcal{O} = \{a, b, t, p\}$ and $\mathcal{C} = \{a, b, t\}$. Each of $a$, $b$, $t$ is caused by its own fundamental node, with a probability in $(0,1)$. The iodine atoms are an
@@ -1594,7 +1593,7 @@ Let $\mathcal{O} = \{a, b, t, \ell, p\}$ and $\mathcal{C} = \{a, b, t, \ell\}$, 
 \begin{enumerate}
   \item $H_{\mathrm{mol}}$ is not observationally equivalent to $H_{\mathrm{at}}$.
   \item $H_{\mathrm{at}}$, $H_{\mathrm{both}}$ and $H_{\mathrm{exc}}$ are control equivalent.
-  \item $\mathrm{MIN}(H_{\mathrm{at}}) = \{\underline{H}\}$ up to renaming, where $\underline{H}$ has the causal edges $(\{a,b,t\}, p)$ and $(\{a,b,\ell\}, p)$ towards $p$
+  \item $\mathrm{MIN}(H_{\mathrm{at}}) = \{\underline{H}\}$ up to renaming, where $\underline{H}$ has edges $(\{a,b,t\}, p)$ and $(\{a,b,\ell\}, p)$ towards $p$
         and no node $m$ (\cref{fig:cs-chem-light}).
 \end{enumerate}
 \end{proposition}
@@ -1684,11 +1683,8 @@ In this model, measuring the amounts of both species is therefore not sufficient
 \begin{remark}
 The model leaves out much of the chemistry, and the equivalences are statements about the model.
 \begin{enumerate}
-  \item The experiments measured rates, and Sullivan's argument is quantitative: the rate constants from the experiments with heat, computed for the atomic mechanism, have the same dependence on
-        temperature as those found with light \cite{chem-sullivan1967}. As Noyes puts it, the iodine atoms present at the higher temperatures can then account for the whole rate, and nothing is left for the molecular step
-        \cite{chem-noyes1968}. A BCG does not contain rates. This argument excludes $H_{\mathrm{both}}$, and \cref{prop:cs-chem-light} does not.
-  \item The quantitative argument was itself discussed. Noyes finds that a negligible molecular reaction conflicts with the usual rate theory, and proposes an explanation based on the large mass of iodine compared with
-        hydrogen \cite{chem-noyes1968}.
+  \item Sullivan computed the rate constants for the atomic mechanism from the experiments with heat and found the same dependence on temperature as in the experiments with light \cite{chem-sullivan1967}. As Noyes points out, on extrapolating the latter to the higher temperatures, the iodine atoms present at equilibrium can account for the whole observed rate \cite{chem-noyes1968}. How much room this leaves for a contribution from the molecular step depends on the accuracy of the measurements. In \cref{prop:cs-chem-light} we only ask whether hydrogen iodide is produced, and $H_{\mathrm{at}}$ and $H_{\mathrm{both}}$ give the same answer.
+  \item Noyes asks how the contribution from the molecular step could be so small in view of what one would expect from absolute reaction rate theory. He discusses which assumptions of the theory one might give up in this case \cite{chem-noyes1968}.
   \item The dissociation of iodine is reversible, and an acyclic graph cannot contain both directions. The edge $(m, e)$ is one of them.
   \item The states ON and OFF replace concentrations and temperatures. In particular, $t$ OFF stands for the range $418$ to $520$ K, in which we take the production of hydrogen iodide without light to be negligible.
   \item Sullivan also gives a second atomic mechanism that is consistent with his data, in which a hydrogen molecule combines with one atom before it reacts with the other \cite{chem-sullivan1967}. In 1959, he attributed part of the thermal reaction, $10\%$ at $633$ K
