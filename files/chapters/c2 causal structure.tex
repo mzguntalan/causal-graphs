@@ -127,6 +127,67 @@ We have left out much of genetics in this example. In particular, we have said v
 
 In this chapter, we look at how to use BCGs to formulate hypotheses and design experiments. When we postulate a new node or a different wiring, in what respects should the new BCG agree with the old one? Given several BCGs that agree with what we have observed so far, which forcings would distinguish them? If they are control equivalent, which nodes should we try to make observable or controllable, and how few such additions would suffice?
 
+\section{Layering}
+\label{sec:c2-layering}
+
+In \cref{fig:c2-edit}, we reach both $d$ and $t$ in one step from $f$ in $G_{\mathrm{marker}}$. In $G_{\mathrm{rev}}$ we first reach $t$ and then $d$. We shall separate the nodes of a BCG $G$ into groups according to which nodes are connected, and then arrange the nodes of each group in layers according to how many steps it takes to reach them from a fundamental node.
+
+% lean: CausalGraphs.BCG.graphicalSeparation   (CausalGraphs/Chapter2/Layering.lean)
+% lean: CausalGraphs.BCG.separationPartition   (CausalGraphs/Chapter2/Layering.lean)
+\begin{definition}[Graphical Separation]
+\label{def:c2-separated}
+Ignore the directions of the arcs in the dependency graph of $G$. Write $\mathrm{SEP}_G(\mathcal{V})$ for the partition of $\mathcal{V}$ into the connected components of the resulting undirected graph. We call each member $V_i$ of this partition a \emph{graphically separated set} of nodes.
+\end{definition}
+
+Thus all the sources of a causal edge belong to the same $V_i$ as its target. So do all the sources of any blocking edge towards it. An isolated fundamental node forms a set by itself.
+
+% lean: CausalGraphs.BCG.fundamentalPath   (CausalGraphs/Chapter2/Layering.lean)
+% lean: CausalGraphs.BCG.componentFundamental   (CausalGraphs/Chapter2/Layering.lean)
+\begin{lemma}[Fundamental Nodes in a Graphically Separated Set]
+\label{lem:c2-layer-ancestor}
+Let $V_i\in\mathrm{SEP}_G(\mathcal{V})$. Every node of $V_i$ can be reached from a fundamental node in $V_i$, allowing a path of length zero. In particular, $V_i$ contains at least one fundamental node.
+\end{lemma}
+\begin{proof}
+Starting at any non-fundamental node of $V_i$, follow an incoming causal edge back to one of its sources. The source belongs to the same component as the target and hence to $V_i$. Repeating this, we must reach a fundamental node since the dependency graph is finite and acyclic.
+\end{proof}
+
+% lean: CausalGraphs.BCG.layer   (CausalGraphs/Chapter2/Layering.lean)
+% lean: CausalGraphs.BCG.layering   (CausalGraphs/Chapter2/Layering.lean)
+\begin{definition}[Layering]
+\label{def:c2-layering}
+We now follow the arcs of the dependency graph in their given directions. For $V_i\in\mathrm{SEP}_G(\mathcal{V})$, put
+\[
+  L_0=V_i\cap\mathcal{F},\qquad
+  L_{k+1}=\{v\in V_i : u\to v \text{ in the dependency graph for some }u\in L_k\}
+  \setminus\bigcup_{j=0}^{k}L_j.
+\]
+The nonempty $L_k$, in this order, form the \emph{layering} of $V_i$.
+\end{definition}
+
+For instance, with edges $(f,a)$, $(a,b)$ and $(f,b)$, we reach $b$ both directly from $f$ and by way of $a$. We put $b$ in $L_1$ when we first reach it.
+
+% lean: CausalGraphs.BCG.layerPartition   (CausalGraphs/Chapter2/Layering.lean)
+% lean: CausalGraphs.BCG.layerShortest   (CausalGraphs/Chapter2/Layering.lean)
+\begin{lemma}[Layering Gives a Partition]
+\label{lem:c2-layer-partition}
+The layers partition $V_i$. A node belongs to $L_k$ if and only if the shortest path to it from a fundamental node has length $k$.
+\end{lemma}
+\begin{proof}
+By \cref{lem:c2-layer-ancestor} every node has such a shortest path. The nodes at distance zero are precisely those in $L_0$. Suppose that we have placed the nodes at distances $0,\ldots,k$ in their respective layers. On a shortest path of length $k+1$, the penultimate node is at distance $k$. Hence the last node is placed in $L_{k+1}$. Conversely, each node placed in $L_{k+1}$ can be reached in $k+1$ steps and would already have been placed in an earlier layer if it could be reached in fewer steps.
+\end{proof}
+
+In both $G_{\mathrm{marker}}$ and $G_{\mathrm{rev}}$ we have a single component $V_1=\{f,d,t\}$. Their layerings are
+\[
+\begin{array}{c|ccc}
+ & L_0 & L_1 & L_2 \\ \hline
+ G_{\mathrm{marker}} & \{f\} & \{d,t\} & \emptyset \\
+ G_{\mathrm{rev}} & \{f\} & \{t\} & \{d\}
+\end{array}
+\]
+Thus even control equivalent BCGs can place the same node in different layers.
+
+\section{Deterministic BCG}
+
 
 \section{Surgery and Compatibility}
 \label{sec:c2-surgery}

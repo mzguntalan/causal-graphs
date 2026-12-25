@@ -20,3 +20,4 @@ import CausalGraphs.Chapter1.WiringFromObservations
 import CausalGraphs.Chapter2.Surgery
 import CausalGraphs.Chapter2.TruthTables
 import CausalGraphs.Chapter1.Remote
+import CausalGraphs.Chapter2.Layering
