@@ -17,3 +17,6 @@ import CausalGraphs.Chapter1.ControlTools
 import CausalGraphs.Chapter1.ControlExamples
 import CausalGraphs.Chapter1.Minimal
 import CausalGraphs.Chapter1.WiringFromObservations
+import CausalGraphs.Chapter2.Surgery
+import CausalGraphs.Chapter2.TruthTables
+import CausalGraphs.Chapter1.Remote

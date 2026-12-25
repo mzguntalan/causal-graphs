@@ -138,7 +138,7 @@ Someone with access to the whole of $U$ may be able to distinguish them. To see 
 \paragraph{Taking a part out.}
 We take out with $Q$ all edges whose nodes lie entirely in $Q$. For instance, if $a$ is in $Q$ and $b$ is outside $Q$, we leave $(a,b)$ in place and reconnect it to $a$ after the replacement. If both $a$ and $b$ are in $Q$, we take $(a,b)$ out with $Q$. A node outside $Q$ may, however, block $(a,b)$. In this case we require that $Q'$ also have the edge $(a,b)$ so that we can reconnect the blocking edge.
 
-% lean: TODO
+% lean: CausalGraphs.BCG.Part   (CausalGraphs/Chapter2/Surgery.lean)
 \begin{definition}[Part of a BCG]
 \label{def:c2-part}
 Choose a set $W \subseteq \mathcal{V}_U$. The nodes of a causal edge $(S,b)$ are $S \cup \{b\}$, and those of a blocking edge $(K,(S,b))$ are $K \cup S \cup \{b\}$. An edge is \emph{internal} to $W$ if all its nodes are in $W$, and \emph{crosses} $W$ if it has nodes both in and outside $W$.
@@ -150,7 +150,7 @@ The last condition ensures that $Q$ is itself a BCG. For instance, if the only c
 
 We can now speak of $Q$ on its own and of $Q$ in $U$. There is a difference. For instance, on its own, $Q$ has lost the blocker of $(a,b)$ in our example. Even if we do nothing to $U$, what we observe at $b$ in $U$ may differ from what we observe at $b$ in $Q$ on its own.
 
-% lean: TODO
+% lean: CausalGraphs.BCG.boundary   (CausalGraphs/Chapter2/Surgery.lean)
 \begin{definition}[Boundary and Interior]
 \label{def:c2-boundary}
 The \emph{boundary} $\partial_U Q$ is the union of the sets of nodes of all edges crossing $W=\mathcal{V}_Q$. Its nodes in $W$ form the \emph{inner boundary}, and those outside $W$ form the \emph{outer boundary}. The \emph{interior} of $Q$ in $U$ is $W \setminus \partial_U Q$.
@@ -188,7 +188,7 @@ In \cref{fig:c2-crossing}(a), $a$ is on the inner boundary and $b$ on the outer 
 \label{fig:c2-crossing}
 \end{figure}
 
-% lean: TODO
+% lean: CausalGraphs.BCG.statesInterior   (CausalGraphs/Chapter2/Surgery.lean)
 \begin{lemma}[States in the Interior]
 \label{lem:c2-interior}
 Fix a signature and a forcing of $U$. Given their restrictions to $Q$ and the states of the inner boundary, we can determine the states of all nodes in the interior using only the wiring of $Q$.
@@ -200,7 +200,7 @@ Take the nodes in dependency order. We know the states of the fundamental nodes 
 \paragraph{Putting another part in its place.}
 For now, let us keep even the names of the nodes the same. This restricts which members of the control equivalence class of $Q$ we can try.
 
-% lean: TODO
+% lean: CausalGraphs.BCG.Surgery   (CausalGraphs/Chapter2/Surgery.lean)
 \begin{definition}[Initial Compatibility and Replacement Surgery]
 \label{def:c2-surgery}
 Let $Q$ be a part of $U$. Let $Q'$ be a BCG with the same $\mathcal{F},\mathcal{N},\mathcal{O},\mathcal{C}$ and $p$ as $Q$. Form
@@ -214,7 +214,7 @@ We say that $Q'$ is \emph{initially compatible} with $Q$ in $U$ if every blockin
 
 Even when $Q'$ is acyclic, a path from $a$ to $b$ in $Q'$ may complete a cycle with a path from $b$ back to $a$ outside the part. This is why we check acyclicity after reconnecting the edges.
 
-% lean: TODO
+% lean: CausalGraphs.BCG.Cosmetic   (CausalGraphs/Chapter2/Surgery.lean)
 \begin{definition}[Cosmetic Surgery]
 \label{def:c2-cosmetic}
 A replacement surgery is \emph{cosmetic} if $S_{Q'}(U,Q) \simeq_{\mathrm{ctrl}} U$.
@@ -233,7 +233,7 @@ The surgery is not cosmetic even though $U$ has no blocking edges. By forcing $x
 
 We might therefore ask that any node in $Q$ which we can switch ON from outside already be controllable in $Q$. Likewise, if a node in $Q$ causes something outside, let us ask that we can already observe it in $Q$.
 
-% lean: TODO
+% lean: CausalGraphs.BCG.cosmeticSurgery   (CausalGraphs/Chapter2/Surgery.lean)
 \begin{lemma}[Cosmetic Replacement Surgery]
 \label{lem:c2-cosmetic}
 Let $Q'$ be initially compatible with $Q$ in $U$ and let $Q \simeq_{\mathrm{ctrl}} Q'$. Suppose that no blocking edge crosses $\mathcal{V}_Q$. For every crossing causal edge $(S,b)$ suppose that
@@ -342,7 +342,7 @@ With this convention, each wiring is a BCG.
 For BCGs of this form, the GTT corresponds to the equivalences of \cref{ch:bcg}. Let $\mathcal{I} = \mathcal{C}$ be the set of inputs and $\mathcal{R}$ the set of readouts, so $\mathcal{O} = \mathcal{I} \cup \mathcal{R}$. An assignment of the inputs determines the state of every other
 node. The GTT is the resulting map $\{\mathrm{ON},\mathrm{OFF}\}^{\mathcal{I}} \to \{\mathrm{ON},\mathrm{OFF}\}^{\mathcal{R}}$.
 
-% lean: TODO
+% lean: CausalGraphs.BCG.gttControl   (CausalGraphs/Chapter2/TruthTables.lean)
 \begin{proposition}[Global Truth Tables and Control Equivalence]
 \label{prop:gtt-control}
 Let $G$ and $G'$ be BCGs with the same $\mathcal{I} = \mathcal{C}$ and $\mathcal{O} = \mathcal{I} \cup \mathcal{R}$. In both, let every $n \in \mathcal{I}$ have the single causal edge $(f_n, n)$, without blocking edges, let the $f_n$ be distinct and be the only fundamental nodes, let
