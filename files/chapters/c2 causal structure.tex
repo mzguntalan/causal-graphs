@@ -127,6 +127,146 @@ We have left out much of genetics in this example. In particular, we have said v
 
 In this chapter, we look at how to use BCGs to formulate hypotheses and design experiments. When we postulate a new node or a different wiring, in what respects should the new BCG agree with the old one? Given several BCGs that agree with what we have observed so far, which forcings would distinguish them? If they are control equivalent, which nodes should we try to make observable or controllable, and how few such additions would suffice?
 
+
+\section{Surgery and Compatibility}
+\label{sec:c2-surgery}
+
+Say that there is a BCG $U$ for the whole of the phenomenon that we are studying, and that we have access to only a part $Q$ of it. Suppose that we have found a $Q'$ control equivalent to $Q$. No forcing of $Q$ distinguishes the two.
+
+Someone with access to the whole of $U$ may be able to distinguish them. To see this, we replace $Q$ in $U$ by $Q'$ and compare the observations under each forcing of $U$ before and after the replacement.
+
+\paragraph{Taking a part out.}
+We take out with $Q$ all edges whose nodes lie entirely in $Q$. For instance, if $a$ is in $Q$ and $b$ is outside $Q$, we leave $(a,b)$ in place and reconnect it to $a$ after the replacement. If both $a$ and $b$ are in $Q$, we take $(a,b)$ out with $Q$. A node outside $Q$ may, however, block $(a,b)$. In this case we require that $Q'$ also have the edge $(a,b)$ so that we can reconnect the blocking edge.
+
+% lean: TODO
+\begin{definition}[Part of a BCG]
+\label{def:c2-part}
+Choose a set $W \subseteq \mathcal{V}_U$. The nodes of a causal edge $(S,b)$ are $S \cup \{b\}$, and those of a blocking edge $(K,(S,b))$ are $K \cup S \cup \{b\}$. An edge is \emph{internal} to $W$ if all its nodes are in $W$, and \emph{crosses} $W$ if it has nodes both in and outside $W$.
+
+Restrict the sets of fundamental, non-fundamental, observable and controllable nodes of $U$ to $W$, keep the probabilities of the remaining fundamental nodes and keep precisely the internal edges. We call the result a \emph{part} $Q$ of $U$ if every remaining non-fundamental node has at least one remaining incoming causal edge.
+\end{definition}
+
+The last condition ensures that $Q$ is itself a BCG. For instance, if the only cause of $b$ is $a$, this condition rules out taking $b$ alone. The other requirements of a BCG are inherited from $U$. Indeed, every retained blocking edge still has its target, and deleting edges and nodes cannot introduce a cycle or make a node block an edge of which it is a source.
+
+We can now speak of $Q$ on its own and of $Q$ in $U$. There is a difference. For instance, on its own, $Q$ has lost the blocker of $(a,b)$ in our example. Even if we do nothing to $U$, what we observe at $b$ in $U$ may differ from what we observe at $b$ in $Q$ on its own.
+
+% lean: TODO
+\begin{definition}[Boundary and Interior]
+\label{def:c2-boundary}
+The \emph{boundary} $\partial_U Q$ is the union of the sets of nodes of all edges crossing $W=\mathcal{V}_Q$. Its nodes in $W$ form the \emph{inner boundary}, and those outside $W$ form the \emph{outer boundary}. The \emph{interior} of $Q$ in $U$ is $W \setminus \partial_U Q$.
+\end{definition}
+
+In \cref{fig:c2-crossing}(a), $a$ is on the inner boundary and $b$ on the outer boundary. In (b), the blocking edge has nodes $a$, $b$ and $c$. Hence both $a$ and $b$ are on the inner boundary and $c$ is on the outer boundary.
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+  \begin{scope}
+    \draw[dashed, rounded corners] (-0.65,-0.65) rectangle (2.45,0.95);
+    \node at (-0.28,0.61) {$Q$};
+    \node[fund] (f) at (0,0) {$f$};
+    \node[var] (a) at (1.8,0) {$a$};
+    \node[var] (b) at (3.6,0) {$b$};
+    \draw[edge] (f) -- (a);
+    \draw[edge] (a) -- (b);
+    \node at (1.8,-1.12) {(a) Crossing causal edge};
+  \end{scope}
+  \begin{scope}[xshift=7cm]
+    \draw[dashed, rounded corners] (-0.65,-0.65) rectangle (4.25,0.95);
+    \node at (-0.28,0.61) {$Q$};
+    \node[fund] (g) at (0,0) {$f$};
+    \node[var] (u) at (1.8,0) {$a$};
+    \node[var] (v) at (3.6,0) {$b$};
+    \node[fund] (c) at (2.7,1.85) {$c$};
+    \draw[edge] (g) -- (u);
+    \draw[edge] (u) -- node[midway, blocked] (m) {} (v);
+    \draw[blockstem] (c) -- (m.center);
+    \node at (1.8,-1.12) {(b) Crossing blocking edge};
+  \end{scope}
+\end{tikzpicture}
+\caption{The dashed curve encloses $Q$. In (a), $(a,b)$ crosses $\mathcal{V}_Q$. In (b), $(a,b)$ is internal to $Q$ and the blocking edge $(c,(a,b))$ crosses $\mathcal{V}_Q$.}
+\label{fig:c2-crossing}
+\end{figure}
+
+% lean: TODO
+\begin{lemma}[States in the Interior]
+\label{lem:c2-interior}
+Fix a signature and a forcing of $U$. Given their restrictions to $Q$ and the states of the inner boundary, we can determine the states of all nodes in the interior using only the wiring of $Q$.
+\end{lemma}
+\begin{proof}
+Take the nodes in dependency order. We know the states of the fundamental nodes and of the forced nodes. For any other node in the interior, all its incoming causal edges and all the blocking edges towards them are internal. We have already determined the states of their sources or were given them on the inner boundary. Hence we can propagate to this node.
+\end{proof}
+
+\paragraph{Putting another part in its place.}
+For now, let us keep even the names of the nodes the same. This restricts which members of the control equivalence class of $Q$ we can try.
+
+% lean: TODO
+\begin{definition}[Initial Compatibility and Replacement Surgery]
+\label{def:c2-surgery}
+Let $Q$ be a part of $U$. Let $Q'$ be a BCG with the same $\mathcal{F},\mathcal{N},\mathcal{O},\mathcal{C}$ and $p$ as $Q$. Form
+\[
+  \mathcal{E}'=(\mathcal{E}_U\setminus\mathcal{E}_Q)\cup\mathcal{E}_{Q'},
+  \qquad
+  \mathcal{B}'=(\mathcal{B}_U\setminus\mathcal{B}_Q)\cup\mathcal{B}_{Q'}.
+\]
+We say that $Q'$ is \emph{initially compatible} with $Q$ in $U$ if every blocking edge in $\mathcal{B}'$ has its target in $\mathcal{E}'$ and the resulting dependency graph is acyclic. The BCG obtained by replacing $\mathcal{E}_U,\mathcal{B}_U$ by $\mathcal{E}',\mathcal{B}'$ is the \emph{replacement surgery} $S_{Q'}(U,Q)$.
+\end{definition}
+
+Even when $Q'$ is acyclic, a path from $a$ to $b$ in $Q'$ may complete a cycle with a path from $b$ back to $a$ outside the part. This is why we check acyclicity after reconnecting the edges.
+
+% lean: TODO
+\begin{definition}[Cosmetic Surgery]
+\label{def:c2-cosmetic}
+A replacement surgery is \emph{cosmetic} if $S_{Q'}(U,Q) \simeq_{\mathrm{ctrl}} U$.
+\end{definition}
+
+\paragraph{An outside cause.}
+Take $Q=G_{\mathrm{marker}}$ and $Q'=G_{\mathrm{rev}}$ in \cref{fig:c2-edit}. Recall that $d$ is controllable and $t$ is observable. In $Q$ both $d$ and $t$ have cause $f$. In $Q'$ we have $f \to t \to d$. We saw that $Q \simeq_{\mathrm{ctrl}} Q'$.
+
+Let us add a controllable node $x$ outside $Q$, with its own fundamental cause which is always OFF. Let $U$ have the additional edge $(x,t)$. Force $x$ ON and leave $d$ and $t$ alone. In either wiring $t$ is ON. In $Q$ the state of $d$ is still that of $f$, while in $Q'$ it is that of $t$. Hence
+\[
+  \Pr_U(d\text{ is ON})=p_f,\qquad
+  \Pr_{S_{Q'}(U,Q)}(d\text{ is ON})=1
+  \quad\text{under this forcing.}
+\]
+The surgery is not cosmetic even though $U$ has no blocking edges. By forcing $x$ ON we have in effect forced $t$ ON, a forcing unavailable to us in $Q$.
+
+We might therefore ask that any node in $Q$ which we can switch ON from outside already be controllable in $Q$. Likewise, if a node in $Q$ causes something outside, let us ask that we can already observe it in $Q$.
+
+% lean: TODO
+\begin{lemma}[Cosmetic Replacement Surgery]
+\label{lem:c2-cosmetic}
+Let $Q'$ be initially compatible with $Q$ in $U$ and let $Q \simeq_{\mathrm{ctrl}} Q'$. Suppose that no blocking edge crosses $\mathcal{V}_Q$. For every crossing causal edge $(S,b)$ suppose that
+\[
+  S \cap \mathcal{V}_Q \subseteq \mathcal{O}_Q
+  \qquad\text{and}\qquad
+  b \in \mathcal{V}_Q \ \Longrightarrow\ b \in \mathcal{C}_Q.
+\]
+Then the replacement surgery is cosmetic.
+\end{lemma}
+\begin{proof}
+Fix a forcing of $U$. Let us calculate the probability of observing a particular assignment $o$ on $\mathcal{O}_Q$ together with a particular assignment $z$ on \emph{all} nodes outside $Q$.
+
+We can check from $o$ and $z$ which crossing causal edges have all their sources ON. None of these edges can be blocked, since a blocking edge towards one of them would itself cross $\mathcal{V}_Q$. For each such edge with target in $Q$, force its target ON unless it was already forced, in which case keep the original forcing. Together with the original forcing inside $Q$ this gives a forcing $\iota_{o,z}$ of $Q$.
+
+Outside $Q$ the signature must agree with $z$ on the fundamental nodes, and $z$ must satisfy the outside propagation and forcing rules using $o$ for the sources in $Q$. Inside $Q$ the signature must give observation $o$ under $\iota_{o,z}$. These checks suffice. Indeed, the states obtained inside $Q$ together with $z$ then satisfy every rule of $U$ under the original forcing, and propagation is unique.
+
+By independence of the fundamental nodes, the probability in question is therefore the probability of passing the outside check times $P_{Q,\iota_{o,z}}(o)$. The outside check and $\iota_{o,z}$ are unchanged by surgery, and the second factor is unchanged by control equivalence. Summing over the unobservable nodes outside $Q$ gives the result.
+\end{proof}
+
+\paragraph{Blocking an edge.}
+By excluding crossing blocking edges, we prevent a node outside $Q$ from blocking just one of the causes of a node in $Q$. Say that $f$ is always ON and $a$ and $b$ are controllable. In $Q$ take $(f,a)$ and $(f,b)$. In $Q'$ add $(\{f,a\},b)$. Whenever it can switch $b$ ON, $(f,b)$ already does so, and forcing $b$ overrides both edges. Hence $Q \simeq_{\mathrm{ctrl}} Q'$.
+
+Now let $x$ outside $Q$ be as before, and let it block $(f,b)$. Force $x$ ON. Before surgery $b$ is OFF. After surgery $b$ is ON by $(\{f,a\},b)$. Forcing $b$ OFF in $Q$ would have switched $b$ OFF whichever of the two wirings we had. By forcing $x$ ON in $U$ we have managed to remove just one of the causes of $b$.
+
+Suppose instead that we can observe $x$ but cannot yet control it. Since its only cause is always OFF, $x$ is OFF under every forcing available to us. The surgery is now cosmetic. Make just $x$ controllable in both BCGs and the very same replacement ceases to be cosmetic.
+
+In this example it suffices to make one node on the outer boundary of $Q$ controllable.
+
+\section{Perturbation}
+
+
+
 % draft
 \section{Case of the HepG2 Signalling Network}
 \label{sec:hepg2}
