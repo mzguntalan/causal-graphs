@@ -20,6 +20,38 @@ def crosses (T : Set (Node F N)) : Prop :=
 def Part : Prop :=
   ∀ b, Sum.inr b ∈ W → ∃ S, G.edge S b ∧ incident S b ⊆ W
 
+/-- One step from a source of an internal causal edge to its target. -/
+def internalStep (u v : Node F N) : Prop :=
+  ∃ S b, G.edge S b ∧ incident S b ⊆ W ∧ u ∈ S ∧ v = .inr b
+
+/-- lem:c2-part-ancestor -/
+theorem partAncestor (h : G.Part W) (n : N) (hn : Sum.inr n ∈ W) :
+    ∃ f : F, Sum.inl f ∈ W ∧
+      Relation.TransGen (G.internalStep W) (.inl f) (.inr n) := by
+  have aux : ∀ v ∈ W, ∀ b : N, v = Sum.inr b →
+      ∃ f : F, Sum.inl f ∈ W ∧ Relation.TransGen (G.internalStep W) (.inl f) v := by
+    intro v
+    induction v using G.dep_wf.induction with
+    | _ v ih =>
+      rintro hv b rfl
+      obtain ⟨S, he, hs⟩ := h b hv
+      obtain ⟨u, hu⟩ := G.edge_nonempty S b he
+      have hw := hs (show u ∈ incident S b from .inr hu)
+      have step : G.internalStep W u (.inr b) := ⟨S, b, he, hs, hu, rfl⟩
+      cases u with
+      | inl f => exact ⟨f, hw, .single step⟩
+      | inr m =>
+        obtain ⟨f, hf, path⟩ := ih (.inr m) (.inl ⟨S, he, hu⟩) hw m rfl
+        exact ⟨f, hf, path.tail step⟩
+  exact aux _ hn n rfl
+
+/-- lem:c2-part-ancestor, nonempty case. -/
+theorem partFundamental (h : G.Part W) (hw : W.Nonempty) : ∃ f : F, Sum.inl f ∈ W := by
+  obtain ⟨f | n, hv⟩ := hw
+  · exact ⟨f, hv⟩
+  · obtain ⟨f, hf, _⟩ := G.partAncestor W h n hv
+    exact ⟨f, hf⟩
+
 def supports (T : Set (Node F N)) : Prop :=
   (∃ S b, G.edge S b ∧ T = incident S b) ∨
   ∃ K S b, G.block K S b ∧ T = incident S b ∪ (K : Set _)
@@ -78,6 +110,48 @@ structure Surgery : Prop where
   edges : ∀ S b, ¬ incident S b ⊆ W → (G.edge S b ↔ H.edge S b)
   blocks : ∀ (K : Finset (Node F N)) S b, ¬ (incident S b ∪ (K : Set _)) ⊆ W →
     (G.block K S b ↔ H.block K S b)
+
+/-- def:c2-fundamental-part -/
+def FundamentalPart : Prop := G.Part W ∧ ∀ f : F, Sum.inl f ∈ W
+
+/-- def:c2-full-replacement -/
+def FullReplacement : Prop := G.Surgery H W ∧ G.FundamentalPart W
+
+/-- lem:c2-exterior. Even the two signatures may differ. -/
+theorem statesExterior (r : G.FullReplacement H W) (i : G.Forcing) (j : H.Forcing)
+    (s t : Signature F) (hi : ∀ n, Sum.inr n ∉ W → i.val n = j.val n)
+    (hb : Set.EqOn (G.evalUnder i s) (H.evalUnder j t) (G.inner W)) :
+    Set.EqOn (G.evalUnder i s) (H.evalUnder j t) Wᶜ := by
+  intro v hv
+  induction v using G.dep_wf.induction with
+  | _ v ih =>
+    cases v with
+    | inl f => exact (hv (r.2.2 f)).elim
+    | inr b =>
+      have agree : ∀ u, dep G.edge G.block u (.inr b) →
+          G.evalUnder i s u = H.evalUnder j t u := by
+        intro u hu
+        by_cases hw : u ∈ W
+        · apply hb
+          refine ⟨hw, ?_⟩
+          rcases hu with ⟨S, he, ha⟩ | ⟨K, S, he, ha⟩
+          · exact ⟨_, .inl ⟨S, b, he, rfl⟩,
+              ⟨⟨u, .inr ha, hw⟩, fun sub => hv (sub (.inl rfl))⟩, .inr ha⟩
+          · exact ⟨_, .inr ⟨K, S, b, he, rfl⟩,
+              ⟨⟨u, .inr ha, hw⟩, fun sub => hv (sub (.inl (.inl rfl)))⟩, .inr ha⟩
+        · exact ih u hu hw
+      have hx := (G.evalUnder_consistent i s).1 b
+      have hy := (H.evalUnder_consistent j t).1 b
+      rw [hi b hv] at hx
+      cases h : j.val b with
+      | some z => simp only [h] at hx hy; exact hx.trans hy.symm
+      | none =>
+        simp only [h] at hx hy
+        rw [Bool.eq_iff_iff, hx, hy]
+        refine exists_congr fun S => (G.active_congr agree S).trans ?_
+        refine and_congr (r.1.edges S b (fun sub => hv (sub (.inl rfl))))
+          (and_congr_right fun _ => forall_congr' fun K => ?_)
+        rw [r.1.blocks K S b (fun sub => hv (sub (.inl (.inl rfl))))]
 
 variable [DecidableEq F]
 

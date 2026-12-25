@@ -146,7 +146,17 @@ Choose a set $W \subseteq \mathcal{V}_U$. The nodes of a causal edge $(S,b)$ are
 Restrict the sets of fundamental, non-fundamental, observable and controllable nodes of $U$ to $W$, keep the probabilities of the remaining fundamental nodes and keep precisely the internal edges. We call the result a \emph{part} $Q$ of $U$ if every remaining non-fundamental node has at least one remaining incoming causal edge.
 \end{definition}
 
-The last condition ensures that $Q$ is itself a BCG. For instance, if the only cause of $b$ is $a$, this condition rules out taking $b$ alone. The other requirements of a BCG are inherited from $U$. Indeed, every retained blocking edge still has its target, and deleting edges and nodes cannot introduce a cycle or make a node block an edge of which it is a source.
+% lean: CausalGraphs.BCG.partAncestor   (CausalGraphs/Chapter2/Surgery.lean)
+% lean: CausalGraphs.BCG.partFundamental   (CausalGraphs/Chapter2/Surgery.lean)
+\begin{lemma}[Fundamental Ancestors in a Part]
+\label{lem:c2-part-ancestor}
+Every non-fundamental node of a part $Q$ has a fundamental ancestor in $Q$. In particular, every nonempty part contains a fundamental node.
+\end{lemma}
+\begin{proof}
+Starting at a non-fundamental node of $Q$, choose an incoming causal edge internal to $Q$ and move to one of its sources. Repeat this as long as the node reached is non-fundamental. Since $Q$ is finite and the dependency graph of $U$ is acyclic, we must reach a fundamental node in $Q$.
+\end{proof}
+
+The last condition in \cref{def:c2-part} ensures that $Q$ is itself a BCG. For instance, if the only cause of $b$ is $a$, this condition rules out taking $b$ alone. The other requirements of a BCG are inherited from $U$. Indeed, every retained blocking edge still has its target, and deleting edges and nodes cannot introduce a cycle or make a node block an edge of which it is a source.
 
 We can now speak of $Q$ on its own and of $Q$ in $U$. There is a difference. For instance, on its own, $Q$ has lost the blocker of $(a,b)$ in our example. Even if we do nothing to $U$, what we observe at $b$ in $U$ may differ from what we observe at $b$ in $Q$ on its own.
 
@@ -214,6 +224,31 @@ We say that $Q'$ is \emph{initially compatible} with $Q$ in $U$ if every blockin
 
 Even when $Q'$ is acyclic, a path from $a$ to $b$ in $Q'$ may complete a cycle with a path from $b$ back to $a$ outside the part. This is why we check acyclicity after reconnecting the edges.
 
+% lean: CausalGraphs.BCG.FundamentalPart   (CausalGraphs/Chapter2/Surgery.lean)
+\begin{definition}[Fundamental Part]
+\label{def:c2-fundamental-part}
+A part $Q$ of $U$ is a \emph{fundamental part} of $U$ if it contains all the fundamental nodes of $U$, i.e., $\mathcal{F}_Q=\mathcal{F}_U$.
+\end{definition}
+
+% lean: CausalGraphs.BCG.FullReplacement   (CausalGraphs/Chapter2/Surgery.lean)
+\begin{definition}[Full Replacement Surgery]
+\label{def:c2-full-replacement}
+A replacement surgery $S_{Q'}(U,Q)$ is a \emph{full replacement surgery} if $Q$ is a fundamental part of $U$.
+\end{definition}
+
+We can think of the fundamental nodes as supplying the state of the environment. Say that we are studying only a few observable nodes of $U$. We may still want to include in $Q$ all the fundamental nodes of $U$, even those which have no effect on what we observe in $Q$. A full replacement surgery then allows us to change our account of how the observations come about while keeping the same environment. For each signature of $U$ we can compare the two accounts under precisely the same conditions. We leave the wiring outside $Q$ and all the crossing edges in place.
+
+In \cref{lem:c2-interior} we used the signature to determine the states in the interior from those on the inner boundary and the forcing. For a fundamental part we can go in the other direction without knowing the signature.
+
+% lean: CausalGraphs.BCG.statesExterior   (CausalGraphs/Chapter2/Surgery.lean)
+\begin{lemma}[States Outside a Fundamental Part]
+\label{lem:c2-exterior}
+Consider a full replacement surgery $S_{Q'}(U,Q)$. If the forcings agree outside $Q$ and the states agree on the inner boundary of $Q$ before and after surgery, then the states agree at every node outside $Q$, even if the signatures differ.
+\end{lemma}
+\begin{proof}
+Take the nodes outside $Q$ in dependency order in $U$. None is fundamental. At a forced node the states agree by assumption. At any other such node, the incoming causal edges and all the blocking edges towards them are unchanged. Each of their sources is either outside $Q$ and already considered, or in $Q$ and hence on its inner boundary. Thus the states of the sources agree, and so do the states of the node.
+\end{proof}
+
 % lean: CausalGraphs.BCG.Cosmetic   (CausalGraphs/Chapter2/Surgery.lean)
 \begin{definition}[Cosmetic Surgery]
 \label{def:c2-cosmetic}
@@ -230,6 +265,8 @@ Let us add a controllable node $x$ outside $Q$, with its own fundamental cause w
   \quad\text{under this forcing.}
 \]
 The surgery is not cosmetic even though $U$ has no blocking edges. By forcing $x$ ON we have in effect forced $t$ ON, a forcing unavailable to us in $Q$.
+
+We can make this a full replacement surgery by including the fundamental cause of $x$ in both $Q$ and $Q'$ and leaving $x$ outside. On its own this additional fundamental node has no outgoing edge in either part, so the parts are still control equivalent. The same forcing of $x$ still distinguishes the two wirings in $U$.
 
 We might therefore ask that any node in $Q$ which we can switch ON from outside already be controllable in $Q$. Likewise, if a node in $Q$ causes something outside, let us ask that we can already observe it in $Q$.
 
